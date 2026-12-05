@@ -10,4 +10,14 @@
 
 Compare one active user at approximately 8K, 32K, 64K and 128K input tokens, with 128 generated tokens per request. Cross Qwen4 UD-IQ1_S and UD-IQ4_XS, and Inkling 2 Mini UD-IQ4_XS and UD-Q2_K_XL, with each runtime's 16-bit and 8-bit KV formats. The native formats differ across engines. Run one engine at a time on NVMe with drafting off, independent synthetic prompts, and no prefix reuse. Generate three prompts per context and reuse their exact text for every candidate of that model.
 
-Select by median end-to-end latency among tested configurations completing three full outputs and retrieving the mid-context marker every time. This measures a synthetic retrieval workload. Publish only the winning configuration per model and context, one small commit at a time. Keep candidate timings, prompts and diagnostics transient.
+Compare **prefill tokens/s** and **committed decode tokens/s** independently. Single-user runs use fresh input, zero prefix reuse and a fixed output budget. Exclude candidates that miss the requested context, truncate the output or fail to recover the marker in any of the three requests. Draft proposals count only after verification. The throughput metrics exclude model loading.
+
+Within each model, weight quantization, input length and output budget, select the fastest prefill profile, fastest decode profile and a balanced profile. The balanced profile maximizes the lower of its prefill rate divided by the best prefill rate and its decode rate divided by the best decode rate. Publish one configuration when the same setup wins multiple objectives. Retain the winning recipes; candidate timings and responses are transient.
+
+For an independent check against a local server with sufficient context capacity, run:
+
+```bash
+python3 scripts/bench_fresh_tokens.py --port 18087 --context 32768 --output-tokens 128
+```
+
+This second workload uses a different deterministic ledger and marker locations. It prints both rates for three requests as medians and the hashes of the prompts. Compare runs with the same prompt hashes and output budget. A winner describes this machine and the eligible configurations tested.
