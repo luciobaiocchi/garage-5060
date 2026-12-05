@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+models/
+runs/
+*.ninfer
+*.gguf
+*.partial
+*.log
+.env
+.env.*

@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen4-35B-A3B",
+  "hardware": "GeForce RTX 5060 Ti 16 GB",
+  "engine": "iamwavecut/ninfer-all",
+  "image": "ghcr.io/iamwavecut/ninfer-all@sha256:e2ed26cdd92a352a7f3eeb7a2c1ae06764b8af9339c7ef7ca4743c6b06e7e4f8",
+  "artifacts": {
+    "model": {
+      "repository": "WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-v3",
+      "revision": "a4400e2c013add402bc0261c02206966b690e9c9",
+      "file": "Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+      "sha256": "1a51076fd7747eb9c34211f8723f16d9a224c6d9876252b75e54d344da683f4a"
+    },
+    "table": {
+      "repository": "WaveCut/Qwen4-35B-A3B-ngram-table-NInfer-v3",
+      "revision": "4ea4fc26872a7bf223138692e79fd7dc73c3d740",
+      "file": "Qwen4-35B-A3B-ngram-table-IQ4_NL-ninfer-v3.ninfer",
+      "sha256": "3e80ff27db61a06ada8e8357b68be81318159396b86e38254c9fa235d56c7c24"
+    }
+  },
+  "server_args": ["--max-context", "8192", "--max-concurrency", "1", "--expert-residency", "device", "--ngram-residency", "disk"],
+  "profiles": {"baseline": ["--spec", "none"], "mtp": ["--spec", "mtp"]},
+  "status": "candidate"
+}
