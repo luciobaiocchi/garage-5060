@@ -1,6 +1,6 @@
 # RTX 5060 Ti inference lab
 
-Reproducible local inference experiments on the GeForce RTX 5060 Ti 16 GB. The first recipe targets Qwen4-35B-A3B with NInfer. The manifest pins the runtime image by digest and both model artifacts by revision and SHA-256. The baseline and MTP profiles are experimental. A hardware performance comparison is pending.
+Run and benchmark Qwen4 locally on a GeForce RTX 5060 Ti 16 GB with reproducible NInfer profiles, verified weights and streaming latency measurements. The first recipe targets Qwen4-35B-A3B with NInfer. The manifest pins the runtime image by digest and both model artifacts by revision and SHA-256. The baseline and MTP profiles are experimental. A hardware performance comparison is pending.
 
 ## Run Qwen4
 
