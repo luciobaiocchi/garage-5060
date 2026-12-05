@@ -8,6 +8,6 @@
 
 ## Long-context selection
 
-Compare one active user at approximately 8K and 32K input tokens within a three-hour wall-clock budget including downloads with 128 generated tokens. Cross Qwen4 UD-IQ1_S and UD-IQ4_XS, and Inkling 2 Mini UD-IQ4_XS and UD-Q2_K_XL, with each runtime's 16-bit and 8-bit KV formats. The native formats differ across engines. Run one engine at a time on NVMe with drafting off, independent synthetic prompts, and no prefix reuse. Generate three prompts per context and reuse their exact text for every candidate of that model.
+Compare one active user at approximately 8K, 32K, 64K and 128K input tokens, with 128 generated tokens per request. Cross Qwen4 UD-IQ1_S and UD-IQ4_XS, and Inkling 2 Mini UD-IQ4_XS and UD-Q2_K_XL, with each runtime's 16-bit and 8-bit KV formats. The native formats differ across engines. Run one engine at a time on NVMe with drafting off, independent synthetic prompts, and no prefix reuse. Generate three prompts per context and reuse their exact text for every candidate of that model.
 
 Select by median end-to-end latency among tested configurations completing three full outputs and retrieving the mid-context marker every time. This measures a synthetic retrieval workload. Publish only the winning configuration per model and context, one small commit at a time. Keep candidate timings, prompts and diagnostics transient.
