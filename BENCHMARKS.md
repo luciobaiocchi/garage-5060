@@ -8,6 +8,8 @@
 
 ## Long-context selection
 
+The reference workstation uses one GeForce RTX 5060 Ti 16 GB at a 180 W power limit, a Ryzen 5 3600 (6 cores, 12 threads), 16 GB of system RAM (15.54 GiB visible to Linux) and NVMe storage for active weights. Under inference load the GPU negotiates PCIe 3.0 ×8. The campaign runs on Linux Mint 22.3, kernel `7.0.0-38-generic`, NVIDIA driver `595.99.02`. Host memory, CPU and the PCIe link affect configurations that move experts between RAM and VRAM.
+
 Compare one active user at approximately 8K, 32K, 64K and 128K input tokens, with 128 generated tokens per request. Cross Qwen4 UD-IQ1_S and UD-IQ4_XS, and Inkling 2 Mini UD-IQ4_XS and UD-Q2_K_XL, with each runtime's 16-bit and 8-bit KV formats. The native formats differ across engines. Run one engine at a time on NVMe with drafting off, independent synthetic prompts, and no prefix reuse. Generate three prompts per context and reuse their exact text for every candidate of that model.
 
 Compare **prefill tokens/s** and **committed decode tokens/s** independently. Single-user runs use fresh input, zero prefix reuse and a fixed output budget. Exclude candidates that miss the requested context, truncate the output or fail to recover the marker in any of the three requests. Draft proposals count only after verification. The throughput metrics exclude model loading.
