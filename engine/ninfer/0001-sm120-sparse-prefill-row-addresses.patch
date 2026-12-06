@@ -1,0 +1,48 @@
+diff --git a/src/ops/sparse_attention/sparse_attention.cu b/src/ops/sparse_attention/sparse_attention.cu
+index 4f4fe58..de21884 100644
+--- a/src/ops/sparse_attention/sparse_attention.cu
++++ b/src/ops/sparse_attention/sparse_attention.cu
+@@ -542,9 +542,42 @@ __global__ void __launch_bounds__(kTcThreads,
+ 
+     // Tile c's K (Value false) or V rows into their buffer: row i is position c * 32 + i, zero past
+     // the list's end.
++    // For paged Group-8 BF16, a warp copies eight 512-byte KV rows per tile.
++    // Its first eight lanes gather their physical row numbers in parallel. Each
++    // row number stays in its owning lane until both its K and V are staged.
++    // Neighboring lanes thus gather eight consecutive selected-block indices
++    // instead of issuing a serial dependent lookup for each row and each plane.
++    constexpr bool kGatherRows =
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 1200
++        Group == 8 && Storage == KvCacheStorage::BFloat16 && Shift == 6;
++#else
++        false;
++#endif
++    long long physical_row = 0;
+     const auto stage = [&](int c, bool value) {
+         Element* tile = value ? values : keys;
+-        if constexpr (kCopied) {
++        if constexpr (kGatherRows) {
++            const auto* pages = static_cast<const Element*>(value ? planes.v : planes.k);
++            if (!value) {
++                const int index = c * kTcTile + lane * kTcWarps + warp;
++                physical_row = 0;
++                if (lane < kTcTile / kTcWarps && index < total) {
++                    const int p = position_at(blocks, count, tail_begin, index);
++                    physical_row = plane_offset<1, Shift>(block_table, planes.heads, kv_head, p, 0);
++                }
++            }
++#pragma unroll
++            for (int j = 0; j < kTcTile / kTcWarps; ++j) {
++                const int row = j * kTcWarps + warp;
++                const long long src = __shfl_sync(0xffffffffu, physical_row, j);
++                Element* dst = tile + row * kTcStride + lane * 8;
++                if (c * kTcTile + row < total) {
++                    cp_async<16, Cache::cg>(dst, pages + src * kHeadDim + lane * 8);
++                } else {
++                    cp_async_zfill<16, Cache::cg>(dst, pages, 0);
++                }
++            }
++        } else if constexpr (kCopied) {
+             // Warp w copies rows w, w + 4, ...; lane l the row's 16-byte piece l.
+             const auto* pages = static_cast<const Element*>(value ? planes.v : planes.k);
+ #pragma unroll

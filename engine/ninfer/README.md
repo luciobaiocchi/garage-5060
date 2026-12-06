@@ -1,0 +1,17 @@
+# NInfer engine changes for the RTX 5060 Ti
+
+These development patches target [upstream NInfer release 2026-12-06.2](https://github.com/iamwavecut/ninfer-all/releases/tag/2026-12-06.2). The SM120 sparse prefill kernel computes the physical KV row addresses for a tile once and reuses them when loading keys and values. The change applies to the paged BF16 Group8 path. It leaves the attention computation and its accumulation order intact.
+
+From the Garage 5060 repository root, prepare a source checkout with
+
+```bash
+garage_dir="$(pwd)"
+git clone --filter=blob:none https://github.com/iamwavecut/ninfer-all.git ninfer-dev
+cd ninfer-dev
+git switch --detach bd9571385781e504b8a961b0bccf3f6bf416bc43
+git apply "$garage_dir"/engine/ninfer/*.patch
+```
+
+Build with the upstream instructions for SM120. Use the same toolchain and flags in a clean checkout at the pinned revision for the source baseline. Full-model comparisons follow the [Garage 5060 protocol](../../BENCHMARKS.md#ninfer-engine-development). Recommended configurations are listed separately in the [project index](../../README.md).
+
+The patches modify NInfer under its [Apache 2.0 license](LICENSE).
