@@ -5,7 +5,6 @@ import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-import phase_metrics
 
 PROMPTS = {
     "arithmetic": "Quanto fa 17 più 25? Scrivi solo il numero.",
@@ -57,6 +56,8 @@ def run(base, model, prompt, *, meter=None, label=None):
 
 
 def main():
+    import phase_metrics
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=18084)
     parser.add_argument("--output", type=Path, required=True)

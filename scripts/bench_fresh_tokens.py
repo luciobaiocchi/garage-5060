@@ -9,7 +9,6 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from mixed_tasks import mixed
-import phase_metrics
 
 
 def post(url, payload):
@@ -153,6 +152,8 @@ def measure(endpoint, target, outputs, seed, *, workload="heldout", repeat=0, ro
 
 
 def main():
+    import phase_metrics
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=18087)
     parser.add_argument("--context", type=int, choices=[8192, 32768, 65536, 131072], default=32768)
