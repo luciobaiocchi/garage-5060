@@ -4,6 +4,7 @@ import hashlib
 import json
 import random
 from statistics import median
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from mixed_tasks import mixed
@@ -49,6 +50,10 @@ def ledger(target, seed, repeat):
     return render, len(rows), marker
 
 
+class PromptTooLong(ValueError):
+    """The rendering server rejected this document at its context ceiling."""
+
+
 def fit_document(endpoint, target, render, available, row_count, *, token_options=None):
     if row_count is not None:
         if not 0 <= row_count <= available:
@@ -57,7 +62,12 @@ def fit_document(endpoint, target, render, available, row_count, *, token_option
     low, high = 0, available
     while high - low > 1:
         mid = (high + low) // 2
-        n = len(post(endpoint + "/tokenize", {"content": render(mid), **(token_options or {})})["tokens"])
+        try:
+            candidate = render(mid)
+        except PromptTooLong:
+            high = mid
+            continue
+        n = len(post(endpoint + "/tokenize", {"content": candidate, **(token_options or {})})["tokens"])
         if n <= target:
             low = mid
         else:
@@ -85,10 +95,17 @@ def prepare_document(endpoint, target, seed, workload, repeat, row_count):
 
         def render(count):
             messages = [{"role": "user", "content": render_document(count)}]
-            return post(endpoint + "/apply-template", {
-                "messages": messages, "add_generation_prompt": True,
-                "chat_template_kwargs": {"enable_thinking": False},
-            })["prompt"]
+            try:
+                return post(endpoint + "/apply-template", {
+                    "messages": messages, "add_generation_prompt": True,
+                    "chat_template_kwargs": {"enable_thinking": False},
+                })["prompt"]
+            except HTTPError as error:
+                if error.code == 400:
+                    rejection = json.loads(error.read()).get("error", {})
+                    if rejection.get("code") == "context_length_exceeded":
+                        raise PromptTooLong(rejection.get("message", "Context limit")) from error
+                raise
 
         # The rendered template already contains its control tokens.
         token_options = {"add_special": False, "parse_special": True}
