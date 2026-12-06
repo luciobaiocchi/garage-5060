@@ -1,0 +1,14 @@
+diff --git a/tests/ops/test_sparse_attention.cpp b/tests/ops/test_sparse_attention.cpp
+index c9c5db8..a479f58 100644
+--- a/tests/ops/test_sparse_attention.cpp
++++ b/tests/ops/test_sparse_attention.cpp
+@@ -410,6 +410,9 @@ int main() {
+         return 77;
+     }
+     int failures = 0;
++    // Group-8 BF16 prefill crosses its first 32-position tile and 64-position KV page.
++    failures += run(KvCacheStorage::BFloat16, 29, 9, 9230u, 2, 8);
++    failures += run(KvCacheStorage::BFloat16, 61, 9, 9231u, 2, 8);
+     for (const KvCacheStorage storage :
+          {KvCacheStorage::BFloat16, KvCacheStorage::Int8Group64, KvCacheStorage::Fp8E4M3Row256,
+           KvCacheStorage::RotatedInt8KeyInt4ValueGroup64, KvCacheStorage::Nvfp4Group16,
