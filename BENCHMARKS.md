@@ -16,6 +16,21 @@ For a phase gain below 3% that appears in both initial run orders, repeat the co
 
 The source-paired study uses release `2026-12-06.2` at `bd9571385781`. A fork that qualifies there also has to beat the official `2026-12-06.3` package at `45fa9d8d5d58` before publication. For each workload, screen the available upstream configurations on the newer package, then test the fork against its matching launch and the two fastest qualifying screen settings for that phase. Run both process orders on held-out documents with identical final token IDs. Use eight new orders and a same-package noise estimate for small gains. Each winning objective records the official package, server and loaded CUDA backend hashes, along with both rates. [Upstream source comparison](https://github.com/iamwavecut/ninfer-all/compare/bd9571385781e504b8a961b0bccf3f6bf416bc43...45fa9d8d5d587267a6b3b4c22ece3ef8d1c8e9fa)
 
+## Basalt 0.7.0 standard Qwen4 benchmark
+
+Use the Linux x64 release at `bf55f01d0f` and the official NVFP4 pack at model revision `6c7102b35b5ab96076652f771ad25fb6df8d5062`. From the extracted release directory, run the three standard decode fixtures and one fresh prefill on a single GPU. Run each seed in a fresh process. [Basalt release](https://github.com/jesdga95/basalt/releases/tag/v0.7.0) · [Pinned model](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/tree/6c7102b35b5ab96076652f771ad25fb6df8d5062)
+
+```sh
+for seed in 6173 6174; do
+  bin/basalt-bench --model "$PACK" --gpu 0 --seed "$seed" --no-windows \
+    -t conv,struct,prose -p 16384 -o json -- --kv int8 --prompt-cache 0 --drafter dflash2
+done
+```
+
+The released fixtures have 38 conversation, 98 structured and 19 prose input tokens. Their output limits are 1,200, 8,192 and 1,200 respectively. The benchmark labels the prefill `pp16384`. Its Qwen4 fixture sends 16,676 actual input tokens and requests up to 32 output tokens. The NInfer replay uses the same IDs, order, sampling parameters, natural stopping rules and output limits. Record how many tokens each system actually emits. Keep the pack identity and each engine’s timing convention with the result. [Upstream benchmark source](https://github.com/jesdga95/basalt/blob/bf55f01d0fcaa512f683524e24eaae744f4209d8/src/program/bench_main.cpp)
+
+The Basalt author reported up to 334 tok/s for structured output and 172 tok/s for conversation on a 5060 Ti. A second user reported 7,057 tok/s at `pp16384` and 398, 172 and 152 tok/s for structured, conversation and prose on a 5060 Ti 16 GB with 128 GB of quad-channel DDR4-3200. The local comparison records this workstation’s own observations separately. [Author’s report](https://www.reddit.com/r/LocalLLaMA/comments/1ydxtgx/basalt_070_qwen435ba3b_up_to_1099_toks_struct/) · [Community hardware and results](https://www.reddit.com/r/LocalLLaMA/comments/1ydxtgx/comment/19tp3f88nfw3m/)
+
 ## Resource use and latency by phase
 
 On Linux the public benchmark clients observe the local server and write one aggregate JSON per execution to volatile storage. Pass `--server-pid` if the server PID is hidden from the listener lookup. The sampler reads the NVIDIA driver through NVML and Linux process counters through procfs. It starts at 200 ms after a phase change, uses 0.5–2 s during stable active work and 6 s during stable idle periods. It briefly increases the sampling frequency near the first-token time observed on preceding requests. Phase attribution uses the actual events and timings.
