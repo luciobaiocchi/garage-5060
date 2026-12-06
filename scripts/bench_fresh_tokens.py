@@ -39,16 +39,23 @@ def make_document(endpoint, target, seed):
 
 def measure(endpoint, target, outputs, seed):
     prompt, marker = make_document(endpoint, target, seed)
+    # Submit the exact token IDs we counted. This also lets older runtimes prove
+    # a cold prefill when their timings omit the explicit prefix-cache count.
+    tokens = post(endpoint + "/tokenize", {"content": prompt, "add_special": True})["tokens"]
     response = post(endpoint + "/completion", dict(
-        prompt=prompt, n_predict=outputs, temperature=0, seed=seed, ignore_eos=True,
+        prompt=tokens, n_predict=outputs, temperature=0, seed=seed, ignore_eos=True,
         cache_prompt=False, stream=False))
     timing = response["timings"]
-    if (response.get("truncated") or timing.get("cache_n") != 0
-            or abs(timing["prompt_n"] - target) > 64 or timing["predicted_n"] != outputs):
+    prompt_n, output_n = timing["prompt_n"], timing["predicted_n"]
+    if (response.get("truncated") or timing.get("cache_n", 0) != 0
+            or prompt_n != len(tokens) or abs(prompt_n - target) > 64
+            or output_n != outputs or output_n < 2):
         raise ValueError("Request did not meet the fresh input and fixed output budgets")
     if marker not in response["content"]:
         raise ValueError("Model did not recover the audit reference")
-    return {"prefill_tps": timing["prompt_n"] * 1000 / timing["prompt_ms"],
+    return {"prompt_n": prompt_n, "output_n": output_n,
+            "cache_n": 0, "marker_correct": True,
+            "prefill_tps": prompt_n * 1000 / timing["prompt_ms"],
             "decode_tps": (outputs - 1) * 1000 / timing["predicted_ms"],
             "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()}
 
