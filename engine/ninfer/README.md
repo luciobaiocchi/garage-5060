@@ -14,6 +14,8 @@ git apply "$garage_dir"/engine/ninfer/*.patch
 
 To test the decode change independently, start from a second clean checkout at the same revision and apply only `"$garage_dir"/engine/ninfer/decode/*.patch`. To test the combined engine, apply those patches after the sparse prefill patches above. During single-sequence speculative decoding, the modified executor reuses a CUDA Graph for updating QSA and PLE history when the same number of tokens is accepted again. The checked-in patches cover separate experiments so that their effects can be measured individually.
 
+A separate Q4_K experiment specializes two Qwen4 projections on 36-SM Blackwell for verification widths of 2, 4 and 5. The kernel reads the quantization scales together and streams the activation columns to lower register use. Apply `"$garage_dir"/engine/ninfer/q4-verify/*.patch` in a clean checkout to test it independently.
+
 Build with the upstream instructions for SM120. Use the same toolchain and flags in a clean checkout at the pinned revision for the source baseline. Full-model comparisons follow the [Garage 5060 protocol](../../BENCHMARKS.md#ninfer-engine-development). Recommended configurations are listed separately in the [project index](../../README.md).
 
 The patches modify NInfer under its [Apache 2.0 license](LICENSE).

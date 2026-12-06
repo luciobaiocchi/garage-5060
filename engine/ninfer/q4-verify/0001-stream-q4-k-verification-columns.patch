@@ -1,0 +1,114 @@
+diff --git a/src/ops/linear/gguf/ggml_vec_q4_k.cu b/src/ops/linear/gguf/ggml_vec_q4_k.cu
+index 2356e7d..2ec3fe8 100644
+--- a/src/ops/linear/gguf/ggml_vec_q4_k.cu
++++ b/src/ops/linear/gguf/ggml_vec_q4_k.cu
+@@ -2,5 +2,9 @@
+ // build in parallel with the others.
+ #include "ggml_bridge_vec.cuh"
+ 
++#if defined(NINFER_TIER_BLACKWELL) && !defined(NINFER_TIER_AMPERE) && !defined(NINFER_TIER_TURING) && !defined(NINFER_TIER_VOLTA)
++#    include "ggml_vec_q4_k_verify.cuh"
++#endif
++
+ NINFER_GGUF_VECTOR_INSTANCE(GGML_TYPE_Q4_K);
+ NINFER_GGUF_SM70_MATRIX_INSTANCE(GGML_TYPE_Q4_K);
+diff --git a/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh b/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh
+new file mode 100644
+index 0000000..ca13ffb
+--- /dev/null
++++ b/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh
+@@ -0,0 +1,94 @@
++#pragma once
++
++// Included only from the Q4_K vector unit, after ggml_bridge_vec.cuh.
++namespace ninfer::ops::gguf::detail::vec {
++
++// Q4_K has a 16-byte aligned, 144-byte block. Its first 16 bytes hold the two
++// FP16 factors and three planes of packed scales/minima for eight 32-value slices.
++__device__ __forceinline__ void q4k_verify_slice(const uint8_t* block, int sub, Slice& s) {
++    const uint4 meta = *reinterpret_cast<const uint4*>(block);
++    const float d = __half2float(__ushort_as_half(static_cast<unsigned short>(meta.x)));
++    const float m = __half2float(__ushort_as_half(static_cast<unsigned short>(meta.x >> 16)));
++    const int offset = 8 * (sub & 3);
++    const unsigned x = meta.y >> offset, y = meta.z >> offset, z = meta.w >> offset;
++    const unsigned scale = sub < 4 ? x & 63 : (z & 15) | ((x >> 2) & 48);
++    const unsigned minimum = sub < 4 ? y & 63 : ((z >> 4) & 15) | ((y >> 2) & 48);
++    s.f[0] = d * float(scale);
++    s.f[1] = m * float(minimum);
++    const uint4* quant = reinterpret_cast<const uint4*>(block + 16 + 32 * (sub >> 1));
++    const uint4 lo = quant[0], hi = quant[1];
++    const uint32_t words[8] = {lo.x, lo.y, lo.z, lo.w, hi.x, hi.y, hi.z, hi.w};
++#pragma unroll
++    for (int j=0; j<8; ++j) { s.w[j] = int((words[j] >> (4*(sub&1))) & 0x0f0f0f0f); }
++}
++
++// Two independently accumulated weight rows reuse one activation column at a time.
++// The lane's order over 32-value slices and the XOR reduction match vec_rows.
++template <int T>
++__global__ __launch_bounds__(kVecWarps*32) void q4k_verify_kernel(VecArgs p) {
++    if (p.prefetch) { prefetch_first_rows<false,2>(p, blockIdx.x); }
++    ninfer::pdl::arch_enter();
++    const int lane=threadIdx.x&31, warp=threadIdx.x/32, slices=p.k/32;
++    for (int row=2*(blockIdx.x*kVecWarps+warp); row<p.rows; row+=2*gridDim.x*kVecWarps) {
++        float sums[2][T]={};
++        for (int s=lane; s<slices; s+=32) {
++            Slice weights[2];
++#pragma unroll
++            for (int r=0; r<2; ++r) {
++                const auto* base=p.weight+int64_t(row+r)*p.row_bytes+int64_t(s/8)*144;
++                q4k_verify_slice(base, s&7, weights[r]);
++            }
++#pragma unroll
++            for (int t=0; t<T; ++t) {
++                const float2 ds=__half22float2(p.ds[t*slices+s]);
++                const auto* q=reinterpret_cast<const int4*>(p.qs+t*p.k+32*s);
++                const int4 a=q[0], b=q[1];
++                const int activation[8]={a.x,a.y,a.z,a.w,b.x,b.y,b.z,b.w};
++#pragma unroll
++                for (int r=0; r<2; ++r) {
++                    sums[r][t]+=Decoder<GGML_TYPE_Q4_K>::dot(weights[r],activation,ds.x,ds.y);
++                }
++            }
++        }
++#pragma unroll
++        for (int r=0; r<2; ++r) {
++#pragma unroll
++            for (int t=0; t<T; ++t) {
++#pragma unroll
++                for (int shift=16; shift>0; shift/=2) {
++                    sums[r][t]+=__shfl_xor_sync(0xffffffffu,sums[r][t],shift);
++                }
++                if (lane==0) { p.out.bf16[t*p.out.column_stride+row+r]=__float2bfloat16_rn(sums[r][t]); }
++            }
++        }
++    }
++}
++
++template <int T>
++void q4k_verify_launch(const VecArgs& args,cudaStream_t stream) {
++    const bool gdn=args.rows==2048 && args.k==4096;
++    const bool head=args.rows==248320 && args.k==2048;
++    if ((gdn||head) && args.out.epilogue==Epilogue::Store && args.out.bf16 && !args.out.f32
++        && device_facts().cc==1200 && device_facts().sm_count==36) {
++        static const int resident=[] {
++            int blocks=0;
++            check(cudaOccupancyMaxActiveBlocksPerMultiprocessor(&blocks,q4k_verify_kernel<T>,kVecWarps*32,0),"Q4_K verify occupancy");
++            return std::max(blocks,1);
++        }();
++        const int groups=args.rows/(2*kVecWarps);
++        VecArgs a=args;
++        a.prefetch=prefetch_dependent(stream);
++        ninfer::pdl::launch_arch(std::min(groups,resident*device_facts().sm_count),kVecWarps*32,0,stream,q4k_verify_kernel<T>,a);
++        check(cudaGetLastError(),"Q4_K verify launch");
++        return;
++    }
++    // This unit enables the specializations only in a dedicated Blackwell build.
++    // The pinned dispatcher uses runtime K on every Blackwell device.
++    launch<GGML_TYPE_Q4_K,T,false,0,false>(args,stream);
++}
++
++template <> inline void launch_k<GGML_TYPE_Q4_K,2,false,false>(const VecArgs& a,cudaStream_t s) { q4k_verify_launch<2>(a,s); }
++template <> inline void launch_k<GGML_TYPE_Q4_K,4,false,false>(const VecArgs& a,cudaStream_t s) { q4k_verify_launch<4>(a,s); }
++template <> inline void launch_k<GGML_TYPE_Q4_K,5,false,false>(const VecArgs& a,cudaStream_t s) { q4k_verify_launch<5>(a,s); }
++
++} // namespace ninfer::ops::gguf::detail::vec
