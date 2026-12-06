@@ -22,13 +22,15 @@ def select(doc, quant, objective):
 def required_artifacts(cfg, catalog):
     names = set()
     for arg in cfg["args"]:
-        if arg in catalog or arg.endswith((".gguf", ".ninfer")):
+        if arg in catalog or arg.endswith((".gguf", ".ninfer", ".basalt")):
             names.add(arg)
             shard = re.fullmatch(r"(.+)-00001-of-(\d{5})\.gguf", arg)
             if shard:
                 total = shard[2]
                 names.update(f"{shard[1]}-{n:05}-of-{total}.gguf" for n in range(2, int(total) + 1))
-    if cfg["engine"] == "llama":
+    if cfg.get("runtime_archive"):
+        names.add(cfg["runtime_archive"])
+    elif cfg["engine"] == "llama":
         names.update(name for name in catalog if name.endswith(".tar.gz"))
     for name in names:
         if Path(name).name != name or name not in catalog:
