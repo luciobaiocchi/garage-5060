@@ -4,9 +4,18 @@ Garage 5060 is a collection of reproducible configurations for running local mod
 
 We also develop NInfer kernel and runtime changes for this GPU. We qualify each change against the fastest upstream setup on the same weights and fresh prompts. [Engine benchmark protocol](BENCHMARKS.md#ninfer-engine-development)
 
-The initial Qwen4 recipe pins the NInfer runtime image and both model artifacts. The single-user throughput campaign tests fresh prompts at 8K, 32K, 64K and 128K. Its selection criteria and reproduction commands are in the [benchmark protocol](BENCHMARKS.md#long-context-selection).
+## Verified single-user profiles at 32K
 
-## Run Qwen4
+Each selected profile recovered the requested reference in two independent chats with approximately 32,768 fresh input tokens and 128 generated tokens. These rates are medians on one RTX 5060 Ti 16 GB.
+
+| Model and weights | Inference engine and KV cache | Prefill (tok/s) | Generation (tok/s) | Recipe |
+| --- | --- | ---: | ---: | --- |
+| Qwen4-35B-A3B UD-IQ1_S | NInfer upstream, DFlash2, BF16 KV | 4,075 | 188.7 | [Launch and build](engine/ninfer/qwen4-32k.md) · [Configuration](configs/recommended/qwen4-32768-chat-audit.json) |
+| Inkling 2 Mini UD-IQ4_XS | llama.cpp, Q8_0 KV | 1,168 | 48.7 | [Configuration](configs/recommended/inkling-32768-native-chat-audit.json) |
+
+The Inkling profile targets short visible answers. Its launch arguments suppress the model's thinking-channel opener for this workload. The median time to the first visible token was 28.18 s. The Qwen measurement used buffered responses and recorded 8.04 s of native prompt processing. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
+
+## Run the initial Qwen4 profile at 8K
 
 Install Python 3.11 or later, curl, Docker with NVIDIA GPU support, and a compatible NVIDIA driver. Allow at least 21 GiB for the two model files plus disk space for the runtime image. From the repository root:
 
@@ -19,18 +28,18 @@ The service listens on localhost port 18084. Both profiles use an 8192-token con
 
 ## Replay a long-context winner
 
-The benchmark publishes its selected profiles under `configs/recommended/`. Each JSON file covers one model, input length, output length and workload. Within that file, choose the weight quantization and the objective you care about. For example, once the Qwen4 32K ledger recipe has been published, inspect its decode winner with
+Each file under `configs/recommended/` identifies one model, workload, input length and output length. To inspect the verified Qwen4 profile, run the following command from the repository root.
 
 ```bash
-recipe=configs/recommended/qwen4-32768.json
-python3 scripts/replay_recommendation.py show "$recipe" --quant UD-IQ1_S --objective decode
+recipe=configs/recommended/qwen4-32768-chat-audit.json
+python3 scripts/replay_recommendation.py show "$recipe" --quant UD-IQ1_S --objective balanced
 ```
 
 The output includes the exact server arguments, runtime revision, artifact URLs and SHA-256 digests for the selected profile. It also shows which objectives share that profile. Download the listed files into one directory and use a server executable from the reported revision. For example, if the selected engine is NInfer, run
 
 ```bash
-python3 scripts/replay_recommendation.py verify "$recipe" --quant UD-IQ1_S --objective decode --assets ./models
-python3 scripts/replay_recommendation.py serve "$recipe" --quant UD-IQ1_S --objective decode --assets ./models --executable /path/to/ninfer-serve
+python3 scripts/replay_recommendation.py verify "$recipe" --quant UD-IQ1_S --objective balanced --assets ./models
+python3 scripts/replay_recommendation.py serve "$recipe" --quant UD-IQ1_S --objective balanced --assets ./models --executable /path/to/ninfer-serve
 ```
 
 For `llama`, supply its `llama-server` executable. `verify` checks the release archive when listed, along with every required model shard. `serve` rechecks the model files, creates any embedded device profile for the lifetime of the server and inherits the runtime environment from your shell. Set up the recorded runtime and its libraries before launching. The executable itself is supplied by the caller. For the input and output settings used to time it, see the [benchmark protocol](BENCHMARKS.md#long-context-selection).
@@ -68,8 +77,7 @@ python3 -m http.server --bind 127.0.0.1 --directory dist
 
 Open [the local preview](http://127.0.0.1:8000/). The homepage lists each selected
 configuration from `configs/recommended/` and links to a copy of its public JSON
-recipe. Before the first recipe is published, it shows the model overview and test
-protocol. Use an empty output directory when building a release artifact.
+recipe. Use an empty output directory when building a release artifact.
 
 The **Garage 5060 Pages** workflow builds the site on pull requests and deploys
 it on pushes to `main` or manual runs from `main`. To enable publishing, select
