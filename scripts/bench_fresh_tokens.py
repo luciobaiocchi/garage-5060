@@ -6,6 +6,8 @@ import random
 from statistics import median
 from urllib.request import Request, urlopen
 
+from mixed_tasks import mixed
+
 
 def post(url, payload):
     req = Request(url, data=json.dumps(payload).encode(),
@@ -63,8 +65,20 @@ def fit_document(endpoint, target, render, available, row_count):
     return render(low), low
 
 
+def document(workload, target, seed, repeat):
+    if workload == "mixed":
+        return mixed(target, seed, repeat)
+    if workload == "ledger":
+        render, available, marker = ledger(target, seed, repeat)
+    elif workload == "heldout":
+        render, available, marker = heldout(target, seed)
+    else:
+        raise ValueError("Unknown workload")
+    return render, available, lambda text: marker in text
+
+
 def measure(endpoint, target, outputs, seed, *, workload="heldout", repeat=0, row_count=None):
-    render, available, marker = ledger(target, seed, repeat) if workload == "ledger" else heldout(target, seed)
+    render, available, correct = document(workload, target, seed, repeat)
     prompt, rows = fit_document(endpoint, target, render, available, row_count)
     # Submit the exact token IDs we counted. This also lets older runtimes prove
     # a cold prefill when their timings omit the explicit prefix-cache count.
@@ -78,13 +92,17 @@ def measure(endpoint, target, outputs, seed, *, workload="heldout", repeat=0, ro
             or prompt_n != len(tokens) or abs(prompt_n - target) > 64
             or output_n != outputs or output_n < 2):
         raise ValueError("Request did not meet the fresh input and fixed output budgets")
-    if marker not in response["content"]:
+    if not correct(response["content"]):
+        if workload == "mixed":
+            raise ValueError("Model failed the mixed task check")
         raise ValueError("Model did not recover the audit reference")
     return {"prompt_n": prompt_n, "output_n": output_n,
             "cache_n": 0, "marker_correct": True, "row_count": rows,
             "prefill_tps": prompt_n * 1000 / timing["prompt_ms"],
             "decode_tps": (outputs - 1) * 1000 / timing["predicted_ms"],
-            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()}
+            "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+            "token_ids_sha256": hashlib.sha256(json.dumps(tokens, separators=(",", ":")).encode()).hexdigest(),
+            "draft_n": timing.get("draft_n")}
 
 
 def main():
@@ -92,13 +110,15 @@ def main():
     parser.add_argument("--port", type=int, default=18087)
     parser.add_argument("--context", type=int, choices=[8192, 32768, 65536, 131072], default=32768)
     parser.add_argument("--output-tokens", type=int, default=128)
-    parser.add_argument("--workload", choices=("heldout", "ledger"), default="heldout")
+    parser.add_argument("--workload", choices=("heldout", "ledger", "mixed"), default="heldout")
     parser.add_argument("--seed", type=int, help="override the workload's first campaign seed")
     parser.add_argument("--row-counts", metavar=("R0", "R1", "R2"), nargs=3, type=int,
                         help="reuse the document sizes printed by another run")
     args = parser.parse_args()
     if args.output_tokens < 2:
         parser.error("at least two output tokens are needed to measure decode")
+    if args.workload == "mixed" and (args.context, args.output_tokens) != (8192, 512):
+        parser.error("mixed uses --context 8192 --output-tokens 512")
     seed = args.seed
     if seed is None:
         seed = args.context * 31 if args.workload == "ledger" else 6137
@@ -108,7 +128,8 @@ def main():
     result = {key: median(r[key] for r in runs) for key in ("prefill_tps", "decode_tps")}
     print(json.dumps({**result, "workload": args.workload, "first_seed": seed,
                       "row_counts": [r["row_count"] for r in runs],
-                      "prompt_sha256": [r["prompt_sha256"] for r in runs]}))
+                      "prompt_sha256": [r["prompt_sha256"] for r in runs],
+                      "token_ids_sha256": [r["token_ids_sha256"] for r in runs]}))
 
 
 if __name__ == "__main__":
