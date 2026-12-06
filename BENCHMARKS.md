@@ -36,3 +36,11 @@ python3 scripts/bench_fresh_tokens.py --workload mixed --context 8192 --output-t
 ```
 
 When comparing plain and speculative decoding, use the same reported `--row-counts` and verify that both the text hashes and token-ID hashes match. The mixed recipe ranks the median throughput across these three tasks.
+
+### Chat-template retrieval
+
+The `chat-audit` workload puts the independent audit document in one user message and asks the running server to render its chat template with thinking disabled. The client sends the resulting token IDs with prefix reuse disabled and checks the reference in each answer. The input budget includes the template. The campaign screens 8K and 32K, then tests 64K and 128K for model and weight combinations that passed at 32K. To compare engines, reuse all three row counts and check the rendered prompt and token-ID hashes.
+
+```bash
+python3 scripts/bench_fresh_tokens.py --workload chat-audit --context 32768 --output-tokens 128
+```
