@@ -12,6 +12,7 @@ import re
 import select
 import socket
 import statistics
+import sys
 import subprocess
 import tempfile
 import threading
@@ -590,6 +591,19 @@ class Meter:
     ref = receipt_ref
 
 
+def listener_pid(port):
+    """Return a single visible Linux TCP listener for a local benchmark, if known."""
+    if sys.platform != "linux":
+        return None
+    try:
+        result = subprocess.run(["ss", "-Hltnp", f"sport = :{int(port)}"],
+                                capture_output=True, text=True, timeout=3, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    matches = set(re.findall(r"pid=(\d+)", result.stdout))
+    return int(matches.pop()) if len(matches) == 1 else None
+
+
 def current():
     path = os.environ.get(SOCKET_ENV)
     if _active and _active[0] == os.getpid():
@@ -605,6 +619,9 @@ def current():
 @contextmanager
 def observe(case_id, engine=None, pid=None, *, identity=None, ram=None):
     global _active
+    if sys.platform != "linux":
+        yield Meter()
+        return
     parent = current()
     if parent.path:
         if pid:
@@ -730,7 +747,21 @@ def main():
     p.add_argument("--timings", type=json.loads)
     p.add_argument("--output-n", type=int)
     p.add_argument("--native-serial", action="store_true")
+    p = sub.add_parser("show")
+    p.add_argument("--case", required=True)
+    p.add_argument("--instance")
+    p.add_argument("--ram")
+    p.add_argument("--label", action="append")
     a = parser.parse_args()
+    if a.action == "show":
+        found = lookup(a.case, a.ram, a.instance)
+        if not found:
+            parser.error("No telemetry for the requested case")
+        view = lookup_ref({"case_id":a.case,"instance_id":found["instance_id"]}, a.ram, a.label)
+        if not view:
+            parser.error("No telemetry for the requested labels")
+        print(json.dumps(view,indent=2))
+        return 0
     if a.action in ("run", "attach"):
         with observe(a.case, a.engine, ram=a.ram) as m:
             if a.action == "attach":

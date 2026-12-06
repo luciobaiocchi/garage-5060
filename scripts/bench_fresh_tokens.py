@@ -3,11 +3,13 @@ import argparse
 import hashlib
 import json
 import random
+import time
 from statistics import median
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from mixed_tasks import mixed
+import phase_metrics
 
 
 def post(url, payload):
@@ -117,17 +119,26 @@ def prepare_document(endpoint, target, seed, workload, repeat, row_count):
     return prompt, tokens, rows, correct
 
 
-def measure(endpoint, target, outputs, seed, *, workload="heldout", repeat=0, row_count=None):
+def measure(endpoint, target, outputs, seed, *, workload="heldout", repeat=0, row_count=None,
+            meter=None, native_serial=False):
+    if meter:
+        meter.phase("tokenize")
     prompt, tokens, rows, correct = prepare_document(endpoint, target, seed, workload, repeat, row_count)
+    if meter:
+        meter.request_start(f"scored-{repeat}")
     response = post(endpoint + "/completion", dict(
         prompt=tokens, n_predict=outputs, temperature=0, seed=seed, ignore_eos=True,
         cache_prompt=False, stream=False))
+    received = time.monotonic()
     timing = response["timings"]
     prompt_n, output_n = timing["prompt_n"], timing["predicted_n"]
     if (response.get("truncated") or timing.get("cache_n", 0) != 0
             or prompt_n != len(tokens) or abs(prompt_n - target) > 64
             or output_n != outputs or output_n < 2):
         raise ValueError("Request did not meet the fresh input and fixed output budgets")
+    if meter:
+        meter.request_end(timing, output_n=output_n, cache_n=timing.get("cache_n"),
+                          at=received, native_serial=native_serial)
     if not correct(response["content"]):
         if workload == "mixed":
             raise ValueError("Model failed the mixed task check")
@@ -150,6 +161,10 @@ def main():
     parser.add_argument("--seed", type=int, help="override the workload's first campaign seed")
     parser.add_argument("--row-counts", metavar=("R0", "R1", "R2"), nargs=3, type=int,
                         help="reuse the document sizes printed by another run")
+    parser.add_argument("--telemetry-dir", help="directory for aggregate telemetry (defaults to volatile storage)")
+    parser.add_argument("--server-pid", type=int, help="override discovery of the local server process")
+    parser.add_argument("--native-serial", action="store_true",
+                        help="the engine reports separate, sequential prompt and generation wall times")
     args = parser.parse_args()
     if args.output_tokens < 2:
         parser.error("at least two output tokens are needed to measure decode")
@@ -159,10 +174,15 @@ def main():
     if seed is None:
         seed = args.context * 31 if args.workload == "ledger" else 6137
     rows = args.row_counts or [None] * 3
-    runs = [measure(f"http://127.0.0.1:{args.port}", args.context, args.output_tokens, seed + i,
-                    workload=args.workload, repeat=i, row_count=rows[i]) for i in range(3)]
+    case_id = f"fresh-{args.workload}-{args.context}-{args.output_tokens}"
+    with phase_metrics.observe(case_id, pid=args.server_pid or phase_metrics.listener_pid(args.port),
+                               identity=dict(workload=args.workload, context=args.context, seed=seed),
+                               ram=args.telemetry_dir) as meter:
+        runs = [measure(f"http://127.0.0.1:{args.port}", args.context, args.output_tokens, seed + i,
+                        workload=args.workload, repeat=i, row_count=rows[i], meter=meter,
+                        native_serial=args.native_serial) for i in range(3)]
     result = {key: median(r[key] for r in runs) for key in ("prefill_tps", "decode_tps")}
-    print(json.dumps({**result, "workload": args.workload, "first_seed": seed,
+    print(json.dumps({**result, "phase_metric_ref": meter.receipt_ref(), "workload": args.workload, "first_seed": seed,
                       "row_counts": [r["row_count"] for r in runs],
                       "prompt_tokens": [r["prompt_n"] for r in runs],
                       "prompt_sha256": [r["prompt_sha256"] for r in runs],
