@@ -1,0 +1,53 @@
+diff --git a/src/models/qwen4_exp/executor.cpp b/src/models/qwen4_exp/executor.cpp
+index 54087ef..3cdf5e4 100644
+--- a/src/models/qwen4_exp/executor.cpp
++++ b/src/models/qwen4_exp/executor.cpp
+@@ -1208,6 +1208,7 @@ struct Executor::Impl {
+     // The CUDA Graphs of one sequence's DFlash2 calls (dflash2_replay): a proposal per block
+     // width, a context call per run length.
+     std::array<PassGraphs, 17> dflash2_proposals, dflash2_contexts;
++    std::array<PassGraphs, 17> dflash2_commit_histories;
+     std::uint32_t pages          = 0; // KV pages per sequence and attention layer
+     PagedKVStorageLayout kv_layout;   // the planes of every sparse-attention layer's KV
+     std::uint32_t pooled_slots   = 0; // indexer blocks per sequence and attention layer
+@@ -1644,6 +1645,7 @@ struct Executor::Impl {
+         reset_chains(sampled_step_graphs);
+         reset_chains(dflash2_proposals);
+         reset_chains(dflash2_contexts);
++        reset_chains(dflash2_commit_histories);
+         for (auto& rank : ranks) {
+             RankBinding bind(device, rank.rank);
+             if (rank.staged != nullptr) { cudaEventDestroy(rank.staged); }
+@@ -8841,13 +8843,26 @@ struct Executor::Impl {
+                 ops::ple_history_advance(history, normalized, rank.stream);
+             }
+         };
+-        for (std::size_t i = 0; i < layers.size(); ++i) {
+-            for (std::size_t j = 0; j < verified.size(); ++j) {
+-                each_part(*verified[j], i,
+-                          [&](std::size_t r, const LayerPlan& plan, LayerState& state) {
+-                              advance(i, r, plan, j, state);
+-                          });
++        const auto advance_histories = [&] {
++            for (std::size_t i = 0; i < layers.size(); ++i) {
++                for (std::size_t j = 0; j < verified.size(); ++j) {
++                    each_part(*verified[j], i,
++                              [&](std::size_t r, const LayerPlan& plan, LayerState& state) {
++                                  advance(i, r, plan, j, state);
++                              });
++                }
+             }
++        };
++        // At one slot on one rank, the layer states, recorded projections and first-position
++        // device address stay fixed. Only the kept width changes kernel launch parameters.
++        // Reuse the same ordered QSA pool/tail and PLE updates for each such width.
++        if (drafter && options.cuda_graphs && options.sequences == 1 && device.size() == 1 &&
++            verified.size() == 1 && verified_columns[0] == 0 &&
++            kept[0] < dflash2_commit_histories.size()) {
++            RankBinding bind(device, model.head_rank());
++            dflash2_replay(dflash2_commit_histories[kept[0]], advance_histories);
++        } else {
++            advance_histories();
+         }
+         // The Gated DeltaNet layers replay the kept transitions into each sequence's slot.
+         std::vector<ops::GdnReplayFoldRow> rows;
