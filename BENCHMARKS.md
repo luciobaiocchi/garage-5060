@@ -30,6 +30,8 @@ For a streamed request the first generated event marks the transition into gener
 
 Statistics include a time-weighted mean and sampled extrema. The streaming client accumulates delivery histograms in memory. Median bounds appear after three observations and p95 bounds after twenty. Each active buffered request has at most 256 time buckets. Per-request-label summaries are capped at sixteen distinct labels per execution. The benchmark stores phase aggregates and a measurement identity for the run. The public campaign associates a winning profile with its measured requests by that identity.
 
+In a published profile, `origin: winning_execution` identifies the scored requests, and `origin: separate_replay` identifies a later run of the same workload and configuration with the original throughput ranking retained. The `availability` field reads `partial` when only some winning execution records are available and `not_recorded` when none are available, while `server_lifetime` reports the collector's full observation interval, which can include startup, unscored work and teardown.
+
 For example, with the local server running, reproduce a retrieval benchmark and inspect the aggregate returned for that run. Use the instance ID printed in `phase_metric_ref`.
 
 ```bash
