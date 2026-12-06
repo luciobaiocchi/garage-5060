@@ -1,5 +1,7 @@
 # NInfer engine changes for the RTX 5060 Ti
 
+The [RTX 4090 project](https://github.com/spk-c/ninfer-all-rtx4090/tree/def05de11bb11ba2c46da375f480ef5d7f663fd0) maintains its own NInfer fork for Ada SM89. Garage 5060 uses the common upstream NInfer runtime as its base and builds CUDA kernels for Blackwell SM120a.
+
 These development patches target [upstream NInfer release 2026-12-06.2](https://github.com/iamwavecut/ninfer-all/releases/tag/2026-12-06.2). The SM120 sparse prefill kernel computes the physical KV row addresses for a tile once and reuses them when loading keys and values. The change applies to the paged BF16 Group8 path. It leaves the attention computation and its accumulation order intact.
 
 From the Garage 5060 repository root, prepare a source checkout with
