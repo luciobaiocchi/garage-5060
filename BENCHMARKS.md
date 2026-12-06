@@ -14,6 +14,31 @@ Compare the upstream release binary, an unmodified source build from its exact r
 
 For a phase gain below 3% that appears in both initial run orders, repeat the comparison in eight independent process orders. Run the clean build twice in each order to estimate the variation between identical binaries. Qualify the smaller gain when all eight paired order medians favor the fork, their median exceeds the 75th percentile of that same-binary variation, and the other phase stays within the 2% regression allowance. The unit of repetition is the process order. Prompt pairs within an order share the same process.
 
+## Resource use and latency by phase
+
+On Linux the public benchmark clients observe the local server and write one aggregate JSON per execution to volatile storage. Pass `--server-pid` if the server PID is hidden from the listener lookup. The sampler reads the NVIDIA driver through NVML and Linux process counters through procfs. It starts at 200 ms after a phase change, uses 0.5–2 s during stable active work and 6 s during stable idle periods. It briefly increases the sampling frequency near the first-token time observed on preceding requests. Phase attribution uses the actual events and timings.
+
+| Metric | Interpretation |
+| --- | --- |
+| GPU utilization and memory activity | Driver-reported percentages at each observation. The driver averages activity over its own reporting interval. |
+| VRAM and RAM | Sampled allocation on the whole GPU, VRAM allocated to the server's process tree, process-tree RSS, system RAM in use (`MemTotal - MemAvailable`), available RAM and swap use, in MiB. RSS includes resident file-backed pages. |
+| CPU utilization | System-wide non-idle percentage and process-tree CPU percentage. One fully occupied core contributes 100% to the latter. |
+| Clock, power and temperature | Observed SM and memory clocks in MHz, board power in watts and GPU temperature in degrees Celsius. |
+| Request latency | Client wall time, observed time to the first content/token event in a stream, engine prefill and generation times, and mean generation interval in milliseconds. Delivery gaps are collected separately for chunks and for consecutive events that each carry a single identified token. |
+
+For a streamed request the first generated event marks the transition into generation. For a buffered API with verified sequential native timings, the sampler assigns resource observations only when their entire sampling interval fits inside a provable phase window. Transport overhead and samples across an uncertain boundary stay in the combined request bucket. Other buffered APIs retain combined resources with their native timing fields. Missing observations remain distinguishable from measured zeros.
+
+Statistics include a time-weighted mean and sampled extrema. The streaming client accumulates delivery histograms in memory. Median bounds appear after three observations and p95 bounds after twenty. Each active buffered request has at most 256 time buckets. Per-request-label summaries are capped at sixteen distinct labels per execution. The benchmark stores phase aggregates and a measurement identity for the run. The public campaign associates a winning profile with its measured requests by that identity.
+
+For example, with the local server running, reproduce a retrieval benchmark and inspect the aggregate returned for that run. Use the instance ID printed in `phase_metric_ref`.
+
+```bash
+python3 scripts/bench_fresh_tokens.py --port 18087 --context 32768 --workload heldout
+python3 scripts/phase_metrics.py show --case fresh-heldout-32768-128 --instance INSTANCE_ID
+```
+
+For the pinned NInfer Qwen4 and llama.cpp builds with sequential native phase clocks, add `--native-serial` to the fresh-token command. To select a different receipt directory pass `--telemetry-dir DIR` to the benchmark and `--ram DIR` to the viewer.
+
 ## Long-context selection
 
 The reference workstation uses one GeForce RTX 5060 Ti 16 GB at a 180 W power limit, a Ryzen 5 3600 (6 cores, 12 threads), 16 GB of system RAM (15.54 GiB visible to Linux) and NVMe storage for active weights. Under inference load the GPU negotiates PCIe 3.0 ×8. The campaign runs on Linux Mint 22.3, kernel `7.0.0-38-generic`, NVIDIA driver `595.99.02`. Host memory, CPU and the PCIe link affect configurations that move experts between RAM and VRAM.
