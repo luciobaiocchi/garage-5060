@@ -1,0 +1,277 @@
+{
+  "model": "inkling",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+  "prompt_tokens_target": 32768,
+  "completion_tokens": 128,
+  "workload": "native-chat-audit",
+  "scope": "Single-user short-answer extraction with a fresh 32K document and the hidden reasoning channel disabled.",
+  "artifacts": {
+    "app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz": {
+      "sha256": "120cafbbb57d214b977b2225d716d010ad0484b3358df1cf19c261f109da403e",
+      "bytes": 331713844,
+      "url": "https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz"
+    },
+    "Inkling-2-Mini-UD-IQ4_XS.gguf": {
+      "sha256": "374970bf6f151fc50da49419751c3e77b82e373a3b9445ded617bd386cd12163",
+      "bytes": 15733756512,
+      "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/resolve/8078d149286eec7193795413b9e0643da6d11fa1/Inkling-2-Mini-UD-IQ4_XS.gguf"
+    }
+  },
+  "quantizations": {
+    "UD-IQ4_XS": {
+      "qualified_objectives": [
+        "balanced"
+      ],
+      "selection": "sole_valid_configuration",
+      "profiles": [
+        {
+          "objectives": [
+            "balanced"
+          ],
+          "configuration": {
+            "model": "inkling",
+            "approximate_input_tokens": 32768,
+            "weights": "UD-IQ4_XS",
+            "kv_bits": 8,
+            "engine": "llama",
+            "engine_revision": "b12966-mix-e49c75f",
+            "args": [
+              "-m",
+              "Inkling-2-Mini-UD-IQ4_XS.gguf",
+              "-c",
+              "33024",
+              "--fit-ctx",
+              "33024",
+              "--no-context-shift",
+              "-np",
+              "1",
+              "--host",
+              "127.0.0.1",
+              "--port",
+              "18087",
+              "-fa",
+              "on",
+              "-ctk",
+              "q8_0",
+              "-ctv",
+              "q8_0",
+              "-b",
+              "2048",
+              "-ub",
+              "512",
+              "-t",
+              "6",
+              "-tb",
+              "6",
+              "--chat-template-kwargs",
+              "{\"reasoning_effort\":\"none\"}",
+              "--verbosity",
+              "4",
+              "--logit-bias",
+              "200008-inf"
+            ],
+            "kv_dtype": "q8_0",
+            "tested_host_cpu": "AMD Ryzen 5 3600",
+            "workload": "native-chat-audit",
+            "output_tokens": 128,
+            "runtime_archive": "app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz",
+            "executable": "llama-server",
+            "tested_binary_sha256": "2f0bce1e0012f507af2859f8cb6dabbd2036d963ddfd495dd7e8cbce3498e9e5",
+            "tested_cuda_toolkit": "12.8",
+            "tested_driver": "595.99.02"
+          },
+          "metrics": {
+            "prefill_tokens_per_second_p50": 1168.383,
+            "generation_tokens_per_second_p50": 48.726,
+            "request_seconds_p50": 30.724685,
+            "streamed_client_ttft_seconds_p50": 28.181807,
+            "first_visible_content_seconds_p50": 28.181807
+          }
+        }
+      ]
+    }
+  },
+  "measurement": {
+    "endpoint": "/v1/chat/completions",
+    "goal": "Return the reference in the first nonempty visible line. Reject a second distinct reference or any hidden reasoning.",
+    "sampling": {
+      "single_banned_token": 200008,
+      "token_text": "<|content_thinking|>",
+      "effect": "prevents opening the hidden reasoning channel for this short-answer workload"
+    },
+    "temperature": 0,
+    "ignore_eos": true,
+    "native_template_kwargs": {
+      "reasoning_effort": "none",
+      "enable_thinking": false
+    },
+    "design": "Two predetermined pseudorandom ledgers, with one scored request per freshly started process. Total generation is fixed at 128 tokens with EOS ignored. The exact reference is scored on visible text.",
+    "preliminary_result": "With effort zero alone, both F16 and Q8_0 KV returned only hidden reasoning on two earlier documents each. The Q8_0 configuration reported here also prevents sampling the reasoning-channel opener.",
+    "quality": {
+      "correct": 2,
+      "total": 2
+    },
+    "documents": [
+      {
+        "seed": 34271,
+        "document_rows": 2594,
+        "prompt_tokens": 32763,
+        "generated_tokens": 128,
+        "cache_tokens": 0,
+        "rendered_sha256": "9367f215351e030b2182adfb357b9ab391ea797af4cd0bf6fda37c327d371ff9",
+        "input_ids_sha256": "6187009053f796ee938e412e773db1cebd8644296b818c1f5037e89dcc52367b",
+        "visible_chars": 417,
+        "reasoning_chars": 0
+      },
+      {
+        "seed": 47983,
+        "document_rows": 2594,
+        "prompt_tokens": 32761,
+        "generated_tokens": 128,
+        "cache_tokens": 0,
+        "rendered_sha256": "c7b197818429d33a8d024a169ab5c895efd05d23390bb725f4d329ed1e38ad3c",
+        "input_ids_sha256": "986fa0a4da33dfaad0ee3b1874cc12ef012564680a74aa7435326751a12a85d6",
+        "visible_chars": 494,
+        "reasoning_chars": 0
+      }
+    ],
+    "placement": {
+      "target_free_mib": 1024,
+      "gpu_model_mib": 13187.7,
+      "host_model_mib": 1805.81,
+      "gpu_layers": 25,
+      "total_layers": 25
+    },
+    "timing": "Median of two requests. Prefill divides uncached prompt tokens by native prompt time. Decode divides 127 token transitions by native predicted time. Client time runs from dispatch to [DONE]. TTFT measures the arrival of the first nonempty streaming delta.",
+    "phase_telemetry": {
+      "method": "Time-weighted resource means and observed peaks over both successful requests. Sampling accelerates around phase changes. RAM used is MemTotal minus MemAvailable. Process RSS includes resident mapped files. Samples is the number of phase observations.",
+      "prefill": {
+        "samples": 56,
+        "gpu_mem_util_pct": {
+          "mean": 33.61,
+          "peak": 55
+        },
+        "gpu_power_w": {
+          "mean": 105.572,
+          "peak": 121.551
+        },
+        "gpu_temp_c": {
+          "mean": 56.811,
+          "peak": 65.0
+        },
+        "gpu_util_pct": {
+          "mean": 93.272,
+          "peak": 100
+        },
+        "mem_clock_mhz": {
+          "mean": 13801.0,
+          "peak": 13801.0
+        },
+        "process_cpu_pct": {
+          "mean": 106.07,
+          "peak": 174.3351
+        },
+        "process_rss_mib": {
+          "mean": 13883.233,
+          "peak": 14159.9609
+        },
+        "process_vram_mib": {
+          "mean": 14567.801,
+          "peak": 14568.0
+        },
+        "ram_available_mib": {
+          "mean": 13600.188,
+          "peak": 13829.0781
+        },
+        "ram_used_mib": {
+          "mean": 2311.367,
+          "peak": 2469.957
+        },
+        "sm_clock_mhz": {
+          "mean": 2786.235,
+          "peak": 2835.0
+        },
+        "swap_used_mib": {
+          "mean": 2046.249,
+          "peak": 2047.9258
+        },
+        "system_cpu_pct": {
+          "mean": 10.605,
+          "peak": 18.3521
+        },
+        "vram_used_mib": {
+          "mean": 15231.114,
+          "peak": 15231.3125
+        }
+      },
+      "decode": {
+        "samples": 17,
+        "gpu_mem_util_pct": {
+          "mean": 56.407,
+          "peak": 61
+        },
+        "gpu_power_w": {
+          "mean": 98.234,
+          "peak": 113.586
+        },
+        "gpu_temp_c": {
+          "mean": 57.091,
+          "peak": 58.0
+        },
+        "gpu_util_pct": {
+          "mean": 79.707,
+          "peak": 86
+        },
+        "mem_clock_mhz": {
+          "mean": 13801.0,
+          "peak": 13801.0
+        },
+        "process_cpu_pct": {
+          "mean": 308.761,
+          "peak": 327.9826
+        },
+        "process_rss_mib": {
+          "mean": 13864.113,
+          "peak": 14042.0078
+        },
+        "process_vram_mib": {
+          "mean": 14576.0,
+          "peak": 14576.0
+        },
+        "ram_available_mib": {
+          "mean": 13406.324,
+          "peak": 13428.3828
+        },
+        "ram_used_mib": {
+          "mean": 2505.23,
+          "peak": 2528.8945
+        },
+        "sm_clock_mhz": {
+          "mean": 2614.927,
+          "peak": 2692.0
+        },
+        "swap_used_mib": {
+          "mean": 2045.473,
+          "peak": 2047.0352
+        },
+        "system_cpu_pct": {
+          "mean": 27.772,
+          "peak": 32.7801
+        },
+        "vram_used_mib": {
+          "mean": 15239.313,
+          "peak": 15239.3125
+        }
+      }
+    }
+  },
+  "replay": {
+    "assets": "Download both pinned artifacts into models/. Verify their SHA-256 digests before extracting the release.",
+    "verify": "python3 scripts/replay_recommendation.py verify configs/recommended/inkling-32768-native-chat-audit.json --quant UD-IQ4_XS --objective balanced --assets models",
+    "extract": "mkdir -p models/llama-runtime && tar -xzf models/app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz -C models/llama-runtime",
+    "verify_executable": "echo '2f0bce1e0012f507af2859f8cb6dabbd2036d963ddfd495dd7e8cbce3498e9e5  models/llama-runtime/llama-server' | sha256sum --check",
+    "serve": "LD_LIBRARY_PATH=\"$PWD/models/llama-runtime:${LD_LIBRARY_PATH:-}\" python3 scripts/replay_recommendation.py serve configs/recommended/inkling-32768-native-chat-audit.json --quant UD-IQ4_XS --objective balanced --assets models --executable \"$PWD/models/llama-runtime/llama-server\"",
+    "client": "python3 scripts/bench_inkling_native_chat.py configs/recommended/inkling-32768-native-chat-audit.json --seed 34271",
+    "second_document": "Stop and restart the server with the same command, then run the client with --seed 47983. Each document requires a fresh process."
+  }
+}
