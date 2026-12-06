@@ -1,0 +1,93 @@
+diff --git a/src/ops/linear/gguf/ggml_vec_q4_k_header.cuh b/src/ops/linear/gguf/ggml_vec_q4_k_header.cuh
+new file mode 100644
+index 0000000..6a25db9
+--- /dev/null
++++ b/src/ops/linear/gguf/ggml_vec_q4_k_header.cuh
+@@ -0,0 +1,25 @@
++#pragma once
++
++// Included after ggml_bridge_vec.cuh.
++namespace ninfer::ops::gguf::detail::vec {
++
++// Q4_K has a 16-byte aligned, 144-byte block. Its first 16 bytes hold the two
++// FP16 factors and three planes of packed scales/minima for eight 32-value slices.
++__device__ __forceinline__ void q4k_verify_slice(const uint8_t* block, int sub, Slice& s) {
++    const uint4 meta = *reinterpret_cast<const uint4*>(block);
++    const float d = __half2float(__ushort_as_half(static_cast<unsigned short>(meta.x)));
++    const float m = __half2float(__ushort_as_half(static_cast<unsigned short>(meta.x >> 16)));
++    const int offset = 8 * (sub & 3);
++    const unsigned x = meta.y >> offset, y = meta.z >> offset, z = meta.w >> offset;
++    const unsigned scale = sub < 4 ? x & 63 : (z & 15) | ((x >> 2) & 48);
++    const unsigned minimum = sub < 4 ? y & 63 : ((z >> 4) & 15) | ((y >> 2) & 48);
++    s.f[0] = d * float(scale);
++    s.f[1] = m * float(minimum);
++    const uint4* quant = reinterpret_cast<const uint4*>(block + 16 + 32 * (sub >> 1));
++    const uint4 lo = quant[0], hi = quant[1];
++    const uint32_t words[8] = {lo.x, lo.y, lo.z, lo.w, hi.x, hi.y, hi.z, hi.w};
++#pragma unroll
++    for (int j=0; j<8; ++j) { s.w[j] = int((words[j] >> (4*(sub&1))) & 0x0f0f0f0f); }
++}
++
++} // namespace ninfer::ops::gguf::detail::vec
+diff --git a/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh b/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh
+index ca13ffb..118f43a 100644
+--- a/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh
++++ b/src/ops/linear/gguf/ggml_vec_q4_k_verify.cuh
+@@ -1,27 +1,8 @@
+ #pragma once
+ 
+-// Included only from the Q4_K vector unit, after ggml_bridge_vec.cuh.
++#include "ggml_vec_q4_k_header.cuh"
+ namespace ninfer::ops::gguf::detail::vec {
+ 
+-// Q4_K has a 16-byte aligned, 144-byte block. Its first 16 bytes hold the two
+-// FP16 factors and three planes of packed scales/minima for eight 32-value slices.
+-__device__ __forceinline__ void q4k_verify_slice(const uint8_t* block, int sub, Slice& s) {
+-    const uint4 meta = *reinterpret_cast<const uint4*>(block);
+-    const float d = __half2float(__ushort_as_half(static_cast<unsigned short>(meta.x)));
+-    const float m = __half2float(__ushort_as_half(static_cast<unsigned short>(meta.x >> 16)));
+-    const int offset = 8 * (sub & 3);
+-    const unsigned x = meta.y >> offset, y = meta.z >> offset, z = meta.w >> offset;
+-    const unsigned scale = sub < 4 ? x & 63 : (z & 15) | ((x >> 2) & 48);
+-    const unsigned minimum = sub < 4 ? y & 63 : ((z >> 4) & 15) | ((y >> 2) & 48);
+-    s.f[0] = d * float(scale);
+-    s.f[1] = m * float(minimum);
+-    const uint4* quant = reinterpret_cast<const uint4*>(block + 16 + 32 * (sub >> 1));
+-    const uint4 lo = quant[0], hi = quant[1];
+-    const uint32_t words[8] = {lo.x, lo.y, lo.z, lo.w, hi.x, hi.y, hi.z, hi.w};
+-#pragma unroll
+-    for (int j=0; j<8; ++j) { s.w[j] = int((words[j] >> (4*(sub&1))) & 0x0f0f0f0f); }
+-}
+-
+ // Two independently accumulated weight rows reuse one activation column at a time.
+ // The lane's order over 32-value slices and the XOR reduction match vec_rows.
+ template <int T>
+diff --git a/tests/ops/linear/test_gguf_cooperative.cu b/tests/ops/linear/test_gguf_cooperative.cu
+index 7bb18e0..b1e51bc 100644
+--- a/tests/ops/linear/test_gguf_cooperative.cu
++++ b/tests/ops/linear/test_gguf_cooperative.cu
+@@ -1,4 +1,5 @@
+ #include "ops/linear/gguf/ggml_bridge_vec.cuh"
++#include "ops/linear/gguf/ggml_vec_q4_k_header.cuh"
+ #include "ops/linear/gguf/ggml_bridge.h"
+ #include "ops/common/device_route.h"
+ 
+@@ -22,6 +23,18 @@ __global__ void compare_decoders(const std::uint8_t* weights, int blocks, int* f
+     vec::Slice plain{}, cooperative{};
+     D::decode(block, lane % 8, nullptr, plain);
+     D::template decode<true>(block, lane % 8, nullptr, cooperative);
++    if constexpr (Type == GGML_TYPE_Q4_K) {
++        vec::Slice packed{};
++        vec::q4k_verify_slice(block, lane % 8, packed);
++        for (int i = 0; i < 8; ++i) {
++            if (plain.w[i] != packed.w[i]) { atomicAdd(failures, 1); }
++        }
++        for (int i = 0; i < 2; ++i) {
++            if (__float_as_uint(plain.f[i]) != __float_as_uint(packed.f[i])) {
++                atomicAdd(failures, 1);
++            }
++        }
++    }
+     for (int i = 0; i < 8; ++i) {
+         if (plain.w[i] != cooperative.w[i]) { atomicAdd(failures, 1); }
+     }
