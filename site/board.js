@@ -9,6 +9,8 @@
   const metalContext = metal.getContext("2d");
   const reflectionContext = reflection.getContext("2d");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile = matchMedia("(max-width: 760px), (pointer: coarse)");
+  const nativeScroll = CSS.supports("animation-timeline: scroll(root block)");
   if (!metalContext || !reflectionContext) return;
 
   // Extract the bright solder and exposed copper once. Black in this layer
@@ -44,22 +46,21 @@
     reflectionContext.fillRect(0, 0, width, height);
   }
 
-  let frame = 0;
-  function draw() {
-    frame = 0;
-    const bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    const pixelSize = bounds.width < 600 ? 1.6 : 1.9;
-    const width = Math.ceil(bounds.width / pixelSize);
-    const height = Math.ceil(bounds.height / pixelSize);
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
+  function scrollProgress() {
     const page = document.documentElement;
     const distance = Math.max(1, page.scrollHeight - page.clientHeight);
-    const progress = motion.matches ? 0 : Math.min(1, Math.max(0, page.scrollTop / distance));
-    context.imageSmoothingEnabled = false;
+    return Math.min(1, Math.max(0, page.scrollTop / distance));
+  }
+
+  function draw() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    const pixelSize = canvas.clientWidth < 600 ? 1.6 : 1.9;
+    const width = Math.ceil(canvas.clientWidth / pixelSize);
+    const height = Math.ceil(canvas.clientHeight / pixelSize);
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+    const progress = mobile.matches || motion.matches ? 0 : scrollProgress();
+    context.imageSmoothingEnabled = mobile.matches;
     context.clearRect(0, 0, width, height);
     sweepLight(progress);
 
@@ -87,21 +88,38 @@
     }
   }
 
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(draw);
+  let frame = 0;
+  function onScroll() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (mobile.matches) {
+        // Older mobile browsers can move the painted layer without repainting the PCB.
+        canvas.style.setProperty("--board-progress", scrollProgress());
+      } else {
+        draw();
+      }
+    });
   }
 
   function configureMotion() {
-    window.removeEventListener("scroll", schedule);
-    if (!motion.matches) window.addEventListener("scroll", schedule, { passive: true });
-    schedule();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    window.removeEventListener("scroll", onScroll);
+    canvas.style.removeProperty("--board-progress");
+    if (!motion.matches && !(mobile.matches && nativeScroll)) {
+      window.addEventListener("scroll", onScroll, { passive: true });
+      if (mobile.matches) canvas.style.setProperty("--board-progress", scrollProgress());
+    }
+    draw();
   }
 
   artwork.addEventListener("load", () => {
     prepareMetal();
     configureMotion();
-    window.addEventListener("resize", schedule);
+    new ResizeObserver(draw).observe(canvas);
     motion.addEventListener("change", configureMotion);
+    mobile.addEventListener("change", configureMotion);
   }, { once: true });
   artwork.src = "pcb-macro.webp";
 })();

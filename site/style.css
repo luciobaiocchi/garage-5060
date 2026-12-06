@@ -67,6 +67,32 @@ a:hover { color: var(--ink); }
   mask-image: linear-gradient(90deg, black, transparent 17% 83%, black);
 }
 
+/* Keep enough artwork behind the browser toolbar for the full scroll travel. */
+@media (max-width: 760px), (pointer: coarse) {
+  .board-backdrop {
+    --board-travel: 24px;
+    bottom: auto;
+    height: calc(100vh + var(--board-travel));
+    height: calc(100lvh + var(--board-travel));
+    image-rendering: auto;
+    transform: translate3d(0, calc(-1 * var(--board-travel) * var(--board-progress, 0)), 0);
+  }
+
+  @supports (animation-timeline: scroll(root block)) {
+    @media (prefers-reduced-motion: no-preference) {
+      .board-backdrop {
+        animation: board-drift 1s linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+}
+
+@keyframes board-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, calc(-1 * var(--board-travel)), 0); }
+}
+
 .masthead, nav, .results-heading {
   display: flex;
   align-items: center;
