@@ -47,8 +47,12 @@ def verify(assets, files):
             raise ValueError(f"SHA-256 mismatch for {path}")
 
 
+def is_upstream_cuda_build(source):
+    return source.get("layout") == "ninfer-shared-cuda13" and source.get("source_state") == "unmodified"
+
+
 def verified_source_executable(source, executable):
-    if source.get("layout") == "ninfer-shared-cuda13":
+    if is_upstream_cuda_build(source):
         from ninfer_shared_runtime import verified_executable
         return verified_executable(source, executable)
     resolved = shutil.which(executable)
@@ -67,7 +71,7 @@ def verified_source_executable(source, executable):
 
 
 def verify_source_patch(source, recipe):
-    if source.get("layout") == "ninfer-shared-cuda13":
+    if is_upstream_cuda_build(source):
         from ninfer_shared_runtime import descriptor
         descriptor(source)
         return
@@ -98,7 +102,7 @@ def serve(cfg, assets, files, executable):
         else:
             args = [executable, *args]
         source = cfg.get("source_build", {})
-        if source.get("layout") == "ninfer-shared-cuda13":
+        if is_upstream_cuda_build(source):
             from ninfer_shared_runtime import launch
             args, env = launch(source, executable, args, work)
             return subprocess.run(args, env=env).returncode
@@ -132,7 +136,7 @@ def main():
         source = cfg.get("source_build")
         if source:
             verify_source_patch(source, args.recipe)
-            if args.action == "serve" or (args.executable and source.get("layout") == "ninfer-shared-cuda13"):
+            if args.action == "serve" or (args.executable and is_upstream_cuda_build(source)):
                 args.executable = verified_source_executable(source, args.executable)
         if args.action == "verify":
             verify(assets, files)
