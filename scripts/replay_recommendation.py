@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -42,6 +43,34 @@ def verify(assets, files):
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         if digest != metadata["sha256"]:
             raise ValueError(f"SHA-256 mismatch for {path}")
+
+
+def verified_source_executable(source, executable):
+    resolved = shutil.which(executable)
+    if resolved is None:
+        raise ValueError(f"Source-built executable not found: {executable}")
+    path = Path(resolved).resolve(strict=True)
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if digest != source["tested_binary_sha256"]:
+        receipt = Path(str(path) + ".garage-build.json")
+        if not receipt.is_file() or json.loads(receipt.read_text()) != {
+            "recipe_sha256": source["recipe_sha256"], "binary_sha256": digest
+        }:
+            raise ValueError(f"Executable does not match the tested build or a local build receipt. See {source['build_guide']}")
+    return str(path)
+
+
+def verify_source_patch(source, recipe):
+    rel = Path(source["patch"])
+    if rel.is_absolute() or ".." in rel.parts or rel.parts[:1] != ("patches",):
+        raise ValueError("Invalid source patch path")
+    for parent in recipe.resolve().parents:
+        patch = parent / rel
+        if patch.is_file() and patch.resolve().is_relative_to(parent / "patches"):
+            verify(parent, {str(rel): {"sha256": source["patch_sha256"]}})
+            return
+    raise ValueError(f"Source patch missing from the recipe checkout: {rel}")
 
 
 def serve(cfg, assets, files, executable):
@@ -86,6 +115,11 @@ def main():
             print(json.dumps({**info, **profile, "artifacts": files}, indent=2))
             return 0
         assets = args.assets.resolve()
+        source = cfg.get("source_build")
+        if source:
+            verify_source_patch(source, args.recipe)
+            if args.action == "serve":
+                args.executable = verified_source_executable(source, args.executable)
         if args.action == "verify":
             verify(assets, files)
             print(f"Verified {len(files)} artifacts")
