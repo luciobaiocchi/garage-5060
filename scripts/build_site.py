@@ -63,7 +63,10 @@ def recipe_profiles(path):
             engine = cfg["engine"]
             engine_name = ENGINES.get(engine, engine)
             if cfg.get("source_build", {}).get("layout") == "ninfer-shared-cuda13":
-                engine_name += " (Garage fork)"
+                if cfg["source_build"].get("source_state") == "unmodified":
+                    engine_name += " (upstream SM120a)"
+                else:
+                    engine_name += " (Garage fork)"
             yield {
                 "model": MODELS.get(model, model),
                 "input": input_tokens,

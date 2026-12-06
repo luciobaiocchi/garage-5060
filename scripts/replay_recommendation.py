@@ -48,6 +48,9 @@ def verify(assets, files):
 
 
 def verified_source_executable(source, executable):
+    if source.get("layout") == "ninfer-shared-cuda13":
+        from ninfer_shared_runtime import verified_executable
+        return verified_executable(source, executable)
     resolved = shutil.which(executable)
     if resolved is None:
         raise ValueError(f"Source-built executable not found: {executable}")
@@ -64,6 +67,10 @@ def verified_source_executable(source, executable):
 
 
 def verify_source_patch(source, recipe):
+    if source.get("layout") == "ninfer-shared-cuda13":
+        from ninfer_shared_runtime import descriptor
+        descriptor(source)
+        return
     rel = Path(source["patch"])
     if rel.is_absolute() or ".." in rel.parts or rel.parts[:1] != ("patches",):
         raise ValueError("Invalid source patch path")
@@ -90,6 +97,11 @@ def serve(cfg, assets, files, executable):
             args = ["taskset", "-c", cfg["allowed_cpus"], executable, *args]
         else:
             args = [executable, *args]
+        source = cfg.get("source_build", {})
+        if source.get("layout") == "ninfer-shared-cuda13":
+            from ninfer_shared_runtime import launch
+            args, env = launch(source, executable, args, work)
+            return subprocess.run(args, env=env).returncode
         return subprocess.run(args).returncode
 
 
@@ -120,7 +132,7 @@ def main():
         source = cfg.get("source_build")
         if source:
             verify_source_patch(source, args.recipe)
-            if args.action == "serve":
+            if args.action == "serve" or (args.executable and source.get("layout") == "ninfer-shared-cuda13"):
                 args.executable = verified_source_executable(source, args.executable)
         if args.action == "verify":
             verify(assets, files)
