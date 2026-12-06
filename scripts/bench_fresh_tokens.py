@@ -164,6 +164,7 @@ def main():
     result = {key: median(r[key] for r in runs) for key in ("prefill_tps", "decode_tps")}
     print(json.dumps({**result, "workload": args.workload, "first_seed": seed,
                       "row_counts": [r["row_count"] for r in runs],
+                      "prompt_tokens": [r["prompt_n"] for r in runs],
                       "prompt_sha256": [r["prompt_sha256"] for r in runs],
                       "token_ids_sha256": [r["token_ids_sha256"] for r in runs]}))
 
