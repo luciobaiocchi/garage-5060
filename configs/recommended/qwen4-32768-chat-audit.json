@@ -253,7 +253,9 @@
                 "input_ids_sha256": "f81006c39189028bb927b9ac5d94e55f8ed50c2465b6198332cdab8734271423",
                 "output_ids_sha256": "7c932994d1e8277d3bf4a53fd9f9b595d5370f38d279d081ba5733b05f5b57bf"
               }
-            ]
+            ],
+            "driver_version": "595.99.02",
+            "board_power_limit_watts": 180.0
           }
         }
       ]
