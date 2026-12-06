@@ -79,8 +79,11 @@ def main():
         cfg = profile["configuration"]
         files = required_artifacts(cfg, doc["artifacts"])
         if args.action == "show":
-            print(json.dumps({key: doc[key] for key in ("model", "prompt_tokens_target", "completion_tokens", "workload")} |
-                             {**profile, "artifacts": files}, indent=2))
+            info = {key: doc[key] for key in ("model", "prompt_tokens_target", "completion_tokens", "workload")}
+            selection = doc["quantizations"][args.quant].get("selection")
+            if selection:
+                info["selection"] = selection
+            print(json.dumps({**info, **profile, "artifacts": files}, indent=2))
             return 0
         assets = args.assets.resolve()
         if args.action == "verify":

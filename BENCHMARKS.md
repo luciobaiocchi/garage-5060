@@ -25,7 +25,7 @@ python3 scripts/bench_fresh_tokens.py --port 18087 --workload heldout --context 
 
 The client sends fresh token IDs to the server's native completion endpoint. It checks marker recovery, the uncached input count and the full output budget, then prints the median prefill and decode rates across three requests. It uses the campaign seeds automatically. The audit workload places its marker at a different location in each document.
 
-To compare engines, repeat the same command against the second server with `--row-counts R0 R1 R2`, substituting the three integers printed by the first run. This fixes the texts even when the servers choose slightly different lengths during tokenization. Check that the three prompt hashes match across engines. A winner describes this machine and the eligible configurations tested.
+To compare engines, repeat the same command against the second server with `--row-counts R0 R1 R2`, substituting the three integers printed by the first run. This fixes the texts even when the servers choose slightly different lengths during tokenization. Check that the three prompt hashes match across engines. A winner describes this machine and the eligible configurations tested. A quantization labeled `sole_valid_configuration` had one usable launch after the other tested alternatives failed quality checks or exceeded available memory. All three objectives replay the same setup. There is no measured speedup for that selection.
 
 ### Italian writing and Python generation
 
