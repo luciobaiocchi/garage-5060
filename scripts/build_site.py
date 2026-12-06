@@ -45,24 +45,32 @@ def recipe_profiles(path):
         raise ValueError("expected at least one quantization")
 
     for quant, group in recipe["quantizations"].items():
-        for objective in OBJECTIVES:
+        expected = group.get("qualified_objectives", list(OBJECTIVES))
+        if (not isinstance(expected, list) or not expected or
+                len(set(expected)) != len(expected) or not set(expected) <= set(OBJECTIVES)):
+            raise ValueError(f"invalid qualified objectives for {quant}")
+        for objective in expected:
             select(recipe, quant, objective)
 
         for profile in group["profiles"]:
             objectives = profile["objectives"]
             if not isinstance(objectives, list) or not objectives:
                 raise ValueError("expected a nonempty list of profile objectives")
-            if not set(objectives) <= set(OBJECTIVES) or len(objectives) != len(set(objectives)):
+            if not set(objectives) <= set(expected) or len(objectives) != len(set(objectives)):
                 raise ValueError(f"invalid objectives for {quant}: {objectives!r}")
 
-            engine = profile["configuration"]["engine"]
+            cfg = profile["configuration"]
+            engine = cfg["engine"]
+            engine_name = ENGINES.get(engine, engine)
+            if cfg.get("source_build", {}).get("layout") == "ninfer-shared-cuda13":
+                engine_name += " (Garage fork)"
             yield {
                 "model": MODELS.get(model, model),
                 "input": input_tokens,
                 "output": output_tokens,
                 "workload": recipe["workload"],
                 "quant": quant,
-                "engine": ENGINES.get(engine, engine),
+                "engine": engine_name,
                 "objectives": ", ".join(objectives),
                 "selection": group.get("selection", ""),
                 "path": path.relative_to(ROOT).as_posix(),
