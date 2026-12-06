@@ -26,3 +26,13 @@ python3 scripts/bench_fresh_tokens.py --port 18087 --workload heldout --context 
 The client sends fresh token IDs to the server's native completion endpoint. It checks marker recovery, the uncached input count and the full output budget, then prints the median prefill and decode rates across three requests. It uses the campaign seeds automatically. The audit workload places its marker at a different location in each document.
 
 To compare engines, repeat the same command against the second server with `--row-counts R0 R1 R2`, substituting the three integers printed by the first run. This fixes the texts even when the servers choose slightly different lengths during tokenization. Check that the three prompt hashes match across engines. A winner describes this machine and the eligible configurations tested.
+
+### Italian writing and Python generation
+
+The `mixed` workload uses three 8K prompts and exactly 512 generated tokens per prompt. The Italian tasks ask for a ticketing note and a seminar announcement. Each answer must include two correctly calculated facts. The Python task checks the syntax of a function and its literal result for a supplied example. The checker parses generated code without executing it. These checks cover the specified facts and example only.
+
+```sh
+python3 scripts/bench_fresh_tokens.py --workload mixed --context 8192 --output-tokens 512
+```
+
+When comparing plain and speculative decoding, use the same reported `--row-counts` and verify that both the text hashes and token-ID hashes match. The mixed recipe ranks the median throughput across these three tasks.
