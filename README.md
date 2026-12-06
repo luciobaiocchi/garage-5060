@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/garage-5060.png" width="360" alt="Garage 5060, a pixel-art graphics card with a cooling fan in the final zero">
+</p>
+
 # Garage 5060
 
 Run local models on a single GeForce RTX 5060 Ti with 16 GB of VRAM. Each Garage 5060 recipe identifies the exact weights, engine revision, launch settings and benchmark used on that card. The two verified profiles run Qwen4 with NInfer and Inkling 2 Mini with llama.cpp.
