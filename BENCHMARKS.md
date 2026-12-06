@@ -6,6 +6,12 @@
 4. **Qwen3.8-27B control.** Reuse the earlier UD-IQ4_XS llama.cpp profiles at 64K and 128K. Repeat short generation, long-context retrieval and identical-prefix reuse. Report configured context separately from occupied context. Use the same short chat workload as Qwen4 to compare end-user experience across models.
 5. **Inkling 2 Mini replication.** Record available host memory before loading experts. Compare NInfer and llama.cpp with 2048- and 10000-token prompts and 128-token generation. Match the published fit settings and record placement, PCIe traffic where observable and memory pressure. Test DSpark separately after the plain-decoding baseline. [Upstream protocol](https://github.com/iamwavecut/ninfer-all/blob/ded1dba30380549646a3c303f0ede55a94209301/docs/inkling2.md#experts-in-host-memory)
 
+## NInfer engine development
+
+Garage 5060 develops a single-user NInfer fork for the RTX 5060 Ti 16 GB. The target is higher fresh-prompt prefill throughput and higher committed generation throughput than the fastest compatible upstream NInfer setup on this card. Profile the running model, change the runtime or CUDA kernels that dominate each phase, and measure each change through the server.
+
+Compare the upstream release binary, an unmodified source build from its exact revision, and the patched build. Match build options for the two source builds. Use the same weights, tokenizer, drafter, prompt token IDs, output budget, sampling, placement and device power profile. Include upstream DFlash2 and its adaptive mode where supported. Alternate process order, repeat fresh requests and verify greedy output token IDs and retrieval quality. Report both phases for each workload. A kernel microbenchmark can motivate an experiment. A reproducible full-model result against the best upstream arm earns a recommendation. A claim about other engines additionally requires comparable measurements against them.
+
 ## Long-context selection
 
 The reference workstation uses one GeForce RTX 5060 Ti 16 GB at a 180 W power limit, a Ryzen 5 3600 (6 cores, 12 threads), 16 GB of system RAM (15.54 GiB visible to Linux) and NVMe storage for active weights. Under inference load the GPU negotiates PCIe 3.0 ×8. The campaign runs on Linux Mint 22.3, kernel `7.0.0-38-generic`, NVIDIA driver `595.99.02`. Host memory, CPU and the PCIe link affect configurations that move experts between RAM and VRAM.

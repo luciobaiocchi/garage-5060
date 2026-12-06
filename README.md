@@ -2,6 +2,8 @@
 
 Garage 5060 is a collection of reproducible configurations for running local models on a single GeForce RTX 5060 Ti 16 GB. It compares NInfer and llama.cpp on Qwen4-35B-A3B and Inkling 2 Mini. Choose a profile for faster prompt processing, faster generation, or a balance of both at the context length you use.
 
+We also develop NInfer kernel and runtime changes for this GPU. We qualify each change against the fastest upstream setup on the same weights and fresh prompts. [Engine benchmark protocol](BENCHMARKS.md#ninfer-engine-development)
+
 The initial Qwen4 recipe pins the NInfer runtime image and both model artifacts. The single-user throughput campaign tests fresh prompts at 8K, 32K, 64K and 128K. Its selection criteria and reproduction commands are in the [benchmark protocol](BENCHMARKS.md#long-context-selection).
 
 ## Run Qwen4
