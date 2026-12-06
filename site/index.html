@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reproducible local inference benchmarks for one RTX 5060 Ti 16 GB.">
+  <title>Garage 5060 · Local inference benchmarks</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="board.js" defer></script>
+  <script src="filters.js" defer></script>
+</head>
+<body>
+  <svg class="palette-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="cobalt-ember-ink" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="0.0353 0.0863 0.1922 0.6431 1.0000 1.0000"/>
+          <feFuncG type="table" tableValues="0.0706 0.1961 0.3529 0.2941 0.5216 0.9412"/>
+          <feFuncB type="table" tableValues="0.1961 0.5451 0.7765 0.4000 0.2588 0.7569"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
+  <canvas class="board-backdrop" aria-hidden="true"></canvas>
+
+  <header class="masthead wrap">
+    <a class="brand" href="./">GARAGE <span>5060</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#results">Results</a>
+      <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Methodology</a>
+      <a href="https://github.com/luciobaiocchi/garage-5060">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div>
+        <p class="eyebrow">GeForce RTX 5060 Ti 16 GB</p>
+        <h1>Model configuration guide</h1>
+        <p class="lead">
+          Compare Qwen4 and Inkling 2 Mini on a single GPU. Explore engine settings by workload,
+          context length and model size.
+        </p>
+        <a class="primary" href="$browse_target">$browse_label</a>
+      </div>
+      <figure class="bench-figure">
+        <div class="hero-art" role="img" aria-label="Pixel-art illustration of a dual-fan graphics card"></div>
+        <figcaption class="bench-caption">
+          <strong class="bench-title">Reference test bench</strong>
+          <dl class="bench-readings">
+            <div>
+              <dt>GPU power limit</dt>
+              <dd>180 W</dd>
+            </div>
+            <div>
+              <dt>PCIe under load</dt>
+              <dd>3.0 ×8</dd>
+            </div>
+            <div>
+              <dt>Sampling</dt>
+              <dd>3 fresh prompts</dd>
+            </div>
+          </dl>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="coverage wrap" aria-labelledby="coverage-title">
+      <h2 id="coverage-title">Model coverage</h2>
+      <p class="coverage-note">
+        The test plan covers NInfer and llama.cpp at 8K, 32K, 64K and 128K input tokens.
+        Lower-bit weights generally use less memory.
+      </p>
+      <ul class="model-list">
+        <li class="model-row">
+          <h3>Qwen4-35B-A3B</h3>
+          <p class="weight-option">Weight options <strong>$qwen_formats</strong></p>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/configs/library/qwen4-5060.json">8K baseline config</a>
+        </li>
+        <li class="model-row">
+          <h3>Inkling 2 Mini</h3>
+          <p class="weight-option">Weight options <strong>$inkling_formats</strong></p>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md#long-context-selection">Benchmark protocol</a>
+        </li>
+      </ul>
+    </section>
+
+    <section id="results" class="results wrap">
+      <header class="results-heading">
+        <h2>Recommended configurations</h2>
+        <span class="profile-count">Published profiles · $count</span>
+      </header>
+      <p class="selection-guide">
+        <b>Prefill</b> for faster prompt processing. <b>Decode</b> for faster generation.
+        <b>Balanced</b> for the strongest trade-off between the two.
+      </p>
+      <div class="empty" $empty_hidden>
+        <strong>No benchmark recipes published yet.</strong>
+        <p>Each published profile will include the engine, weight format and settings used for the run.</p>
+        <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Read the protocol</a>
+      </div>
+      <div $filters_hidden>
+        <form id="filters" hidden role="search">
+          <label for="query">Search profiles</label>
+          <input id="query" type="search" placeholder="Model, engine, weight format…">
+        </form>
+        <p id="match-count" role="status" hidden></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">Input tokens</th>
+                <th scope="col">Output tokens</th>
+                <th scope="col">Workload</th>
+                <th scope="col">Weight format</th>
+                <th scope="col">Engine</th>
+                <th scope="col">Objectives</th>
+                <th scope="col">Recipe</th>
+              </tr>
+            </thead>
+            <tbody>$results</tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    Garage 5060 · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md">Reproduce a profile</a>
+  </footer>
+</body>
+</html>

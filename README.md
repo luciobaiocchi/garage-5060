@@ -54,3 +54,21 @@ The runtime and weights retain their upstream terms. Downloads come directly fro
 - [Qwen4 model](https://huggingface.co/Qwen/Qwen4-35B-A3B)
 - [Converted model weights](https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-v3)
 - [N-gram table](https://huggingface.co/WaveCut/Qwen4-35B-A3B-ngram-table-NInfer-v3)
+
+## Benchmark website
+
+From the repository root, run these commands to build and preview the static site.
+
+```bash
+python3 scripts/build_site.py dist
+python3 -m http.server --bind 127.0.0.1 --directory dist
+```
+
+Open [the local preview](http://127.0.0.1:8000/). The homepage lists each selected
+configuration from `configs/recommended/` and links to a copy of its public JSON
+recipe. Before the first recipe is published, it shows the model overview and test
+protocol. Use an empty output directory when building a release artifact.
+
+The **Garage 5060 Pages** workflow builds the site on pull requests and deploys
+it on pushes to `main` or manual runs from `main`. To enable publishing, select
+**GitHub Actions** under **Settings → Pages → Source**.
