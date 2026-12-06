@@ -13,6 +13,24 @@ python3 scripts/ninfer_profile.py serve --models ./models --profile baseline
 
 The service listens on localhost port 18084. Both profiles use an 8192-token context, GPU-resident experts, an NVMe-backed n-gram table and one concurrent request. The MTP profile enables speculative decoding.
 
+## Replay a long-context winner
+
+The benchmark publishes its selected profiles under `configs/recommended/`. Each JSON file covers one model, input length, output length and workload. Within that file, choose the weight quantization and the objective you care about. For example, once the Qwen4 32K ledger recipe has been published, inspect its decode winner with
+
+```bash
+recipe=configs/recommended/qwen4-32768.json
+python3 scripts/replay_recommendation.py show "$recipe" --quant UD-IQ1_S --objective decode
+```
+
+The output includes the exact server arguments, runtime revision, artifact URLs and SHA-256 digests for the selected profile. It also shows which objectives share that profile. Download the listed files into one directory and use a server executable from the reported revision. For example, if the selected engine is NInfer, run
+
+```bash
+python3 scripts/replay_recommendation.py verify "$recipe" --quant UD-IQ1_S --objective decode --assets ./models
+python3 scripts/replay_recommendation.py serve "$recipe" --quant UD-IQ1_S --objective decode --assets ./models --executable /path/to/ninfer-serve
+```
+
+For `llama`, supply its `llama-server` executable. `verify` checks the release archive when listed, along with every required model shard. `serve` rechecks the model files, creates any embedded device profile for the lifetime of the server and inherits the runtime environment from your shell. Set up the recorded runtime and its libraries before launching. The executable itself is supplied by the caller. For the input and output settings used to time it, see the [benchmark protocol](BENCHMARKS.md#long-context-selection).
+
 ## Compare profiles
 
 While the server runs, open a second terminal:
