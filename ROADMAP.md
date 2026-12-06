@@ -2,6 +2,8 @@
 
 Garage 5060 targets one user running local AI on one RTX 5060 Ti with 16 GB of VRAM. Each recommended workflow should include a pinned configuration, an example input, a way to check the output, and a repeatable command.
 
+Start with the Qwen coding baseline. The next independent runs are English speech recognition with Whisper large-v3-turbo and image generation/editing with FLUX.2 klein 4B. Both have published memory guidance. Measure host RAM and swap as well as VRAM before trying a larger challenger. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
+
 ## Verified today
 
 Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a reference in two fresh 32K chats with 128 generated tokens. These runs establish inference baselines. Coding, media, and assistant workflows below are planned. [Profiles and measurements](README.md#verified-single-user-profiles-at-32k)
@@ -14,20 +16,26 @@ Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a referen
 
 ## Media workflows
 
-| Workflow | First replay and acceptance measure |
-| --- | --- |
-| Speech to text | Transcribe an English recording with a reference transcript. Report word error rate and processing time per minute of audio. |
-| Image generation and editing | Generate an image from a fixed prompt and edit one specified region. Publish a blinded assessment of the requested change and preservation of surrounding details, plus time and peak VRAM. |
-| Vision and document reading | Extract a table from a scanned page and interpret a bug screenshot. Check recovered cells against the source and verify the screenshot-assisted fix with a test. |
-| Speech synthesis and voice | Read an English response aloud, then connect microphone, model, and speech synthesis for one local conversation. Check intelligibility and time from end of speech to first audible reply. |
-| Video generation | Animate a supplied image for a fixed duration, resolution, and frame rate. Assess the requested motion and consistency across frames and report elapsed time, RAM, and VRAM. |
+| Workflow | Candidates to test | First replay and acceptance measure |
+| --- | --- | --- |
+| Speech to text | Whisper large-v3-turbo and Nemotron 3.5 ASR Streaming 0.6B | Transcribe an English recording with a reference transcript. Report word error rate, processing time per minute and streaming delay. |
+| Image generation and editing | FLUX.2 [klein] 4B and Qwen-Image-2.1 | Generate from a fixed prompt and edit one region. Blind-rate the requested change and preservation of surrounding details. Record time, peak VRAM and swap. |
+| Vision and document reading | PaddleOCR-VL-1.8 for tables and Qwen3-VL-4B-Instruct for screenshots | Check the recovered table cells against a scanned page and verify a screenshot-assisted bug fix with a test. |
+| Speech synthesis and voice | Kokoro-82M and Pocket TTS without voice cloning | Read an English response, then connect microphone, assistant and synthesis. Check intelligibility and time from end of speech to first audible reply. |
+| Video generation | Wan2.2-TI2V-5B and LTX-Video 2B 0.9.8 distilled | Animate the same source image at a common frame rate and resolution. Assess motion and consistency across frames, time per clip, RAM, VRAM and swap. |
 
 ## Additional opt-in tool packs
 
 Each pack gets access only to the folders and actions the user selects. Publish a small replay fixture and a check for each pack before recommending it.
 
-- **Photo library.** Give the agent read-only access to the selected photos and a separate writable catalog. Let it read capture dates, inspect images, suggest scene and event tags, and create virtual albums such as “family birthdays outdoors.” People searches use labels the owner supplied or confirmed. Test with a labeled sample, count incorrect inclusions and missed matches, and verify that the source paths, metadata, and file hashes are unchanged after two runs.
-- **Document search.** Index selected local documents and answer with file and page or section citations. On a small reference collection, check that each citation supports the answer and that an unsupported question returns no match.
-- **Personal assistant.** Turn selected notes into a draft agenda or follow-up. The initial pack can read the selected notes and write drafts to an output folder. Sending a message or changing a calendar requires a separate user action.
+- **Photo library.** Compare SigLIP 2 Base/16-224 and Qwen3-VL-Embedding-2B. Give the agent read-only access to the selected photos and a separate writable catalog. Let it read capture dates, inspect images, suggest scene and event tags, and create virtual albums such as “family birthdays outdoors.” People searches use labels the owner supplied or confirmed. Test with a labeled sample, count incorrect inclusions and missed matches, and verify that the source paths, metadata, and file hashes are unchanged after two runs.
+- **Document search.** Compare Qwen3-Embedding-0.6B alone and with Qwen3-Reranker-0.6B. Index selected local documents and answer with file and page or section citations. On a small reference collection, check that each citation supports the answer and that an unsupported question returns no match.
+- **Personal assistant.** Compare Gemma 4 E4B IT and the existing Qwen4 profile on the same permitted tool calls. Turn selected notes into a draft agenda or follow-up. The initial pack can read the selected notes and write drafts to an output folder. Sending a message or changing a calendar requires a separate user action.
+
+## Additional categories to explore
+
+- **Meeting diarization.** Compare pyannote Community-1 and Streaming Sortformer on a recording with overlapping speech and known speaker turns.
+- **Music stem separation.** Compare HT Demucs and its fine-tuned variant against a recording with known stems.
+- **Protein models.** Track ESM3 and ProtGPT2 as published examples of protein generation. The first local science benchmark compares ESM-2 8M and 35M on retrieval of known, reviewed plant proteins. [Papers, model cards and evaluation plan](docs/model-shortlist.md#exploratory-workflows)
 
 For promoted configurations, publish the command, model and runtime revisions, relevant hashes, aggregate results, and resource requirements. Record tool and model timings separately when either can explain a workload's latency.

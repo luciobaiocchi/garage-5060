@@ -47,7 +47,7 @@ Garage also develops NInfer kernel and runtime patches for this card. Changes ar
 
 ## Roadmap
 
-The next milestone is a local coding harness measured by issues resolved and time to a passing patch. Planned workflows also cover speech, images, video and optional tool packs for photo albums, document search, debugging and personal assistance. [Milestones and evaluation criteria](ROADMAP.md)
+The next milestone is a local coding harness measured by issues resolved and time to a passing patch. Whisper large-v3-turbo and FLUX.2 klein 4B are first in line for English transcription and image editing. The shortlist also covers video, personal archives, assistant tools and exploratory scientific workloads. [Roadmap](ROADMAP.md) · [Model shortlist and market evidence](docs/model-shortlist.md)
 
 ## Benchmark website
 
