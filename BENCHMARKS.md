@@ -14,10 +14,13 @@ Compare **prefill tokens/s** and **committed decode tokens/s** independently. Si
 
 Within each model, weight quantization, input length and output budget, select the fastest prefill profile, fastest decode profile and a balanced profile. The balanced profile maximizes the lower of its prefill rate divided by the best prefill rate and its decode rate divided by the best decode rate. Publish one configuration when the same setup wins multiple objectives. Retain the winning recipes; candidate timings and responses are transient.
 
-For an independent check against a local server with sufficient context capacity, run:
+With the winning server running, reproduce the primary ledger text or the independent audit workload using the same input and output budgets as the recipe. A recipe with `"workload": "heldout-audit"` uses the `heldout` option.
 
 ```bash
-python3 scripts/bench_fresh_tokens.py --port 18087 --context 32768 --output-tokens 128
+python3 scripts/bench_fresh_tokens.py --port 18087 --workload ledger --context 32768 --output-tokens 128
+python3 scripts/bench_fresh_tokens.py --port 18087 --workload heldout --context 32768 --output-tokens 128
 ```
 
-This second workload uses a different deterministic ledger and marker locations. It prints both rates for three requests as medians and the hashes of the prompts. Compare runs with the same prompt hashes and output budget. A winner describes this machine and the eligible configurations tested.
+The client sends fresh token IDs to the server's native completion endpoint. It checks marker recovery, the uncached input count and the full output budget, then prints the median prefill and decode rates across three requests. It uses the campaign seeds automatically. The audit workload places its marker at a different location in each document.
+
+To compare engines, repeat the same command against the second server with `--row-counts R0 R1 R2`, substituting the three integers printed by the first run. This fixes the texts even when the servers choose slightly different lengths during tokenization. Check that the three prompt hashes match across engines. A winner describes this machine and the eligible configurations tested.

@@ -14,19 +14,45 @@ def post(url, payload):
         return json.load(response)
 
 
-def make_document(endpoint, target, seed):
+def heldout(target, seed):
     rng = random.Random(seed)
     marker = f"REF-{rng.randrange(10**7, 10**8)}"
     nonce = f"{rng.getrandbits(64):016x}"
     zones = ("north", "south", "east", "west")
     rows = [f"Entry {i} from {rng.choice(zones)}: {rng.randrange(10**6)} units."
             for i in range(target // 4)]
+
     def render(n):
         pos = (n * (25 + seed % 50)) // 100
         return '\n'.join([nonce, *rows[:pos], f"Audit reference: {marker}.",
                           *rows[pos:n], "Return the audit reference first and explain the ledger."])
 
-    low, high = 0, len(rows)
+    return render, len(rows), marker
+
+
+def ledger(target, seed, repeat):
+    rng = random.Random(seed)
+    marker = f"M-{rng.randrange(100000, 999999)}"
+    sectors = ("green", "amber", "blue", "violet")
+    rows = [f"Record {i}: sector {rng.choice(sectors)}, checksum {rng.randrange(100000, 999999)}."
+            for i in range(target // 5)]
+
+    def render(n):
+        pos = n // 2
+        return '\n'.join([f"Archive {repeat}-{target}. Read the ledger.", *rows[:pos],
+                          f"The unique audit marker is {marker}.", *rows[pos:n],
+                          "Report the unique audit marker first, then explain in one paragraph how to verify the ledger.",
+                          "Answer:"])
+
+    return render, len(rows), marker
+
+
+def fit_document(endpoint, target, render, available, row_count):
+    if row_count is not None:
+        if not 0 <= row_count <= available:
+            raise ValueError(f"Row count must be between 0 and {available}")
+        return render(row_count), row_count
+    low, high = 0, available
     while high - low > 1:
         mid = (high + low) // 2
         n = len(post(endpoint + "/tokenize", {"content": render(mid)})["tokens"])
@@ -34,11 +60,12 @@ def make_document(endpoint, target, seed):
             low = mid
         else:
             high = mid
-    return render(low), marker
+    return render(low), low
 
 
-def measure(endpoint, target, outputs, seed):
-    prompt, marker = make_document(endpoint, target, seed)
+def measure(endpoint, target, outputs, seed, *, workload="heldout", repeat=0, row_count=None):
+    render, available, marker = ledger(target, seed, repeat) if workload == "ledger" else heldout(target, seed)
+    prompt, rows = fit_document(endpoint, target, render, available, row_count)
     # Submit the exact token IDs we counted. This also lets older runtimes prove
     # a cold prefill when their timings omit the explicit prefix-cache count.
     tokens = post(endpoint + "/tokenize", {"content": prompt, "add_special": True})["tokens"]
@@ -54,7 +81,7 @@ def measure(endpoint, target, outputs, seed):
     if marker not in response["content"]:
         raise ValueError("Model did not recover the audit reference")
     return {"prompt_n": prompt_n, "output_n": output_n,
-            "cache_n": 0, "marker_correct": True,
+            "cache_n": 0, "marker_correct": True, "row_count": rows,
             "prefill_tps": prompt_n * 1000 / timing["prompt_ms"],
             "decode_tps": (outputs - 1) * 1000 / timing["predicted_ms"],
             "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest()}
@@ -65,14 +92,23 @@ def main():
     parser.add_argument("--port", type=int, default=18087)
     parser.add_argument("--context", type=int, choices=[8192, 32768, 65536, 131072], default=32768)
     parser.add_argument("--output-tokens", type=int, default=128)
-    parser.add_argument("--seed", type=int, default=6137)
+    parser.add_argument("--workload", choices=("heldout", "ledger"), default="heldout")
+    parser.add_argument("--seed", type=int, help="override the workload's first campaign seed")
+    parser.add_argument("--row-counts", metavar=("R0", "R1", "R2"), nargs=3, type=int,
+                        help="reuse the document sizes printed by another run")
     args = parser.parse_args()
     if args.output_tokens < 2:
         parser.error("at least two output tokens are needed to measure decode")
-    runs = [measure(f"http://127.0.0.1:{args.port}", args.context, args.output_tokens, args.seed + i)
-            for i in range(3)]
+    seed = args.seed
+    if seed is None:
+        seed = args.context * 31 if args.workload == "ledger" else 6137
+    rows = args.row_counts or [None] * 3
+    runs = [measure(f"http://127.0.0.1:{args.port}", args.context, args.output_tokens, seed + i,
+                    workload=args.workload, repeat=i, row_count=rows[i]) for i in range(3)]
     result = {key: median(r[key] for r in runs) for key in ("prefill_tps", "decode_tps")}
-    print(json.dumps({**result, "prompt_sha256": [r["prompt_sha256"] for r in runs]}))
+    print(json.dumps({**result, "workload": args.workload, "first_seed": seed,
+                      "row_counts": [r["row_count"] for r in runs],
+                      "prompt_sha256": [r["prompt_sha256"] for r in runs]}))
 
 
 if __name__ == "__main__":
