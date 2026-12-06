@@ -16,7 +16,6 @@ ASSETS = (
     "style.css",
     "board.js",
     "filters.js",
-    "gpu-cutout.webp",
     "pcb-macro.webp",
     "plex-mono.ttf",
     "plex-mono-OFL.txt",
@@ -128,6 +127,7 @@ def build(output):
     )
 
     output.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "docs/assets/garage-5060.png", output / "garage-5060.png")
     for name in ASSETS:
         shutil.copyfile(source / name, output / name)
     for relative_path in sorted({row["path"] for row in rows}):

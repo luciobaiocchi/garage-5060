@@ -6,7 +6,7 @@
 
 Run local models on a single GeForce RTX 5060 Ti with 16 GB of VRAM. Each Garage 5060 recipe identifies the exact weights, engine revision, launch settings and benchmark used on that card. The two verified profiles run Qwen4 with NInfer and Inkling 2 Mini with llama.cpp.
 
-[Run Qwen4 at 8K](#run-the-initial-qwen4-profile-at-8k) · [Reproduce a 32K result](#verified-single-user-profiles-at-32k) · [Explore the CUDA patches](engine/ninfer/README.md) · [Roadmap](ROADMAP.md)
+[Browse the benchmark site](https://luciobaiocchi.github.io/garage-5060/) · [Run Qwen4 at 8K](#run-the-initial-qwen4-profile-at-8k) · [Reproduce a 32K result](#verified-single-user-profiles-at-32k) · [Explore the CUDA patches](engine/ninfer/README.md) · [Roadmap](ROADMAP.md)
 
 ## Verified single-user profiles at 32K
 

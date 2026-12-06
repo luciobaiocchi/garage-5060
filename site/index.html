@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20130c">
   <meta name="description" content="Reproducible local inference benchmarks for one RTX 5060 Ti 16 GB.">
   <title>Garage 5060 · Local inference benchmarks</title>
   <link rel="stylesheet" href="style.css">
@@ -12,12 +13,12 @@
 <body>
   <svg class="palette-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <filter id="cobalt-ember-ink" color-interpolation-filters="sRGB">
+      <filter id="amber-board-ink" color-interpolation-filters="sRGB">
         <feColorMatrix type="saturate" values="0"/>
         <feComponentTransfer>
-          <feFuncR type="table" tableValues="0.0353 0.0863 0.1922 0.6431 1.0000 1.0000"/>
-          <feFuncG type="table" tableValues="0.0706 0.1961 0.3529 0.2941 0.5216 0.9412"/>
-          <feFuncB type="table" tableValues="0.1961 0.5451 0.7765 0.4000 0.2588 0.7569"/>
+          <feFuncR type="table" tableValues="0.070 0.149 0.294 0.525 0.859 1.000"/>
+          <feFuncG type="table" tableValues="0.039 0.082 0.157 0.298 0.510 0.761"/>
+          <feFuncB type="table" tableValues="0.020 0.039 0.067 0.090 0.129 0.388"/>
         </feComponentTransfer>
       </filter>
     </defs>
@@ -37,15 +38,18 @@
     <section class="hero wrap">
       <div>
         <p class="eyebrow">GeForce RTX 5060 Ti 16 GB</p>
-        <h1>Model configuration guide</h1>
+        <h1>Local inference on one GPU</h1>
         <p class="lead">
-          Compare Qwen4 and Inkling 2 Mini on a single GPU. Explore engine settings by workload,
-          context length and model size.
+          Find the engine, weights and launch settings used to run Qwen4 and Inkling 2 Mini
+          with 16 GB of VRAM. Download a recipe to reproduce the benchmark.
         </p>
         <a class="primary" href="$browse_target">$browse_label</a>
       </div>
       <figure class="bench-figure">
-        <div class="hero-art" role="img" aria-label="Pixel-art illustration of a dual-fan graphics card"></div>
+        <div class="hero-art">
+          <img class="hero-logo" src="garage-5060.png" width="1774" height="887"
+               alt="Garage 5060, a pixel-art graphics card with a four-blade fan as its final zero">
+        </div>
         <figcaption class="bench-caption">
           <strong class="bench-title">Reference test bench</strong>
           <dl class="bench-readings">
@@ -58,8 +62,8 @@
               <dd>3.0 ×8</dd>
             </div>
             <div>
-              <dt>Sampling</dt>
-              <dd>3 fresh prompts</dd>
+              <dt>32K verification</dt>
+              <dd>2 fresh chats per model</dd>
             </div>
           </dl>
         </figcaption>
@@ -69,8 +73,7 @@
     <section class="coverage wrap" aria-labelledby="coverage-title">
       <h2 id="coverage-title">Model coverage</h2>
       <p class="coverage-note">
-        The test plan covers NInfer and llama.cpp at 8K, 32K, 64K and 128K input tokens.
-        Lower-bit weights generally use less memory.
+        Start with the Qwen4 baseline at 8K or replay one of the verified single-user profiles at 32K.
       </p>
       <ul class="model-list">
         <li class="model-row">
@@ -106,7 +109,7 @@
           <input id="query" type="search" placeholder="Model, engine, weight format…">
         </form>
         <p id="match-count" role="status" hidden></p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Recommended configuration table">
           <table>
             <thead>
               <tr>
