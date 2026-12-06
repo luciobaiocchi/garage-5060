@@ -21,3 +21,14 @@ A separate Q4_K experiment specializes two Qwen4 projections on 36-SM Blackwell 
 Build with the upstream instructions for SM120. Use the same toolchain and flags in a clean checkout at the pinned revision for the source baseline. Full-model comparisons follow the [Garage 5060 protocol](../../BENCHMARKS.md#ninfer-engine-development). Recommended configurations are listed separately in the [project index](../../README.md).
 
 The patches modify NInfer under its [Apache 2.0 license](LICENSE).
+
+## Reproduce the sparse prefill kernel comparison
+
+Use a clean checkout at `bd9571385781e504b8a961b0bccf3f6bf416bc43`, the CUDA 13.4.3 toolkit, GCC 13 and an RTX 5060 Ti 16 GB. Run from the Garage 5060 repository. The command builds the upstream and patched kernels into the same temporary executable. It checks the three generated source hashes before compiling. Allow the benchmark exclusive access to the GPU. On a multi-GPU system, set `CUDA_VISIBLE_DEVICES` to the 16 GB card before starting.
+
+```sh
+python3 engine/ninfer/benchmarks/prefill.py \
+  --source /path/to/clean/ninfer-all --cuda /usr/local/cuda --cxx g++-13
+```
+
+Both implementations use the paged BF16 Group-8 dispatch. The fixture times 128, 1,024 and 2,048 query tokens. It alternates which kernel runs first across 20 pairs per width and reports the median of the individual stock/candidate time ratios. It also checks partial tiles and KV page boundaries, compares every output element in BF16 and checks selected queries against an FP64 reference. Compilation products and individual timings are temporary. To measure latency for a full model request, use the [single-user engine protocol](../../BENCHMARKS.md#ninfer-engine-development).
