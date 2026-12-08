@@ -11,7 +11,7 @@ TOOL = {"type": "function", "function": {"name": "inspect_shot", "description": 
 
 def completion(messages, tools):
     payload = dict(model="garage-qwen", messages=messages, tools=tools, stream=True,
-                   temperature=0, max_tokens=512, chat_template_kwargs={"enable_thinking": False})
+                   temperature=0, max_tokens=512, cache_prompt=False, chat_template_kwargs={"enable_thinking": False})
     req = Request(URL + "/chat/completions", json.dumps(payload).encode(), {"Content-Type": "application/json"})
     calls = {}
     content = ""

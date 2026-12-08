@@ -1,0 +1,27 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "inspect_shot",
+      "description": "Read camera ID, lens, linear travel, duration and subject in the active shot.",
+      "parameters": {"type": "object", "properties": {}, "additionalProperties": false}
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "set_camera",
+      "description": "Apply an explicit camera edit. Use the existing camera ID. Provide only changed properties. Duration is fixed.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "camera": {"type": "string"},
+          "travel_m": {"type": "number", "minimum": 0, "maximum": 3},
+          "lens_mm": {"type": "number", "minimum": 12, "maximum": 150}
+        },
+        "required": ["camera"],
+        "additionalProperties": false
+      }
+    }
+  }
+]

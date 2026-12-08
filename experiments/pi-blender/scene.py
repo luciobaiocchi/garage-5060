@@ -1,4 +1,5 @@
 """Blender 4.5 background worker for the camera pilot. All edits create a new file."""
+import hashlib
 import json
 import sys
 import wave
@@ -33,9 +34,11 @@ def summary():
         points.append(list(camera.matrix_world.translation))
         subjects.append(list(scene.objects["koi"].matrix_world.translation))
     scene.frame_set(0)
+    strip = scene.sequence_editor.strips["water"]
+    audio = Path(bpy.path.abspath(strip.sound.filepath))
     return dict(camera=camera.name, travel_m=round(points[-1][0] - points[0][0], 5),
-                lens_mm=camera.data.lens, duration_s=4, path=points, subject_path=subjects,
-                audio=scene.sequence_editor.strips["water"].sound.filepath)
+                lens_mm=camera.data.lens, duration_s=(scene.frame_end - scene.frame_start) / scene.render.fps, path=points, subject_path=subjects,
+                audio=[hashlib.sha256(audio.read_bytes()).hexdigest(), strip.frame_final_start, strip.frame_final_end])
 
 
 if op == "fixture":
