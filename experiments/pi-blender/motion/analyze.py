@@ -156,12 +156,13 @@ def main():
         ordered = sorted(selected)
         a, b = max(zip(ordered, ordered[1:]), key=lambda pair: pair[1]-pair[0], default=(first, first))
         if b-a < 2:
-            raise ValueError("Timeline too short to align samples without repeating positions.")
+            break
         selected.add((a+b)//2)
+    tail_padding = (1-len(selected)) % args.frame_multiple
     report = {"fps": fps, "size": [width,height], "subjects": args.subject, "obstacles": args.obstacle,
               "thresholds": {"hidden":args.hidden,"turn_degrees":args.turn_degrees,"padding":args.padding,"stride":args.stride,"frame_multiple":args.frame_multiple},
               "events": {name:groups(points) for name,points in events.items()}, "dense":groups(dense),
-              "source_frames":sorted(selected), "samples":samples}
+              "source_frames":sorted(selected), "tail_padding":tail_padding, "samples":samples}
     (folder/"motion.json").write_text(json.dumps(report,indent=2))
     print("MOTION", report["events"], report["dense"], len(selected), flush=True)
 

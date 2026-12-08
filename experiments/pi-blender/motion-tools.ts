@@ -37,7 +37,7 @@ export default function motionTools(pi) {
       const flags = [...args.subjects.flatMap(x => ["--subject", x]), ...args.obstacles.flatMap(x => ["--obstacle", x]),
         "--stride", String(args.stride), "--padding", String(args.padding), "--frame-multiple", String(args.frame_multiple)];
       const { output, data } = measure(flags, "motion.json");
-      const summary = { events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length,
+      const summary = { events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
         report: join(output, "motion.json"), masks: join(output, "masks.mkv") };
       return { content: [{ type: "text", text: JSON.stringify(summary) }], details: summary };
     },

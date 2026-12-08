@@ -15,12 +15,15 @@ parser.add_argument("--number-from-zero", action="store_true", help="Number a st
 parser.add_argument("--depth", nargs=2, type=float, required=True, metavar=("NEAR","FAR"))
 args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
 sc = bpy.context.scene
-frames = (json.loads(args.plan.read_text())["source_frames"] if args.plan
+plan = json.loads(args.plan.read_text()) if args.plan else {}
+frames = (plan["source_frames"] if args.plan
           else list(range(args.range[0], args.range[1]+1)))
 near, far = args.depth
 if not (frames and all(sc.frame_start <= f <= sc.frame_end for f in frames)
         and frames == sorted(set(frames)) and 0 <= near < far and min(args.size)>0 and sc.camera):
     parser.error("Check the active camera, timeline range, dimensions and depth limits.")
+if args.number_from_zero:
+    frames += [frames[-1]] * plan.get("tail_padding", 0)
 args.out.mkdir(parents=True, exist_ok=False)
 sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"

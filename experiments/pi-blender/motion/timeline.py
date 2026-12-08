@@ -18,7 +18,7 @@ def controls(indices, source, out):
         (out / f"frame_{i:04d}.png").symlink_to(path)
 
 
-def retime(indices, fps, source, out):
+def retime(indices, fps, source, out, tail_padding=0):
     if out.exists():
         raise FileExistsError(out)
     with tempfile.TemporaryDirectory() as tmp:
@@ -26,8 +26,9 @@ def retime(indices, fps, source, out):
         ffmpeg("-i", source, "-map", "0:v:0", "-fps_mode", "passthrough", "-pix_fmt", "rgb24",
                "-start_number", 0, root / "source-%06d.png")
         frames = sorted(root.glob("source-*.png"))
-        if len(frames) != len(indices):
-            raise ValueError(f"{len(frames)} generated frames for {len(indices)} source positions")
+        if len(frames) != len(indices) + tail_padding:
+            raise ValueError(f"{len(frames)} generated frames for {len(indices)} positions and {tail_padding} padded frames")
+        frames = frames[:len(indices)]
         for i, frame in enumerate(indices):
             (root / f"out-{frame-indices[0]:06d}.png").symlink_to(frames[i])
         for i, (start, end) in enumerate(zip(indices, indices[1:])):
@@ -63,6 +64,6 @@ if __name__ == "__main__":
     if not indices or any(b <= a for a, b in zip(indices, indices[1:])):
         parser.error("Source positions must increase strictly.")
     if args.operation == "controls":
-        controls(indices, args.source, args.out)
+        controls(indices + [indices[-1]] * report.get("tail_padding", 0), args.source, args.out)
     else:
-        retime(indices, Fraction(str(report["fps"])).limit_denominator(100000), args.source, args.out)
+        retime(indices, Fraction(str(report["fps"])).limit_denominator(100000), args.source, args.out, report.get("tail_padding", 0))
