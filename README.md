@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/assets/garage-5060.png" width="360" alt="Garage 5060, a pixel-art graphics card with a cooling fan in the final zero">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/garage-woodcut-dark.png">
+    <img src="docs/assets/garage-woodcut.png" width="320" alt="Garage 5060 woodblock logo with a graphics card fan and a vermilion sun">
+  </picture>
 </p>
 
 # Garage 5060
