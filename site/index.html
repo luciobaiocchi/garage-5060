@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f5">
+  <meta name="theme-color" content="#f7f5eb">
   <meta name="description" content="Chat benchmarks, voice recipes and image tests for a GeForce RTX 5060 Ti with 16 GB of VRAM.">
   <title>Garage 5060 · Local inference</title>
   <link rel="stylesheet" href="style.css">
@@ -13,10 +13,11 @@
   <a class="skip" href="#main">Skip to content</a>
   <div class="page">
     <header class="masthead">
-      <a class="brand" href="./">Garage 5060</a>
+      <a class="brand" href="./" aria-label="Garage 5060 home"><img src="garage-5060.png" width="1774" height="887" alt="Garage 5060"></a>
       <nav aria-label="Main navigation">
+        <a href="#images">Images</a>
+        <a href="#voice">Voice</a>
         <a href="#results">Benchmarks</a>
-        <a href="#workflows">Guides</a>
         <a href="https://github.com/luciobaiocchi/garage-5060">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
@@ -24,10 +25,27 @@
     <main id="main">
       <section class="intro" aria-labelledby="page-title">
         <div>
-          <h1 id="page-title">Local inference<br>on the <em>5060 Ti.</em></h1>
-          <p>Reproducible benchmarks and model recipes for a single 16 GB graphics card.</p>
+          <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
+          <p>Build a creative lab at home with 16 GB of VRAM. Find the models, configurations and engine optimizations behind our image, voice and chat benchmarks.</p>
+          <a class="primary-link" href="#workflows">Explore the recipes <span aria-hidden="true">↓</span></a>
         </div>
-        <img src="garage-5060.png" width="1774" height="887" alt="Garage 5060 graphics card logo">
+        <figure class="cover">
+          <a href="images/print.webp"><img src="images/print.webp" width="1024" height="1024" alt="Black bicycle in linocut with an orange sun on cream paper"></a>
+          <figcaption>Bicycle linocut <span>Krea 2 Turbo · 20.8 s</span></figcaption>
+        </figure>
+      </section>
+
+      <div id="workflows"></div>
+      <section id="images" aria-labelledby="images-title">
+        <div class="section-head">
+          <h2 id="images-title">Image generation</h2>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">Krea recipe &amp; prompts ↗</a>
+        </div>
+        <div class="gallery">
+          <figure><a href="images/count.webp"><img src="images/count.webp" width="1024" height="1024" loading="lazy" alt="Three separate yellow pears photographed from above"></a><figcaption>Object count</figcaption></figure>
+          <figure><a href="images/binding.webp"><img src="images/binding.webp" width="1024" height="1024" loading="lazy" alt="A red ceramic mug on the left and a blue glass bottle on the right"></a><figcaption>Color and position</figcaption></figure>
+          <figure><a href="images/type.webp"><img src="images/type.webp" width="1024" height="1024" loading="lazy" alt="A cream sign with GARAGE and OPEN in green capitals on separate lines"></a><figcaption>Lettering · two lines</figcaption></figure>
+        </div>
       </section>
 
       <section id="results" aria-labelledby="results-title">
@@ -52,47 +70,38 @@
             </thead>
             <tbody>$results</tbody>
           </table>
-          <p class="note">Median single-user throughput. Expand a model for the workload and token budget.
-            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Measurement protocol</a>
+          <p class="note">Median throughput, one user.
+            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Method</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md#run-the-initial-qwen4-profile-at-8k">Run Qwen ↗</a>
           </p>
         </div>
       </section>
 
-      <section id="workflows" aria-labelledby="guides-title">
-        <h2 id="guides-title">Run a workflow</h2>
-        <ul class="guides">
-          <li><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">
-            <strong>Voice</strong><span>Hear both voices and try four speech pipelines with Qwen.</span><i aria-hidden="true">↗</i>
-          </a>
-            <figure id="voice" class="voice-samples">
-              <figcaption>A Saturday repair · the same story in two voices</figcaption>
-              <div>
-                <span id="kokoro-label">Kokoro · Sarah</span>
-                <audio controls preload="none" src="audio/kokoro-story.wav" aria-labelledby="kokoro-label">
-                  <a href="audio/kokoro-story.wav">Download the Kokoro sample</a>
-                </audio>
-              </div>
-              <div>
-                <span id="pocket-label">Pocket TTS · Alba MacKenna</span>
-                <audio controls preload="none" src="audio/pocket-story.wav" aria-labelledby="pocket-label">
-                  <a href="audio/pocket-story.wav">Download the Pocket TTS sample</a>
-                </audio>
-              </div>
-              <details class="transcript">
-                <summary>Read the story and compare transcriptions</summary>
-                <p>$listening_text</p>
-                <p>Whisper on the RTX and Parakeet on the Ryzen each recovered all 94 words from both readings. On Sarah’s recording, Whisper took 0.35 seconds and Parakeet took 1.75 seconds. Scoring ignores case and punctuation.</p>
-                <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#which-profile-to-use">Compare their results on 40 human recordings ↗</a>
-              </details>
-            </figure>
-          </li>
-          <li><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">
-            <strong>Images</strong><span>Run four repeatable prompts with Krea 2 Turbo.</span><i aria-hidden="true">↗</i>
-          </a></li>
-          <li><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md#run-the-initial-qwen4-profile-at-8k">
-            <strong>Chat</strong><span>Start with Qwen4 at 8K or reproduce a 32K profile.</span><i aria-hidden="true">↗</i>
-          </a></li>
-        </ul>
+      <section id="voice" aria-labelledby="voice-title">
+        <div class="section-head">
+          <h2 id="voice-title">Voice</h2>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">Speech recipes ↗</a>
+        </div>
+        <figure class="voice-samples">
+          <figcaption>One story, two CPU voices</figcaption>
+          <div>
+            <span id="kokoro-label">Kokoro · Sarah</span>
+            <audio controls preload="none" src="audio/kokoro-story.wav" aria-labelledby="kokoro-label">
+              <a href="audio/kokoro-story.wav">Download the Kokoro sample</a>
+            </audio>
+          </div>
+          <div>
+            <span id="pocket-label">Pocket TTS · Alba MacKenna</span>
+            <audio controls preload="none" src="audio/pocket-story.wav" aria-labelledby="pocket-label">
+              <a href="audio/pocket-story.wav">Download the Pocket TTS sample</a>
+            </audio>
+          </div>
+          <details class="transcript">
+            <summary>Transcript &amp; recognition results</summary>
+            <p>$listening_text</p>
+            <p>Whisper on the RTX and Parakeet on the Ryzen each recovered all 94 words from both readings. On Sarah’s recording, Whisper took 0.35 seconds and Parakeet took 1.75 seconds. Scoring ignores case and punctuation.</p>
+            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#which-profile-to-use">Compare their results on 40 human recordings ↗</a>
+          </details>
+        </figure>
       </section>
     </main>
     <footer>

@@ -120,6 +120,11 @@ def build(output):
     shutil.copyfile(ROOT / "docs/assets/garage-5060.png", output / "garage-5060.png")
     for name in ASSETS:
         shutil.copyfile(source / name, output / name)
+    gallery = output / "images"
+    gallery.mkdir(exist_ok=True)
+    for case in ("print", "count", "binding", "type"):
+        preview = ROOT / "docs/assets/images/krea" / f"{case}.webp"
+        shutil.copyfile(preview, gallery / preview.name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
     for voice in ("kokoro", "pocket", "kokoro-story", "pocket-story"):
