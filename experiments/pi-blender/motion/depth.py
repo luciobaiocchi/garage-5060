@@ -8,6 +8,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("out", type=Path)
 parser.add_argument("--range", nargs=2, type=int, required=True, metavar=("FIRST","LAST"))
 parser.add_argument("--size", nargs=2, type=int, required=True, metavar=("WIDTH","HEIGHT"))
+parser.add_argument("--number-from-zero", action="store_true", help="Number a standalone probe from zero.")
 parser.add_argument("--depth", nargs=2, type=float, required=True, metavar=("NEAR","FAR"))
 args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
 sc = bpy.context.scene
@@ -41,5 +42,6 @@ links.new(emit.outputs[0],nodes.get("Material Output").inputs["Surface"])
 sc.view_layers[0].material_override = mat
 for i in range(first,last+1):
     sc.frame_set(i)
-    sc.render.filepath = str((args.out / f"frame_{i-first:04d}.png").resolve())
+    index = i-first if args.number_from_zero else i
+    sc.render.filepath = str((args.out / f"frame_{index:04d}.png").resolve())
     bpy.ops.render.render(write_still=True)

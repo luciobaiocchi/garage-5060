@@ -9,7 +9,7 @@ export default function motionTools(pi) {
     const output = mkdtempSync(join(root, "scene-"));
     const worker = join(process.env.GRTX_PILOT_DIR, "motion", "analyze.py");
     execFileSync(process.env.GRTX_BLENDER, [
-      "-b", process.env.GRTX_MOTION_SCENE, "--disable-autoexec", "-t", "2",
+      "--disable-autoexec", "-b", process.env.GRTX_MOTION_SCENE, "-t", "2",
       "--python-exit-code", "1", "-P", worker, "--", "--out", output, ...args,
     ], { timeout: 300000 });
     return { output, data: JSON.parse(readFileSync(join(output, name), "utf8")) };

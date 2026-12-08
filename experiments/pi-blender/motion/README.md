@@ -22,7 +22,7 @@ The report lists occlusion, entry or exit of the projected subject, intersection
 
 ## From a plan to a film
 
-Use a single fixed depth range for the shot. Supply an existing full-length numbered sequence beginning at the scene’s first frame, or use `depth.py` to render a range at the target resolution. Its output numbering starts at zero; for a nonzero scene start, name the full-depth files by their original scene frames before running `controls`. Use a fresh output directory for each run.
+Use a single fixed depth range for the shot. Supply an existing full-length numbered sequence beginning at the scene’s first frame, or use `depth.py` to render a range at the target resolution. Full guides retain source frame numbers. For a standalone probe, pass `--number-from-zero`. Use a fresh output directory for each run.
 
 ```bash
 python3 timeline.py controls runs/motion/motion.json full-depth runs/ordered
