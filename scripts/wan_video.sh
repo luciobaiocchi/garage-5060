@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Replay the Garage 5060 mug-and-bottle image-to-video check.
+# Replay the Garage 5060 woodblock koi image-to-video check.
 set -euo pipefail
 
 if [[ $# != 3 ]]; then
@@ -10,20 +10,24 @@ weights=$1
 sd_cli=$2
 output=$3
 root=$(cd "$(dirname "$0")/.." && pwd)
+first_frame=${GARAGE_WAN_FIRST_FRAME:-"$root/docs/assets/video/koi-input.png"}
 mkdir -p "$(dirname "$output")"
 work=$(mktemp -d "$(dirname "$output")/.wan-video.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 
-ffmpeg -nostdin -loglevel error -i "$root/docs/assets/images/krea/binding.webp" \
-    -vf scale=512:512:flags=lanczos -frames:v 1 "$work/still.png"
+preview=()
+if [[ -n ${GARAGE_WAN_PREVIEW_DIR:-} ]]; then
+    mkdir -p "$GARAGE_WAN_PREVIEW_DIR"
+    preview=(--preview proj --preview-interval 2 --preview-path "$GARAGE_WAN_PREVIEW_DIR/wan-preview.avi")
+fi
 
-"$sd_cli" -M vid_gen \
+"$sd_cli" -M vid_gen "${preview[@]}" \
     --diffusion-model "$weights/Wan2.2-TI2V-5B-Q5_K_M.gguf" \
     --t5xxl "$weights/umt5-xxl-encoder-Q4_K_M.gguf" \
-    --vae "$weights/wan2.2_vae.safetensors" -i "$work/still.png" \
-    -p "A single continuous studio shot. The camera slowly pushes straight forward toward the red ceramic mug on the left and the blue glass bottle on the right. Both objects stay perfectly still, keep their original shape and color, and gradually appear larger. The light gray shelf and soft lighting stay steady." \
-    -n "static camera, cut, flicker, duplicate objects, text, distorted shapes" \
-    -W 512 -H 512 --video-frames 49 --fps 24 --steps 20 \
+    --vae "$weights/wan2.2_vae.safetensors" -i "$first_frame" \
+    -p "The vermilion koi begins to swim. Its whole body undulates in a gentle S curve and its tail sweeps side to side. The fish travels across the paper toward the open water in front of its nose, little ripples trailing its tail. Preserve the two-dimensional Japanese woodblock print, black reeds, cream paper and vermilion ink. The overhead camera and reeds hold perfectly still. One continuous shot." \
+    -n "photograph, photorealistic water, 3D rendering, camera movement, frozen fish, several fish, scene cut, letters, watermark" \
+    -W 640 -H 384 --video-frames 161 --fps 16 --temporal-tiling --steps 20 \
     --sampling-method euler --flow-shift 3 --cfg-scale 6 -s 5060 -o "$work/clip.avi"
 
 ffmpeg -nostdin -loglevel error -i "$work/clip.avi" -an \
