@@ -100,3 +100,23 @@ python scripts/voice_chat.py --stt whisper --tts pocket docs/assets/speech/kokor
 | Whisper → Pocket | 161 ms | 43 ms | 506 ms | 710 ms | 14,806 MiB |
 
 Each pair processed the same 2.69-second synthetic question four times and answered “You get pink.” Values are per-column medians of the final three turns. Timing starts with the recording already available and ends when the complete WAV is written. Speech model loading, microphone capture and playback are outside the timer. Qwen reused part of the repeated prompt. Peak VRAM covers the whole GPU during the request. System swap in use ranged up to 1.42 GiB across these trials. This is a short file-based coexistence check. The original 32K profile worked with Parakeet and both voices, but Whisper FP16 failed to allocate enough GPU memory alongside it.
+
+## Keep 32K context with Whisper on the GPU
+
+For long documents and voice, start the **original 32K Qwen server** from the [build and run guide](../engine/ninfer/qwen4-32k.md). Use `--stt whisper-int8` with either voice. CTranslate2 computes with INT8 weights and FP16 activations on CUDA using the same Whisper download. Parakeet remains an alternative on the CPU.
+
+```bash
+python scripts/check_voice_context.py --stt whisper-int8
+python scripts/voice_chat.py --stt whisper-int8 --tts kokoro docs/assets/speech/kokoro.wav reply.wav
+```
+
+With the same Qwen weights, a capacity of 33,024 tokens and BF16 KV, changing only the prefill chunk from 4,096 to 512 reduced NInfer's reported workspace from 3,131 to 1,675 MiB. Both configurations reported 757 MiB of model state. This smaller chunk also permits CUDA Whisper FP16 alongside Qwen. Start it with `python scripts/serve_voice_qwen.py --context 32k --assets ./models --executable ./qwen4-sm120a/ninfer-serve`.
+
+| Whisper / Qwen chunk | Free VRAM reported at Qwen startup | Whisper peak process VRAM¹ | Qwen prefill | Qwen generation |
+| --- | ---: | ---: | ---: | ---: |
+| CUDA FP16 / 512 | 3.11 GiB | 2,284 MiB | 2,394 tok/s | 121 tok/s |
+| CUDA INT8 / 4,096 | 1.68 GiB | 1,324 MiB | 3,988 tok/s | 185 tok/s |
+
+¹ Sampled during transcription and the retrieval run. Each row processed the same **32,752 fresh tokens**, recovered the expected reference and produced 128 tokens without truncation. Whisper remained resident and transcribed the recording again after retrieval. Each configuration has one long-prompt measurement. CPU compilation and weight downloads were active during this comparison. With INT8 and a 4,096-token chunk, measured **whole-card** memory reached **15,938 MiB**, leaving little headroom for another GPU application. An 8K profile or the smaller chunk gives the desktop more room.
+
+With a 512-token chunk held fixed and Qwen idle, the two 40-clip Whisper runs in each precision took 7.70 and 7.77 s in FP16 versus 7.08 and 7.15 s in INT8. The second pair reversed the order. The speed advantage for INT8 was 8.7% in audio seconds per wall second, with 26 versus 29 word errors out of 943. Use `scripts/bench_speech.py --engine whisper-int8` and the LibriSpeech command above to repeat that comparison.
