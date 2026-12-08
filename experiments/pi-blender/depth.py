@@ -29,6 +29,6 @@ scene.view_settings.view_transform = "Raw"
 scene.render.resolution_x, scene.render.resolution_y = 512, 288
 scene.cycles.use_denoising = False
 for i in range(33):
-    scene.frame_set(i * 2)
+    scene.frame_set(i)
     scene.render.filepath = str(out / f"frame_{i:04d}.png")
     bpy.ops.render.render(write_still=True)
