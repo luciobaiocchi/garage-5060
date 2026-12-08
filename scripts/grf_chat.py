@@ -1,0 +1,136 @@
+"""Start the selected replay server and stream a local terminal conversation."""
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
+
+from chat_catalog import ROOT
+from replay_recommendation import required_artifacts, select
+
+
+def launch_config(profile, assets_override, executable_override):
+    recipe = ROOT / profile["path"]
+    doc = json.loads(recipe.read_text())
+    cfg = select(doc, profile["quant"], profile["objective"])["configuration"]
+    engine = cfg["engine"]
+    directory = assets_override or os.environ.get(f"GRF_{engine.upper()}_ASSETS") or ROOT / "models"
+    assets = Path(directory).expanduser().resolve()
+    files = [n for n in required_artifacts(cfg, doc["artifacts"]) if not n.endswith(".tar.gz")]
+    # The IQ4 setup guide keeps both GGUF shards together under models/iq4/UD-IQ4_XS.
+    for folder in (assets, assets / "iq4" / profile["quant"]):
+        if all((folder / name).is_file() for name in files):
+            assets = folder
+            break
+    else:
+        missing = [n for n in files if not (assets / n).is_file()]
+        raise ValueError(f"Missing weights in {assets}: " + ", ".join(missing) + ". Set --assets to their folder.")
+    name = "ninfer-serve" if engine == "ninfer" else "llama-server"
+    default = ROOT / ("qwen4-sm120a" if engine == "ninfer" else "models/llama-runtime") / name
+    binary = executable_override or os.environ.get(f"GRF_{engine.upper()}_BIN") or (str(default) if default.is_file() else name)
+    executable = shutil.which(os.path.expanduser(binary))
+    if not executable:
+        raise ValueError(f"Cannot find {binary}. Set --executable to the prepared {name}.")
+    flags = cfg["args"]
+    port = int(flags[flags.index("--port")+1])
+    return assets, Path(executable).resolve(), port
+
+
+def conversation(endpoint, model):
+    print("Chat is ready. /new clears the conversation. /quit closes the server.")
+    history = []
+    while True:
+        message = input("\nYou › ").strip()
+        if message == "/quit":
+            return
+        if message == "/new":
+            history.clear()
+            print("New conversation.")
+            continue
+        if not message:
+            continue
+        turn = {"role": "user", "content": message}
+        payload = dict(model=model, messages=[*history, turn], stream=True,
+                       chat_template_kwargs={"enable_thinking": False}, max_tokens=1024)
+        request = Request(endpoint + "/v1/chat/completions", json.dumps(payload).encode(),
+                          {"Content-Type": "application/json"})
+        answer = []
+        print("Assistant › ", end="", flush=True)
+        try:
+            with urlopen(request, timeout=600) as response:
+                for raw in response:
+                    if not raw.startswith(b"data:"):
+                        continue
+                    data = raw[5:].strip()
+                    if data == b"[DONE]":
+                        break
+                    event = json.loads(data)
+                    if "error" in event:
+                        raise RuntimeError(event["error"].get("message", "Generation failed"))
+                    for choice in event.get("choices", []):
+                        piece = choice.get("delta", {}).get("content") or ""
+                        answer.append(piece)
+                        print("".join(c for c in piece if c.isprintable() or c in "\n\t"), end="", flush=True)
+        except HTTPError as error:
+            print(f"Request failed (HTTP {error.code}). Use /new to start a fresh context.")
+            continue
+        print()
+        if answer and any(answer):
+            history.extend([turn, {"role": "assistant", "content": "".join(answer)}])
+
+
+def chat(profile, assets, binary, port):
+    endpoint = f"http://127.0.0.1:{port}"
+    with socket.socket() as check:
+        if check.connect_ex(("127.0.0.1", port)) == 0:
+            raise RuntimeError(f"Port {port} is already in use.")
+    cmd = [sys.executable, str(ROOT / "scripts/replay_recommendation.py"), "serve",
+           str(ROOT / profile["path"]), "--quant", profile["quant"], "--objective", profile["objective"],
+           "--assets", str(assets), "--executable", str(binary)]
+    env = os.environ.copy()
+    if profile["engine_id"] == "llama":
+        env["LD_LIBRARY_PATH"] = os.pathsep.join(filter(None, [str(binary.parent), env.get("LD_LIBRARY_PATH")]))
+        listing = subprocess.run([binary, "--list-devices"], env=env, capture_output=True, text=True, timeout=30)
+        if listing.returncode or "CUDA" not in listing.stdout + listing.stderr:
+            raise RuntimeError("llama.cpp could not list a CUDA device. Check the CUDA runtime library path.")
+    print(f"Starting {profile['model']} · {profile['quant']} on {endpoint}. Verifying weights and loading…", flush=True)
+    with tempfile.TemporaryFile() as log:
+        proc = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            deadline = time.monotonic() + 600
+            models = []
+            while proc.poll() is None:
+                try:
+                    with urlopen(endpoint + "/health", timeout=2) as health:
+                        ready = json.load(health).get("status") == "ok"
+                    if ready:
+                        with urlopen(endpoint + "/v1/models", timeout=2) as response:
+                            models = json.load(response)["data"]
+                        if models:
+                            break
+                except (URLError, TimeoutError):
+                    pass
+                if time.monotonic() >= deadline:
+                    break
+                time.sleep(.5)
+            if proc.poll() is None and models:
+                conversation(endpoint, models[0]["id"])
+                return
+            log.seek(max(0, log.seek(0, 2) - 2000))
+            raise RuntimeError("Server startup failed or timed out.\n" + log.read().decode(errors="replace"))
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+                proc.wait(timeout=8)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+            except ProcessLookupError:
+                proc.wait()
