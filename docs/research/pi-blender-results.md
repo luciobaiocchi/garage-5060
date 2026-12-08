@@ -43,3 +43,24 @@ Both clients in the skill comparison were Pi. With or without the skill, Blender
 The left half shows depth rendered from Blender. The right half is a single Wan 2.1 VACE 1.3B Q8_0 take from that guide and a text prompt. The MP4 has 33 frames at 16 fps (2.0625 s playback). The generated half is 512 × 288. The 12-step process took 55 s through encoding and whole-card allocation peaked at 7,054 MiB in 66 samples. The test used the v3 GGUF from the pinned repository. The unversioned GGUF failed the runtime's metadata check for a missing VACE patch embedding weight. Only the v3 file was retained. The successful take used no appearance reference or audio. A clip can pass the decode check even when its motion or subject differs from the control.
 
 [Download the comparison MP4](media/koi-blockout.mp4) · [Reproduce the blockout and generation](../../experiments/pi-blender/README.md)
+
+## Eight seconds through a torii
+
+[![Blender staging on the left and the Wan take on the right](media/torii-preview.webp)](media/torii-comparison.mp4)
+
+The director brief gave Qwen a sequence of actions without waypoints. The tool supplied the dimensions of the gate and boat and the camera position. Qwen4-35B-A3B IQ4 chose five positions, with one run per condition. The supervisor supplied the Blender scene and the final Wan prompt.
+
+| Blender measurement | Qwen alone in Pi | With the public blockout skill | Selected, after one supervisor edit |
+| --- | ---: | ---: | ---: |
+| Most of eight hull samples hidden by the left post | 6 | 7 | 7 |
+| Frames inside the conservative clearance margin | 2 | 9 | 0 |
+| First crossing between the posts | 4.0 s | 4.0 s | 4.0 s |
+| Change in heading from start to finish | 87.1° | 38.8° | 63.0° |
+
+Both initial routes kept the hull samples in frame and brought the boat back into view. The supervisor changed only the skill route's two-second waypoint, from (−1.10, 0.80) to (−1.37, 1.40) metres. On this brief the skill increased occlusion and also increased the number of clearance warnings. These two observations come from a single pair. We rendered only the corrected route.
+
+Wan 2.1 VACE 1.3B Q8_0 processed all 129 depth frames in one generation at 640 × 384, 16 fps and 16 Euler steps. On the RTX 5060 Ti the video job took 423 s through final H.264 encoding. Sampling accounted for 344 s. Whole-card allocation peaked at 13,068 MiB in 423 one-second observations. The file decodes to 129 frames with 8.0625 s playback and no audio.
+
+Visual inspection of frames 0, 16, 28, 36, 48, 64, 80, 104 and 128 shows the ivory boat passing behind the left post, reappearing in the opening and growing larger as it approaches. The pillars remain recognizable. Wan adds water reflections and a wake. The paper folds change as the boat returns to view and the water looks unusually smooth. The occlusion and clearance scores above measure the Blender scene alone.
+
+[Watch the generated MP4](media/torii.mp4) · [Watch the side-by-side MP4](media/torii-comparison.mp4) · [Reproduce the scene and generation](../../experiments/pi-blender/torii/README.md)
