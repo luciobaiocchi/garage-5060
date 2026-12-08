@@ -28,5 +28,11 @@
       <p>In the wider pilot, <code>inspect_shot</code> reads camera settings, <code>set_camera</code> applies a bounded edit and <code>inspect_take</code> reports the encoded dimensions, frame rate and frame count. Qwen’s endpoint accepted text only. We checked the finished imagery by comparing synchronized frames.</p>
       <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/camera-tools.json">Camera tools ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/inspect-take.ts">Take inspection ↗</a></div>
     </article>
+    <article>
+      <h3>Catch a bad look before the long render</h3>
+      <p>On the first spring take the boat followed its path, but the river turned magenta. We added a second Pi skill, <code>local-shot-review</code>, and a tool called <code>review_preview</code>. Give it any local clip and a colour still that represents the intended look. The tool samples five moments and reports large changes in shadow coverage or saturated colours, with timestamps.</p>
+      <p>For the spring revision, Krea supplied a photographic reference and Blender supplied the depth sequence. The renderer checks a 33-frame preview before committing to 161 frames, then checks the final take again. A clean colour check still leaves paper folds, occlusion and believable water motion for visual inspection.</p>
+      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/0f5d80891550d1d841a36460251395d93abe7c72/experiments/pi-blender/skills/local-shot-review/SKILL.md">Garage review skill ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/0f5d80891550d1d841a36460251395d93abe7c72/experiments/pi-blender/README.md#review-a-local-preview">Run it on your own clip ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/0f5d80891550d1d841a36460251395d93abe7c72/experiments/pi-blender/torii/spring-reference.png">Krea reference ↗</a></div>
+    </article>
   </div>
 </section>
