@@ -9,7 +9,7 @@
 
 Run a creative lab on one **RTX 5060 Ti 16 GB**. Direct a paper boat through a Japanese gate with local Qwen, compare two voices reading the same story, or chat with a 128K document in your terminal. The recipes and measurements come from one card paired with a Ryzen 5 3600 and 16 GB of system RAM.
 
-[Watch the split-screen](https://luciobaiocchi.github.io/garage-5060/#torii) · [Install GRTX](#chat-in-the-terminal-with-grtx) · [Choose a workflow](#choose-a-workflow) · [Compare chat benchmarks](#verified-single-user-profiles-at-32k)
+[Watch the split-screen](https://luciobaiocchi.github.io/garage-5060/video.html#torii) · [Install GRTX](#chat-in-the-terminal-with-grtx) · [Choose a workflow](#choose-a-workflow) · [Compare chat benchmarks](#verified-single-user-profiles-at-32k)
 
 **Model categories** · [Chat](https://luciobaiocchi.github.io/garage-5060/chat.html) · [Images](https://luciobaiocchi.github.io/garage-5060/images.html) · [Video](https://luciobaiocchi.github.io/garage-5060/video.html) · [Speech to text](https://luciobaiocchi.github.io/garage-5060/transcription.html) · [Text to speech](https://luciobaiocchi.github.io/garage-5060/speech.html)
 
@@ -17,9 +17,9 @@ Run a creative lab on one **RTX 5060 Ti 16 GB**. Direct a paper boat through a J
 
 *Bring a paper boat in from the left. Let it slip behind a gatepost, emerge through the opening and turn towards the camera.*
 
-[![Synchronized animation. Left, the ivory boat crosses a simple Blender scene. Right, it follows the same route through Wan’s Japanese garden.](docs/assets/video/torii-preview.webp)](https://luciobaiocchi.github.io/garage-5060/#torii)
+[![Synchronized animation. Left, the ivory boat crosses a simple Blender scene. Right, it follows the same route through Wan’s Japanese garden.](docs/assets/video/torii-preview.webp)](https://luciobaiocchi.github.io/garage-5060/video.html#torii)
 
-At **1.9 seconds**, the left post almost hides the boat. At **4 seconds**, it crosses between the posts. Scrub the two views together to see where Wan follows the motion and where the paper folds change. [Open the interactive comparison](https://luciobaiocchi.github.io/garage-5060/#torii)
+At **1.9 seconds**, the left post almost hides the boat. At **4 seconds**, it crosses between the posts. Scrub the two views together to see where Wan follows the motion and where the paper folds change. [Open the interactive comparison](https://luciobaiocchi.github.io/garage-5060/video.html#torii)
 
 | Who made the shot | What they did |
 | --- | --- |
@@ -29,7 +29,7 @@ At **1.9 seconds**, the left post almost hides the boat. At **4 seconds**, it cr
 
 Wan generated **640 × 384 at 16 fps**. Generation and H.264 encoding took **7 min 03 s** and whole-card memory peaked at **12.8 GiB**. The shot runs through the experimental Pi harness. The GRTX terminal picker below launches chat profiles.
 
-[Replay the shot](https://github.com/luciobaiocchi/garage-5060/tree/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii) · [See the paired skill trial](https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/docs/research/pi-blender-results.md#eight-seconds-through-a-torii) · [Download the 720p split-screen](https://luciobaiocchi.github.io/garage-5060/video/garage-5060-through-the-torii.mp4)
+[How the tools and skill work](https://luciobaiocchi.github.io/garage-5060/video.html#directing-tools) · [Replay the shot](https://github.com/luciobaiocchi/garage-5060/tree/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii) · [See the paired skill trial](https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/docs/research/pi-blender-results.md#eight-seconds-through-a-torii) · [Download the 720p split-screen](https://luciobaiocchi.github.io/garage-5060/video/garage-5060-through-the-torii.mp4)
 
 ## Chat in the terminal with GRTX
 
@@ -62,18 +62,18 @@ These medians come from two fresh chats, each with about 131,000 input tokens an
 
 </details>
 
-<a href="https://luciobaiocchi.github.io/garage-5060/#video"><img src="docs/assets/video/underwater.webp" width="720" alt="A white and vermilion koi swimming over a gravel bed. Open the ten-second film."></a>
+<a href="https://luciobaiocchi.github.io/garage-5060/video.html#video"><img src="docs/assets/video/underwater.webp" width="720" alt="A white and vermilion koi swimming over a gravel bed. Open the ten-second film."></a>
 
-*Below the surface* · Krea 2 Turbo made the opening frame. Wan 2.2 animated the koi in two passes. [Watch with water sounds](https://luciobaiocchi.github.io/garage-5060/#video) · [Watch the generation timelapse](https://luciobaiocchi.github.io/garage-5060/video/underwater-process.mp4)
+*Below the surface* · Krea 2 Turbo made the opening frame. Wan 2.2 animated the koi in two passes. [Watch with water sounds](https://luciobaiocchi.github.io/garage-5060/video.html#video) · [Watch the generation timelapse](https://luciobaiocchi.github.io/garage-5060/video/underwater-process.mp4)
 
 ## Choose a workflow
 
 | I want to… | What ran on this machine | Try it |
 | --- | --- | --- |
 | Chat with a long document | Qwen4-35B-A3B generated **188.7 tok/s** with IQ1 weights and DFlash2 at 32K. Four-bit Qwen reached **47.7 tok/s** with host offload. | [Compare Qwen and Inkling](#verified-single-user-profiles-at-32k) |
-| Transcribe and speak | Whisper transcribed six minutes of English in **7.45 s** on the GPU. Parakeet took **14.31 s** on the CPU and made fewer errors on the same recordings. Kokoro and Pocket TTS both synthesize on CPU. | [Listen to both voices](https://luciobaiocchi.github.io/garage-5060/#voice) · [Run the speech recipes](docs/speech.md) |
-| Generate an image | Krea 2 Turbo drew the Garage woodblock in **21.5 s**. Four fixed prompts test counting, color and position, lettering, and printmaking. | [See the prints](https://luciobaiocchi.github.io/garage-5060/#images) · [Replay the prompts](docs/image-smoke.md) |
-| Direct a moving subject | Local Qwen staged a boat passage in Blender through Pi. Wan followed the depth guide on the same GPU. | [Watch the synchronized shot](https://luciobaiocchi.github.io/garage-5060/#torii) |
+| Transcribe and speak | Whisper transcribed six minutes of English in **7.45 s** on the GPU. Parakeet took **14.31 s** on the CPU and made fewer errors on the same recordings. Kokoro and Pocket TTS both synthesize on CPU. | [Listen to both voices](https://luciobaiocchi.github.io/garage-5060/speech.html#voice) · [Run the speech recipes](docs/speech.md) |
+| Generate an image | Krea 2 Turbo drew the Garage woodblock in **21.5 s**. Four fixed prompts test counting, color and position, lettering, and printmaking. | [See the prints](https://luciobaiocchi.github.io/garage-5060/images.html) · [Replay the prompts](docs/image-smoke.md) |
+| Direct a moving subject | Local Qwen staged a boat passage in Blender through Pi. Wan followed the depth guide on the same GPU. | [Watch the synchronized shot](https://luciobaiocchi.github.io/garage-5060/video.html#torii) |
 | Animate a still | Wan 2.2 TI2V-5B generated **161 frames at 832 × 480** for the underwater film above. The recipe includes the starting frame and both prompts. | [Make the film](docs/video.md) |
 
 For a spoken assistant, all four transcription and synthesis pairings ran with Qwen resident at 8K. A warm turn on the same short recorded question took **0.61–0.71 s**, from submitting the audio file to receiving a complete spoken reply. [See the tandem measurements](docs/speech.md)
