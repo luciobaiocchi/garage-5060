@@ -2,6 +2,11 @@
 # Use a fresh directory. All executable and model paths are local.
 set -euo pipefail
 out=${1:?Supply an output directory}
+mode=${2:-edit}
+case "$mode" in
+    edit|native) ;;
+    *) echo "Choose edit or native." >&2; exit 2 ;;
+esac
 src=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out/depth" "$out/probe-depth"
 out=$(cd "$out" && pwd)
@@ -36,5 +41,12 @@ for ((frame=0; frame<=32; frame++)); do
 done
 generate 33 "$out/probe-depth" "$out/preview"
 python3 "$src/../review_preview.py" "$out/preview.mp4" --reference "$reference" --gate | tee "$out/preview-review.json"
-generate 161 "$out/depth" "$out/spring"
+if [[ $mode == native ]]; then
+    generate 161 "$out/depth" "$out/spring"
+else
+    # The 33 generated frames match guide indices 0, 5, ... 160 at 16 fps.
+    ffmpeg -nostdin -loglevel error -i "$out/preview.mp4" \
+        -vf 'settb=1/16,setpts=5*N,tpad=stop_mode=clone:stop_duration=1,minterpolate=fps=16:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' \
+        -frames:v 161 -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$out/spring.mp4"
+fi
 python3 "$src/../review_preview.py" "$out/spring.mp4" --reference "$reference" --gate | tee "$out/final-review.json"
