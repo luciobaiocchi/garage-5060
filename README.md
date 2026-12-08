@@ -11,6 +11,8 @@ Run a creative lab on one **RTX 5060 Ti 16 GB**. Direct a paper boat through a J
 
 [Watch the split-screen](https://luciobaiocchi.github.io/garage-5060/#torii) · [Install GRTX](#chat-in-the-terminal-with-grtx) · [Choose a workflow](#choose-a-workflow) · [Compare chat benchmarks](#verified-single-user-profiles-at-32k)
 
+**Model categories** · [Chat](https://luciobaiocchi.github.io/garage-5060/chat.html) · [Images](https://luciobaiocchi.github.io/garage-5060/images.html) · [Video](https://luciobaiocchi.github.io/garage-5060/video.html) · [Speech to text](https://luciobaiocchi.github.io/garage-5060/transcription.html) · [Text to speech](https://luciobaiocchi.github.io/garage-5060/speech.html)
+
 ## Through the torii
 
 *Bring a paper boat in from the left. Let it slip behind a gatepost, emerge through the opening and turn towards the camera.*
