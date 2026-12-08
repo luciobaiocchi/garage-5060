@@ -2,6 +2,8 @@
 
 ## What other users recommend
 
+The closest published test for our first model comes from Hakattekara. On an RTX 5060 Ti 16 GB, **Wan 2.2 TI2V-5B** took a median **547.8 s** to generate 121 frames at 704 × 1280 and 24 fps over 17 clips, using 20 steps in ComfyUI. The author excludes input preparation and final editing. [Owner’s measurements and settings](https://hakattekara.com/articles/rtx5060ti-16gb-what-you-can-do/)
+
 | Candidate | Firsthand result | Why it matters on this workstation |
 | --- | --- | --- |
 | Wan 2.2 image-to-video | A 5060 Ti owner with 32 GB of system RAM reported 195.60 s from cold and 162.93 s on the second run for 81 frames at 480 × 480 with FP8 weights and a four-step LoRA. At 1280 × 720, the same user reported 740.69 s. [User's settings and timings](https://www.reddit.com/r/comfyui/comments/1r37x22/how_long_does_your_pc_take_to_render_a_480x480/) | Start with **TI2V-5B Q5_K_M**. It uses a single diffusion checkpoint and supports animating an existing image. The published timings describe a different Wan workflow. [Wan model card](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
