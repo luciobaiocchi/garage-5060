@@ -3,6 +3,7 @@ import json
 import math
 from pathlib import Path
 import random
+import runpy
 import sys
 
 import bpy
@@ -10,6 +11,8 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 mode, plan_file, out_dir = sys.argv[sys.argv.index("--") + 1:]
+spring = mode == "spring-render"
+last_frame = 160 if spring else 128
 out = Path(out_dir)
 out.mkdir(parents=True, exist_ok=True)
 points = [Vector((p["x"], p["y"])) for p in json.loads(Path(plan_file).read_text())]
@@ -20,8 +23,8 @@ sc.render.engine = "CYCLES"
 sc.cycles.device = "CPU"
 sc.cycles.samples = 8
 sc.render.fps = 16
-sc.frame_start, sc.frame_end = 0, 128
-sc.render.resolution_x, sc.render.resolution_y = 640, 384
+sc.frame_start, sc.frame_end = 0, last_frame
+sc.render.resolution_x, sc.render.resolution_y = (608, 352) if spring else (640, 384)
 sc.render.resolution_percentage = 100
 
 
@@ -100,6 +103,9 @@ for i in range(7):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(-12+i*4,11+rng.random()*2,0))
     paint("Far bank", moss).scale = (3.5,2.4,rng.uniform(1,2.6))
 
+if spring:
+    runpy.run_path(str(Path(__file__).with_name("spring.py")))["add_riverbank"](sc, material, paint)
+
 paper = material("Rice paper", (.94,.80,.52))
 fold = material("Lit paper folds", (1.0,.95,.77))
 inner = material("Inside hull", (.55,.32,.13))
@@ -131,10 +137,14 @@ def route(t):
     return 0.5 * (2*b + (-a+c)*f + (2*a-5*b+4*c-d)*f*f + (-a+3*b-3*c+d)*f**3)
 
 positions=[]
-for frame in range(129):
+for frame in range(last_frame + 1):
     t = frame/128
     p = route(t)
     v = route(min(1,t+.001))-route(max(0,t-.001))
+    if frame > 128:
+        # Continue from the existing endpoint at its final spline velocity.
+        v = (route(1) - route(.999)) / .001
+        p = points[-1] + v * (t - 1) * t
     boat.location = (*p,.016+.007*math.sin(4*math.pi*t))
     boat.rotation_euler = (.06*math.sin(4*math.pi*t),.025*math.cos(3*math.pi*t),math.atan2(v.y,v.x))
     cam.location = (.38*t,-6.5+.23*t,1.65-.09*t)
@@ -165,7 +175,7 @@ def check():
         # Conservative circular hull bound around the moving boat's centre.
         if min((p-Vector((x,0))).length for x in (-1.1,1.1)) < .45+.235:
             collisions.append(f)
-    crossings=[f for f in range(1,129) if positions[f-1].y>0>=positions[f].y and abs(positions[f].x)<.865]
+    crossings=[f for f in range(1, last_frame + 1) if positions[f-1].y>0>=positions[f].y and abs(positions[f].x)<.865]
     peak=occlusion.index(max(occlusion))
     initial=positions[16]-positions[0]; final=positions[-1]-positions[-17]
     angle=math.degrees(initial.angle(final,0))
@@ -177,7 +187,7 @@ def check():
 audit=check()
 print("BOAT_AUDIT "+json.dumps(audit),flush=True)
 (out/"audit.json").write_text(json.dumps(audit,indent=2))
-if mode=="render":
+if mode in ("render", "spring-render"):
     sc.frame_set(0)
     bpy.ops.wm.save_as_mainfile(filepath=str((out/"torii.blend").resolve()))
     sc.render.filepath=str((out/"reference.png").resolve())
@@ -197,7 +207,9 @@ if mode=="render":
     sc.view_settings.view_transform="Raw"
     sc.cycles.samples=1
     sc.cycles.use_denoising=False
-    for f in range(129):
+    if spring:
+        sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
+    for f in range(last_frame + 1):
         sc.frame_set(f)
         sc.render.filepath=str((out/"depth"/f"frame_{f:04d}.png").resolve())
         bpy.ops.render.render(write_still=True)
