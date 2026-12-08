@@ -48,9 +48,9 @@ nav a:hover { text-decoration: underline; }
 .header-github { border-left: 1px solid var(--line); padding-left: 1.5rem; }
 .section-head { flex-wrap: wrap; }
 .intro { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(2.5rem, 5vw, 5rem); }
-h1 { margin: 0; font-size: clamp(3.35rem, 6.7vw, 6.25rem); font-weight: 720; line-height: .96; letter-spacing: -.075em; max-width: 13ch; text-wrap: balance; }
-h1 .gpu { display: block; white-space: nowrap; }
-h1 em { font: italic 1.1em/1.02 var(--display); letter-spacing: -.065em; color: var(--accent); }
+h1 { font-size: clamp(3.2rem, 5.65vw, 5.7rem); font-weight: 790; line-height: .96; letter-spacing: -.075em; max-width: 13ch; text-wrap: balance; }
+h1 .gpu { white-space: nowrap; }
+h1 em { font: italic 1.06em/.96 var(--display); letter-spacing: -.075em; color: var(--accent); }
 .intro p { margin-top: 1.4rem; max-width: 37ch; color: var(--muted); font-size: clamp(1.02rem, 1.45vw, 1.2rem); }
 .primary-link { display: inline-flex; align-items: center; gap: 1.7rem; min-height: 44px; margin-top: 1.3rem; padding-block: .35rem; border-bottom: 2px solid currentColor; text-decoration: none; font-weight: 650; }
 .primary-link span { color: var(--accent); }
@@ -126,7 +126,6 @@ footer { flex-wrap: wrap; border-top: 1px solid var(--ink); padding-block: 1rem;
   nav a { font-size: clamp(.83rem, 3.6vw, .98rem); }
   nav .header-github { display: none; }
   .intro { grid-template-columns: 1fr; gap: 2rem; padding-block: 2.4rem; }
-  h1 { font-size: clamp(3.25rem, 12vw, 5rem); }
   .intro p { margin-top: 1rem; }
   .primary-link { margin-top: .75rem; }
   .cover { justify-self: center; }
@@ -144,6 +143,10 @@ footer { flex-wrap: wrap; border-top: 1px solid var(--ink); padding-block: 1rem;
   td:first-child { overflow-wrap: anywhere; }
   td small, .settings { font-size: .77rem; }
 
+}
+
+@media (max-width: 640px) {
+  h1 { font-size: clamp(3rem, 10.8vw, 4.3rem); }
 }
 
 @media (max-width: 380px) {
