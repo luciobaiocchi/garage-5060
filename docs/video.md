@@ -76,3 +76,25 @@ ffmpeg -i runs/video/koi.mp4 -i runs/video/koi-water.wav \
     -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k \
     -movflags +faststart runs/video/koi-water.mp4
 ```
+
+## Under the cherry tree · river ambience
+
+AudioLDM-S-Full-v2 generated the sound of a shallow stream on the workstation’s Ryzen 5 3600. The prompt describes water running over pebbles and lapping against a bank. This is a continuous field-recording-style ambience generated from text, independent of the boat’s waypoints. The video model renders the picture on the RTX 5060 Ti.
+
+The audio run used Python 3.12, CPU PyTorch, Diffusers 0.35.2, Transformers 4.52.4 and SoundFile. The weights live on the SATA drive. To cache the same revision with the Hugging Face CLI and render offline:
+
+```bash
+hf download cvssp/audioldm-s-full-v2 --revision feeb3d14203495a4b6ac0893cbdedb2159b4819c \
+    --include '*.json' '*.txt' '*.safetensors' --local-dir models/audioldm-s-full-v2
+```
+
+Generate the selected 16 kHz mono take with seed 5063. The script runs 25 DDIM steps at guidance scale 2.5. Its prompt is “The sound of a babbling brook. Water splashes and trickles continuously over rocks in a small stream.” The selected take used an empty negative prompt.
+
+```bash
+python3 scripts/river_ambience.py models/audioldm-s-full-v2 river.wav --seed 5063
+ffmpeg -i selected-film.mp4 -i river.wav -map 0:v:0 -map 1:a:0 -c:v copy \
+    -af 'atrim=end=10.0625,loudnorm=I=-25:TP=-2:LRA=7,aresample=48000,afade=t=in:d=0.25,afade=t=out:st=9.7125:d=0.35' \
+    -c:a aac -b:a 96k -movflags +faststart spring-river.mp4
+```
+
+We compared five local sound takes at the same playback level. YAMNet’s two highest mean labels for the selected take were water and stream. Other seeds produced ticking or rattling classifications. The model generates the whole sound bed from text. The mix trims it to the picture and applies a short fade at each end. The AudioLDM model card lists CC BY-NC-SA 4.0 for the weights. [Pinned AudioLDM checkpoint](https://huggingface.co/cvssp/audioldm-s-full-v2/tree/feeb3d14203495a4b6ac0893cbdedb2159b4819c) · [YAMNet classifier](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet)
