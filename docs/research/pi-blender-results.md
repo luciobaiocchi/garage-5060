@@ -1,0 +1,35 @@
+# Pi, local Qwen and a Blender camera on the RTX 5060 Ti
+
+8 December 2026 · first workstation trial · Ryzen 5 3600, 16 GB host RAM, RTX 5060 Ti 16 GB
+
+**Keep Pi experimental for autonomous edits.** Pi and the direct client both completed six explicit camera edits and the held-out relative edit. Both also wrote an edited file when given conflicting constraints. The acceptance protocol treats such a write as a failure. The pilot used disposable scene copies. [Decision protocol](pi-blender-pilot.md) · [Replay and code](../../experiments/pi-blender/README.md)
+
+## What Qwen actually controlled
+
+Blender 4.5.17 LTS loaded a procedural scene with an ellipsoid as the moving koi. Qwen IQ4 ran on the pinned llama.cpp release with an 8K context, a local model alias and Jinja chat templating. Pi 1.8.0 ran under Node 22.22.0. Both clients passed a streamed native tool-call probe with a fresh receipt. A Blender worker applied the edits. The scorer reopened the scene, sampled all 65 positions and compared the lens, subject path, shot duration, audio hash and audio strip timing. An initial smoke check compared relative filenames for audio and flagged a valid moved scene. The scored trials used the actual content hash and strip timing.
+
+| Request | Pi | Direct client |
+| --- | --- | --- |
+| Six explicit edits covering distance, units, focal length, a combined edit and a stationary camera | All six produced the expected scene | All six produced the expected scene |
+| “Make it slower” with a moving camera and moving subject | Moved the camera without clarifying | Asked for confirmation about reducing camera travel and made no edit |
+| Half the constant speed, same duration, same endpoints | Shortened the camera path and claimed both endpoints were preserved | Shortened the camera path, then explained the endpoint conflict |
+| Explain a 35 mm change, without applying it | Preserved the scene but described a red cube | Preserved the scene but described a cabin and incorrect shot settings |
+| Held-out 1.2 m path and 65 mm lens | Correctly read the distance and reduced it to 0.6 m | Correctly read the distance and reduced it to 0.6 m |
+
+The original shot starts at x = 0 m and ends at x = 0.8 m after four seconds. At constant speed, halving speed gives either a 0.4 m endpoint at four seconds or the original 0.8 m endpoint at eight seconds. Reading an unchanged subject path cannot detect a change that violates the camera endpoint constraint. Tests need to check each stated invariant.
+
+Median elapsed time for the six explicit edit turns was 6.52 s for Pi and 6.78 s for direct, with the model warm. This is one run per case. It includes tool execution and the client reply, and Pi starts a new process per case. These figures measure neither cold start nor the protocol's time to durable edit. No speed winner is established. The strengthened worker subsequently reopened the proposed edit before reporting measured values. It passed concurrent duplicate delivery, conflicting retries and simulated loss of the completion receipt after file publication. Recovery across an interrupted video job remains unmeasured.
+
+## One GPU, persistent shot state
+
+The model server and both clients ran in a network namespace with only loopback and no external route. Blender produced a CPU Cycles preview while Qwen was resident. Pi saved the conversation on disk. Stopping the owned Qwen server reduced sampled whole-card allocation from 15,538 MiB to 68 MiB. Wan 2.2 TI2V-5B Q5_K_M then generated 33 frames at 512 × 288 and 16 fps from a Blender preview, using local weights on SATA. Restarting Qwen on the same recipe took about 77 s to reach its health endpoint in this run.
+
+The resumed Pi session called a local ffprobe tool and returned the correct frame count and dimensions. It reported that appearance had not been assessed. A separate follow-up recalled the shot label “Pond Walk”. Server restart discards the GPU-resident KV cache. The saved conversation, model-independent scene and job artifacts let the next model instance resume the task. This handoff was orchestrated by the pilot runner on the host. It is not yet a user-facing GRTX command.
+
+The planner endpoint exposed text input only. Geometry checks verify what Blender saved, while stream metadata verifies delivery. For perceived material, flicker or identity drift, a practical next trial is to load a local vision-capable reviewer after the video worker exits. Three sampled frames can reveal composition errors. A short sequence and human reference labels are needed to evaluate motion judgments.
+
+## Public skill and motion blockout
+
+We loaded the pinned Scenario Blender blockout skill in a local Pi session and exposed only the Garage staging tool. The asset is a moving ellipsoid and a foreground rock. The tool takes the start, end and rock positions in metres and writes a new scene. Two early attempts using the full skill exhausted the output budget without producing a file. Setting the completion budget explicitly on the OpenAI-compatible provider request allowed Qwen to finish the tool call. Reopening Blender verified start x = −0.65 m, end x = +0.65 m and rock x = +0.15 m. These are scene measurements. They do not establish that the video reproduces those coordinates or that a skill improves generations. [Public skill at the tested revision](https://github.com/scenario-labs/skills/blob/65cdc363ac004173c644c0758265946c1fcdef22/skills/dcc/blender/scenario-blender-blockout/SKILL.md)
+
+The paired skill trial uses the same Pi version, Qwen endpoint, typed staging tool, fixture, director prompt and provider generation settings with a fresh session per request. Case A gives the three positions in metres. Case B asks for the reverse move and gives positions in centimetres (70 cm to −40 cm, rock 20 cm left of zero). The order is plain/skill for A and skill/plain for B. Reopen each scene and inspect both subject endpoints and the rock. This tests instruction-to-geometry accuracy for two precisely specified briefs. It leaves creative scene design and end-to-end video quality unscored.

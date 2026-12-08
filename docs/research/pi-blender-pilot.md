@@ -2,6 +2,8 @@
 
 **Decision under test.** Can a local Qwen session in Pi turn a direction into the correct, verifiable Blender edit as reliably as a small direct GRTX client? Pi is an optional agent frontend. The Python worker owns the scene, model processes and render jobs. The supervisor designs and reviews the experiment. After setup, the workstation must be able to run it with only loopback networking.
 
+[First workstation results](pi-blender-results.md)
+
 ## Before the workstation starts
 
 Freeze the cases and scoring below. Use the same initial shot every time: a linear four-second dolly from 0 to 0.8 m, a 50 mm lens, a named koi with its own animation, and a fixed audio track. Sample frames 0 through 64 inclusive at 16 fps, with four seconds between endpoint samples. Compare the camera world position at every sample to the intended straight, linear trajectory. Keep expected results out of the model prompt. After scoring, repeat one read and one relative edit on a held-out 1.2 m, 65 mm scene to detect hard-coded fixture answers. Report these checks separately. The fixture and harness are proposed implementation work. This document contains no Pi-on-Garage performance results.
