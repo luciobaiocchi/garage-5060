@@ -26,22 +26,23 @@
       <section class="intro" aria-labelledby="page-title">
         <div>
           <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
-          <p>Build a creative lab at home with 16 GB of VRAM. Explore the models, engines and settings we tested on one RTX 5060 Ti.</p>
+          <p>Build a creative lab at home with 16 GB of VRAM. See what one card can draw, animate, say and write. Each example comes with the model and settings to run it yourself.</p>
           <a class="primary-link" href="#workflows">Explore the recipes <span aria-hidden="true">↓</span></a>
         </div>
-        <figure id="garage-print" class="cover">
-          <a href="images/garage-5060.webp"><img src="images/garage-5060.webp" width="1024" height="1024" fetchpriority="high" alt="A graphics card carved in black ink beneath a vermilion sun"></a>
-          <figcaption>Garage 5060 woodblock <span>Krea 2 Turbo · 21.5 s</span></figcaption>
+        <figure class="cover">
+          <a href="images/print.webp"><img src="images/print.webp" width="1024" height="1024" fetchpriority="high" alt="Black bicycle in linocut with an orange sun on cream paper"></a>
+          <figcaption>Bicycle linocut <span>Krea 2 Turbo · 20.8 s</span></figcaption>
         </figure>
       </section>
 
+      <div id="workflows"></div>
       <section id="images" aria-labelledby="images-title">
-        <div class="section-head" id="workflows">
-          <h2 id="images-title">Images &amp; film</h2>
+        <div class="section-head">
+          <h2 id="images-title">Images &amp; video</h2>
           <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">Krea recipe &amp; prompts ↗</a>
         </div>
         <div class="gallery">
-          <figure><a href="images/print.webp"><img src="images/print.webp" width="1024" height="1024" loading="lazy" alt="A black bicycle in linocut with an orange sun on cream paper"></a><figcaption>Bicycle linocut</figcaption></figure>
+          <figure id="garage-print"><a href="images/garage-5060.webp"><img src="images/garage-5060.webp" width="1024" height="1024" loading="lazy" alt="Garage 5060 graphics card in black ink, with a carved fan and a vermilion sun on cream paper"></a><figcaption>Garage 5060 · woodblock print</figcaption></figure>
           <figure><a href="images/count.webp"><img src="images/count.webp" width="1024" height="1024" loading="lazy" alt="Three separate yellow pears photographed from above"></a><figcaption>Object count</figcaption></figure>
           <figure><a href="images/binding.webp"><img src="images/binding.webp" width="1024" height="1024" loading="lazy" alt="A red ceramic mug on the left and a blue glass bottle on the right"></a><figcaption>Color and position</figcaption></figure>
           <figure><a href="images/type.webp"><img src="images/type.webp" width="1024" height="1024" loading="lazy" alt="A cream sign with GARAGE and OPEN in green capitals on separate lines"></a><figcaption>Lettering · two lines</figcaption></figure>
@@ -53,37 +54,9 @@
           </video>
           <figcaption>
             <h3>Below the surface</h3>
-            <p>Krea 2 Turbo → Wan 2.2<br>10-second underwater study</p>
+            <p>A still by Krea 2 Turbo, animated with Wan 2.2. Ten seconds underwater with a koi.</p>
             <a href="video/underwater.mp4">Silent film</a> · <a href="video/underwater-process.mp4">Making-of</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/video.md">Recipe ↗</a>
           </figcaption>
-        </figure>
-      </section>
-
-      <section id="voice" aria-labelledby="voice-title">
-        <div class="section-head">
-          <h2 id="voice-title">Voices</h2>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">Speech recipes ↗</a>
-        </div>
-        <figure class="voice-samples">
-          <figcaption>One story, two CPU voices</figcaption>
-          <div>
-            <span id="kokoro-label">Kokoro · Sarah</span>
-            <audio controls preload="none" src="audio/kokoro-story.wav" aria-labelledby="kokoro-label">
-              <a href="audio/kokoro-story.wav">Download the Kokoro sample</a>
-            </audio>
-          </div>
-          <div>
-            <span id="pocket-label">Pocket TTS · Alba MacKenna</span>
-            <audio controls preload="none" src="audio/pocket-story.wav" aria-labelledby="pocket-label">
-              <a href="audio/pocket-story.wav">Download the Pocket TTS sample</a>
-            </audio>
-          </div>
-          <details class="transcript">
-            <summary>Transcript &amp; recognition results</summary>
-            <p>$listening_text</p>
-            <p>Whisper on the RTX and Parakeet on the Ryzen each recovered all 94 words from both readings. On Sarah’s recording, Whisper took 0.35 seconds and Parakeet took 1.75 seconds. Scoring ignores case and punctuation.</p>
-            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#which-profile-to-use">Compare their results on 40 human recordings ↗</a>
-          </details>
         </figure>
       </section>
 
@@ -113,6 +86,34 @@
             <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Method</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md#run-the-initial-qwen4-profile-at-8k">Run Qwen ↗</a>
           </p>
         </div>
+      </section>
+
+      <section id="voice" aria-labelledby="voice-title">
+        <div class="section-head">
+          <h2 id="voice-title">Voices</h2>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">Speech recipes ↗</a>
+        </div>
+        <figure class="voice-samples">
+          <figcaption>One story, two CPU voices</figcaption>
+          <div>
+            <span id="kokoro-label">Kokoro · Sarah</span>
+            <audio controls preload="none" src="audio/kokoro-story.wav" aria-labelledby="kokoro-label">
+              <a href="audio/kokoro-story.wav">Download the Kokoro sample</a>
+            </audio>
+          </div>
+          <div>
+            <span id="pocket-label">Pocket TTS · Alba MacKenna</span>
+            <audio controls preload="none" src="audio/pocket-story.wav" aria-labelledby="pocket-label">
+              <a href="audio/pocket-story.wav">Download the Pocket TTS sample</a>
+            </audio>
+          </div>
+          <details class="transcript">
+            <summary>Transcript &amp; recognition results</summary>
+            <p>$listening_text</p>
+            <p>Whisper on the RTX and Parakeet on the Ryzen each recovered all 94 words from both readings. On Sarah’s recording, Whisper took 0.35 seconds and Parakeet took 1.75 seconds. Scoring ignores case and punctuation.</p>
+            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#which-profile-to-use">Compare their results on 40 human recordings ↗</a>
+          </details>
+        </figure>
       </section>
     </main>
     <footer>
