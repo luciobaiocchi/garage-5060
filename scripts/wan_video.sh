@@ -25,8 +25,8 @@ fi
     --diffusion-model "$weights/Wan2.2-TI2V-5B-Q5_K_M.gguf" \
     --t5xxl "$weights/umt5-xxl-encoder-Q4_K_M.gguf" \
     --vae "$weights/wan2.2_vae.safetensors" -i "$first_frame" \
-    -p "The vermilion koi begins to swim. Its whole body undulates in a gentle S curve and its tail sweeps side to side. The fish travels across the paper toward the open water in front of its nose, little ripples trailing its tail. Preserve the two-dimensional Japanese woodblock print, black reeds, cream paper and vermilion ink. The overhead camera and reeds hold perfectly still. One continuous shot." \
-    -n "photograph, photorealistic water, 3D rendering, camera movement, frozen fish, several fish, scene cut, letters, watermark" \
+    -p "A fixed camera at the pond bank gazes down through the surface of a clear Japanese pond. The koi stays submerged and swims slowly forward, bending its tail from side to side. Gentle elongated sky reflections slide continuously across its back and the surrounding water as a breeze brushes the pond. Its fins waver beneath the ripples. The pond bed and its stones remain stationary, visible through the translucent water. A calm continuous take in delicate Japanese woodblock colors." \
+    -n "fish breaking the surface, jumping, hovering, floating cutout, drop shadow, black oval, black rings, whirlpool, air bubbles, second fish, camera movement, letters, watermark" \
     -W 640 -H 384 --video-frames 161 --fps 16 --temporal-tiling --steps 20 \
     --sampling-method euler --flow-shift 3 --cfg-scale 6 -s 5060 -o "$work/clip.avi"
 
