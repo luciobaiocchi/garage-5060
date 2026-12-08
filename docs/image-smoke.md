@@ -2,6 +2,19 @@
 
 The current workstation target is **Krea 2 Turbo**. It uses a community Q4_K_M quantization of the 12B diffusion model, the Qwen3-VL-4B text encoder in Q4_K_M and the Wan 2.1 VAE specified by stable-diffusion.cpp. The three downloads total 9.28 GiB. Krea 3 is available through hosted inference. Krea 2 Turbo has downloadable weights for independent runs. [Krea 2 model card and license](https://huggingface.co/krea/Krea-2-Turbo) · [Krea 3 release](https://www.krea.ai/blog/introducing-krea-3) · [Pinned runtime recipe](https://github.com/leejet/stable-diffusion.cpp/blob/682da3a/examples/server/recipes/krea2-turbo.json) · [File hashes and revisions](../configs/images/artifacts.json)
 
+## Results on the RTX 5060 Ti
+
+Krea 2 Turbo generated each 1024 × 1024 image in **20.6–20.8 seconds** on 8 December 2026. Three of the four outputs met the predefined criteria. Open any sample to inspect it at full resolution. [Gallery](https://luciobaiocchi.github.io/garage-5060/#images)
+
+| Sample | Visual check | End to end | Peak card VRAM |
+| --- | --- | ---: | ---: |
+| [Pears](assets/images/krea/count.webp) | Pass. Three separate yellow pears, all fully in frame. | 20.83 s | 11,345 MiB |
+| [Mug and bottle](assets/images/krea/binding.webp) | Pass. The red mug is on the left and the blue bottle on the right, with a clear gap. | 20.64 s | 11,349 MiB |
+| [Workshop sign](assets/images/krea/type.webp) | Miss. The words are correct and legible. The prompt required a single line and the sign uses two. | 20.67 s | 11,349 MiB |
+| [Bicycle print](assets/images/krea/print.webp) | Pass. A side-on bicycle with two wheels, one orange sun, black ink and carved marks on cream paper. | 20.80 s | 11,353 MiB |
+
+Each prompt ran once at seed 5060 in a fresh CUDA process. The model files had just been verified on SATA and the OS file cache was available. Prompt encoding took 0.68–0.69 s, eight Euler sampling steps took 17.73–17.91 s and VAE decoding took 1.24–1.26 s according to the runtime. Sampled process RSS peaked at 1,186 MiB. Whole-card VRAM includes the desktop. The 1024 px WebP previews are encoded from the original PNGs.
+
 ## Four visual checks
 
 The [prompt file](../configs/images/smoke.json) contains the original English prompts and pass criteria. The suite uses 1024 × 1024, batch one and seed 5060. Krea runs three shared checks and a fourth printmaking prompt to test a different visual style. Inspect each PNG at full size.
