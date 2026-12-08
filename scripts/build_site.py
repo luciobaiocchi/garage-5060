@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 from chat_catalog import ROOT, catalog
 
-ASSETS = ("style.css", "filters.js", "copy-commands.js", "shot-cues.js")
+ASSETS = ("style.css", "filters.js", "copy-commands.js", "shot-cues.js", "home-links.js")
 WEIGHT_CLASSES = {
     "UD-IQ1_S": "1-bit",
     "UD-Q2_K_XL": "2-bit",
@@ -122,9 +122,11 @@ def build(output):
             content = (f'<header class="category-intro"><h1>{escape(name)}</h1>'
                        f'<p>{escape(description)}</p></header>\n' + content)
         scripts = []
-        if home or slug == "chat":
+        if home:
+            scripts.extend(["home-links.js", "copy-commands.js"])
+        elif slug == "chat":
             scripts.extend(["filters.js", "copy-commands.js"])
-        if home or slug == "video":
+        elif slug == "video":
             scripts.append("shot-cues.js")
         html = layout.substitute(
             title=escape(f"Garage 5060 · {name}"), description=escape(description, quote=True),

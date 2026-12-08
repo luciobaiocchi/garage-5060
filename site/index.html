@@ -1,29 +1,32 @@
-<section class="intro" aria-labelledby="page-title">
-        <div>
-          <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
-          <p>Build a creative lab at home with 16 GB of VRAM. See what one card can draw, animate, say and write. Each example comes with the model and settings to run it yourself.</p>
-          <div class="intro-links">
-            <a class="primary-link" href="#torii">Watch Qwen stage a shot <span aria-hidden="true">↓</span></a>
-            <a href="#grtx">Install GRTX</a>
-          </div>
-        </div>
-$cover
-      </section>
+<section class="intro home-intro" aria-labelledby="page-title">
+  <div id="grtx">
+    <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
+    <p class="home-deck">A creative lab on one 16 GB card. Start a local chat in your terminal.</p>
+    $commands
+    <a class="setup-link" href="chat.html#grtx">Chat models &amp; setup ↗</a>
+  </div>
+  $cover
+</section>
 
-      <div id="workflows"></div>
-      <section id="images" aria-labelledby="images-title">
-        <div class="section-head">
-          <h2 id="images-title">Images &amp; video</h2>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">Krea recipe &amp; prompts ↗</a>
-        </div>
-$gallery
-$koi
-      </section>
+<section id="images" aria-labelledby="images-title">
+  <div class="section-head"><h2 id="images-title">Images</h2><a href="images.html">Explore image models ↗</a></div>
+  $gallery
+</section>
 
-$torii
+<section aria-labelledby="film-title">
+  <div class="section-head"><h2 id="film-title">Film</h2><a href="video.html">Explore video models ↗</a></div>
+  <figure class="home-film">
+    <video width="1280" height="416" controls playsinline preload="none" poster="video/torii-poster.webp" aria-label="Blender on the left and Wan on the right, following the same paper boat">
+      <source src="video/torii-comparison.mp4" type="video/mp4">
+      <a href="video/torii-comparison.mp4">Open the split-screen film</a>
+    </video>
+    <figcaption><em>Through the torii</em><a href="video.html#torii">Inside the shot ↗</a></figcaption>
+  </figure>
+</section>
 
-$grtx
-
-$results
-
-$voice
+<section id="workflows" aria-labelledby="recipes-title">
+  <div class="section-head"><h2 id="recipes-title">Model recipes</h2></div>
+  <div class="recipe-index">
+    <a href="chat.html">Local chat</a><a href="images.html">Image generation</a><a href="video.html">Video generation</a><a href="transcription.html">Speech to text</a><a href="speech.html">Text to speech</a>
+  </div>
+</section>
