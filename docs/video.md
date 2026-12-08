@@ -79,9 +79,9 @@ ffmpeg -i runs/video/koi.mp4 -i runs/video/koi-water.wav \
 
 ## Under the cherry tree · river ambience
 
-AudioLDM-S-Full-v2 generated the sound of a shallow stream on the workstation’s Ryzen 5 3600. The prompt describes water running over pebbles and lapping against a bank. This is a continuous field-recording-style ambience generated from text, independent of the boat’s waypoints. The video model renders the picture on the RTX 5060 Ti.
+AudioLDM-S-Full-v2 generated the sound of a shallow stream on the workstation’s Ryzen 5 3600. The prompt describes a babbling brook with water trickling over rocks. This is a continuous field-recording-style ambience generated from text, independent of the boat’s waypoints. The video model renders the picture on the RTX 5060 Ti.
 
-The audio run used Python 3.12, CPU PyTorch, Diffusers 0.35.2, Transformers 4.52.4 and SoundFile. The weights live on the SATA drive. To cache the same revision with the Hugging Face CLI and render offline:
+The audio run used Python 3.12, CPU PyTorch, Diffusers 0.35.2, Transformers 4.52.4 and SoundFile. The weights live on the SATA drive. Cache the pinned revision with the Hugging Face CLI before running offline.
 
 ```bash
 hf download cvssp/audioldm-s-full-v2 --revision feeb3d14203495a4b6ac0893cbdedb2159b4819c \
