@@ -169,3 +169,19 @@ footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
 .shot-method { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.05rem 2rem; padding-block: 1.25rem .7rem; border-top: 1px solid var(--line); }
 .shot-method h3 { margin: 0 0 .3rem; font: italic 1.45rem/1.2 var(--display); }
 .shot-method p { color: var(--muted); font-size: .95rem; }
+
+.category-intro { padding-block: clamp(2rem, 5vw, 4rem); }
+.category-intro h1 { max-width: none; }
+.category-intro p { margin-top: 1rem; max-width: 62ch; font-size: 1.08rem; color: var(--muted); }
+nav .short-label { display: none; }
+nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; }
+.image-study { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: clamp(1rem, 3vw, 3rem); align-items: center; }
+.image-study p, .category-note { max-width: 68ch; margin-block: .9rem; color: var(--muted); }
+.speech-results tbody th { color: var(--ink); font-size: 1rem; font-weight: 650; vertical-align: top; border-top: 1px solid var(--line); }
+.speech-results tbody small { display: block; color: var(--muted); font-weight: 400; }
+
+@media (max-width: 740px) {
+  nav .header-github, nav .full-label { display: none; }
+  nav .short-label { display: inline; text-decoration: none; }
+  nav { gap: clamp(.55rem, 2vw, 1rem); }
+}

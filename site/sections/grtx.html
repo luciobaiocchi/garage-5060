@@ -1,0 +1,18 @@
+      <section id="grtx" aria-labelledby="grtx-title">
+        <div class="section-head">
+          <h2 id="grtx-title">Chat with GRTX</h2>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/guides.md#interactive-terminal-chat">Weights &amp; engine setup ↗</a>
+        </div>
+        <div class="grtx-install">
+          <p>Pick Qwen or Inkling in your terminal. Choose a context length and quantization to see the <a href="#results">measured prefill and generation speeds</a> before you load the model.</p>
+          <div class="command-box">
+            <div class="command-bar">
+              <p>Linux · Python 3.11+ · pipx</p>
+              <button id="copy-commands" type="button" aria-label="Copy both GRTX commands" hidden>Copy</button>
+            </div>
+            <pre tabindex="0" role="region" aria-label="GRTX installation commands"><code id="grtx-commands">pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+grtx run chat</code></pre>
+            <span id="copy-status" role="status"></span>
+          </div>
+        </div>
+      </section>

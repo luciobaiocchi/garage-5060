@@ -1,0 +1,27 @@
+<section id="voice" aria-labelledby="voice-title">
+  <div class="section-head">
+    <h2 id="voice-title">Voices</h2>
+    <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">Speech recipes ↗</a>
+  </div>
+  <figure class="voice-samples">
+    <figcaption>One story, two CPU voices</figcaption>
+    <div>
+      <span id="kokoro-label">Kokoro · Sarah</span>
+      <audio controls preload="none" src="audio/kokoro-story.wav" aria-labelledby="kokoro-label">
+        <a href="audio/kokoro-story.wav">Download the Kokoro sample</a>
+      </audio>
+    </div>
+    <div>
+      <span id="pocket-label">Pocket TTS · Alba MacKenna</span>
+      <audio controls preload="none" src="audio/pocket-story.wav" aria-labelledby="pocket-label">
+        <a href="audio/pocket-story.wav">Download the Pocket TTS sample</a>
+      </audio>
+    </div>
+    <details class="transcript">
+      <summary>Transcript &amp; recognition results</summary>
+      <p>$listening_text</p>
+      <p>Whisper on the RTX and Parakeet on the Ryzen each recovered all 94 words from both readings. On Sarah’s recording, Whisper took 0.35 seconds and Parakeet took 1.75 seconds. Scoring ignores case and punctuation.</p>
+      <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#which-profile-to-use">Compare their results on 40 human recordings ↗</a>
+    </details>
+  </figure>
+</section>

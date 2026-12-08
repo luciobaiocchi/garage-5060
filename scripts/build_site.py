@@ -77,18 +77,62 @@ def result_row(result):
     )
 
 
+# Page slug, full category name, mobile label and introductory copy.
+CATEGORIES = (
+    ("chat", "Chat", "Chat", "Pick a local model for one user. Compare how quickly Qwen and Inkling read a fresh document and generate a reply at each context length."),
+    ("images", "Images", "Images", "See what Krea 2 Turbo makes from four fixed prompts on the RTX 5060 Ti. Open each print at its original resolution."),
+    ("video", "Video", "Video", "Follow a paper boat through a Blender scene or watch a still image of a koi come to life. Both films were generated locally on the same card."),
+    ("transcription", "Speech to text", "STT", "Whisper uses the GPU. Parakeet runs on the CPU. Compare their speed and word errors on the same English recordings."),
+    ("speech", "Text to speech", "TTS", "Listen to two readings of the same story. Kokoro and Pocket TTS both synthesize speech on the CPU, leaving the GPU available for chat."),
+)
+
+
+def navigation(active):
+    links = []
+    for slug, name, short, _ in CATEGORIES:
+        current = ' aria-current="page"' if slug == active else ""
+        label = escape(name)
+        if short != name:
+            label = f'<span class="full-label">{label}</span><abbr class="short-label" title="{label}">{short}</abbr>'
+        links.append(f'<a href="{slug}.html" aria-label="{name}"{current}>{label}</a>')
+    links.append('<a class="header-github" href="https://github.com/luciobaiocchi/garage-5060">GitHub ↗</a>')
+    return "\n".join(links)
+
+
 def build(output):
     rows = sorted(catalog(), key=itemgetter("input", "model", "output", "workload", "quant"))
     source = ROOT / "site"
-    template = Template((source / "index.html").read_text(encoding="utf-8"))
-    html = template.substitute(
+    layout = Template((source / "layout.html").read_text(encoding="utf-8"))
+    data = dict(
         listening_text=escape((ROOT / "docs/assets/speech/listening.txt").read_text(encoding="utf-8").strip()),
         filters_hidden="" if rows else "hidden",
         empty_hidden="hidden" if rows else "",
         results="\n".join(map(result_row, rows)),
     )
-
+    sections = {path.stem: Template(path.read_text(encoding="utf-8")).substitute(data)
+                for path in (source / "sections").glob("*.html")}
     output.mkdir(parents=True, exist_ok=True)
+    home_description = "Watch local Qwen stage a shot in Blender and Wan bring it to life on one RTX 5060 Ti. Explore measured chat, voice and image recipes."
+    pages = [("index", "Local inference", "", home_description), *CATEGORIES]
+    for slug, name, _, description in pages:
+        home = slug == "index"
+        template = source / ("index.html" if home else f"pages/{slug}.html")
+        content = Template(template.read_text(encoding="utf-8")).substitute(sections)
+        if not home:
+            content = (f'<header class="category-intro"><h1>{escape(name)}</h1>'
+                       f'<p>{escape(description)}</p></header>\n' + content)
+        scripts = []
+        if home or slug == "chat":
+            scripts.extend(["filters.js", "copy-commands.js"])
+        if home or slug == "video":
+            scripts.append("shot-cues.js")
+        html = layout.substitute(
+            title=escape(f"Garage 5060 · {name}"), description=escape(description, quote=True),
+            navigation=navigation(slug), content=content,
+            scripts="\n".join(f'<script src="{script}" defer></script>' for script in scripts),
+        )
+        (output / f"{slug}.html").write_text(html, encoding="utf-8")
+
     shutil.copyfile(ROOT / "docs/assets/garage-woodcut.png", output / "garage-woodcut.png")
     for name in ASSETS:
         shutil.copyfile(source / name, output / name)
@@ -112,8 +156,7 @@ def build(output):
         destination = output / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative_path, destination)
-    (output / "index.html").write_text(html, encoding="utf-8")
-    print(f"Built {len(rows)} benchmark profiles in {output}")
+    print(f"Built {len(pages)} pages and {len(rows)} benchmark profiles in {output}")
 
 
 if __name__ == "__main__":

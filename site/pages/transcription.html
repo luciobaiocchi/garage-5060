@@ -1,0 +1,13 @@
+<section aria-labelledby="recognition-title">
+  <div class="section-head"><h2 id="recognition-title">Six minutes of English</h2><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#replay-the-measurements">Replay the benchmark ↗</a></div>
+  <p class="bench-context">One recording per speaker from LibriSpeech test-clean. Both models transcribed the same 40 clips, with 943 reference words in total.</p>
+  <table class="speech-results" aria-labelledby="recognition-title">
+    <thead><tr><th scope="col">Model &amp; device</th><th scope="col">Speed</th><th scope="col">Word error rate</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Whisper large-v3-turbo <small>RTX 5060 Ti · FP16</small></th><td>48.6× real time</td><td>3.08% <small>29 errors</small></td></tr>
+      <tr><th scope="row">Parakeet TDT 0.6B v3 <small>Ryzen 5 3600 · INT8</small></th><td>25.3× real time</td><td>1.91% <small>18 errors</small></td></tr>
+    </tbody>
+  </table>
+  <p class="category-note">Whisper finished the set in 7.45 seconds. Parakeet took 14.31 seconds and kept the GPU free for Qwen. Both measurements use warm models and one file at a time.</p>
+  <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#run-a-file-through-both-models">Transcribe your own recording ↗</a><a href="speech.html">Hear the CPU voices</a></div>
+</section>

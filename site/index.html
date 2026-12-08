@@ -1,31 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5eb">
-  <meta name="description" content="Watch local Qwen stage a shot in Blender and Wan bring it to life on one RTX 5060 Ti. Explore measured chat, voice and image recipes.">
-  <title>Garage 5060 · Local inference</title>
-  <link rel="stylesheet" href="style.css?v=torii">
-  <script src="shot-cues.js" defer></script>
-  <script src="filters.js" defer></script>
-  <script src="copy-commands.js" defer></script>
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="page">
-    <header class="masthead">
-      <a class="brand" href="./" aria-label="Garage 5060 home"><img src="garage-woodcut.png" width="910" height="634" alt="Garage 5060"></a>
-      <nav aria-label="Main navigation">
-        <a href="#images">Images</a>
-        <a href="#voice">Voices</a>
-        <a href="#results">Benchmarks</a>
-        <a class="header-github" href="https://github.com/luciobaiocchi/garage-5060">GitHub <span aria-hidden="true">↗</span></a>
-      </nav>
-    </header>
-
-    <main id="main">
-      <section class="intro" aria-labelledby="page-title">
+<section class="intro" aria-labelledby="page-title">
         <div>
           <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
           <p>Build a creative lab at home with 16 GB of VRAM. See what one card can draw, animate, say and write. Each example comes with the model and settings to run it yourself.</p>
@@ -34,10 +7,7 @@
             <a href="#grtx">Install GRTX</a>
           </div>
         </div>
-        <figure class="cover">
-          <a href="images/print.webp"><img src="images/print.webp" width="1024" height="1024" fetchpriority="high" alt="Black bicycle in linocut with an orange sun on cream paper"></a>
-          <figcaption>Bicycle linocut <span>Krea 2 Turbo · 20.8 s</span></figcaption>
-        </figure>
+$cover
       </section>
 
       <div id="workflows"></div>
@@ -46,134 +16,14 @@
           <h2 id="images-title">Images &amp; video</h2>
           <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">Krea recipe &amp; prompts ↗</a>
         </div>
-        <div class="gallery">
-          <figure id="garage-print"><a href="images/garage-5060.webp"><img src="images/garage-5060.webp" width="1024" height="1024" loading="lazy" alt="Garage 5060 graphics card in black ink, with a carved fan and a vermilion sun on cream paper"></a><figcaption>Garage 5060 · woodblock print</figcaption></figure>
-          <figure><a href="images/count.webp"><img src="images/count.webp" width="1024" height="1024" loading="lazy" alt="Three separate yellow pears photographed from above"></a><figcaption>Object count</figcaption></figure>
-          <figure><a href="images/binding.webp"><img src="images/binding.webp" width="1024" height="1024" loading="lazy" alt="A red ceramic mug on the left and a blue glass bottle on the right"></a><figcaption>Color and position</figcaption></figure>
-          <figure><a href="images/type.webp"><img src="images/type.webp" width="1024" height="1024" loading="lazy" alt="A cream sign with GARAGE and OPEN in green capitals on separate lines"></a><figcaption>Lettering · two lines</figcaption></figure>
-        </div>
-        <figure id="video" class="short-film">
-          <video width="832" height="480" controls playsinline preload="none" poster="video/underwater.webp" aria-label="Underwater view of a koi swimming past a gravel bed, with soft water sounds">
-            <source src="video/underwater-water.mp4" type="video/mp4">
-            <a href="video/underwater-water.mp4">Download the koi film with water sounds</a>
-          </video>
-          <figcaption>
-            <h3>Below the surface</h3>
-            <p>A still by Krea 2 Turbo, animated with Wan 2.2. Ten seconds underwater with a koi.</p>
-            <a href="video/underwater.mp4">Silent film</a> · <a href="video/underwater-process.mp4">Making-of</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/video.md">Recipe ↗</a>
-          </figcaption>
-        </figure>
+$gallery
+$koi
       </section>
 
-      <section id="torii" aria-labelledby="torii-title">
-        <div class="section-head">
-          <h2 id="torii-title">Through the torii</h2>
-          <a href="video/torii.mp4">Watch the generated film ↗</a>
-        </div>
-        <p class="shot-brief">Bring a paper boat in from the left. Hide it behind the gatepost, then turn it towards the camera.</p>
-        <figure class="shot-study">
-          <video id="torii-player" width="1280" height="416" controls playsinline preload="none" poster="video/torii-poster.webp" aria-label="Blender staging on the left and the Wan film on the right, synchronized" aria-describedby="torii-caption">
-            <source src="video/torii-comparison.mp4" type="video/mp4">
-            <a href="video/torii-comparison.mp4">Open the side-by-side film</a>
-          </video>
-          <figcaption id="torii-caption">Blender’s scene on the left. Wan’s interpretation on the right. Both follow the same eight seconds.</figcaption>
-          <div class="shot-cues" aria-label="Inspect a moment in the shot" role="group">
-            <a href="video/torii-comparison.mp4#t=1.875"><span>1.9 s</span> Behind the post</a>
-            <a href="video/torii-comparison.mp4#t=4"><span>4.0 s</span> Through the gate</a>
-            <a href="video/torii-comparison.mp4#t=7"><span>7.0 s</span> Towards the lens</a>
-          </div>
-        </figure>
-        <div class="shot-method">
-          <div><h3>Qwen plans the move</h3><p>Local Qwen4-35B-A3B ran in Pi. With the gate dimensions and a camera position, it called <code>stage_boat</code> once to place the boat at five points along the river.</p></div>
-          <div><h3>Blender checks the path</h3><p>The tool kept mesh building and animation in a Blender script. A clearance check caught a close pass. The supervisor moved one waypoint, then Blender rendered 129 depth frames on the CPU.</p></div>
-          <div><h3>Wan paints the water</h3><p>Once Qwen released the GPU, Wan 2.1 VACE 1.3B used the depth sequence and a text prompt to add paper folds, reflections and a wake. Generation and encoding took 7 min 03 s on the 5060 Ti.</p></div>
-        </div>
-        <div class="shot-links">
-          <a href="https://github.com/luciobaiocchi/garage-5060/tree/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii">Replay the shot ↗</a>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/docs/research/pi-blender-results.md#eight-seconds-through-a-torii">Read the skill comparison ↗</a>
-          <a href="video/garage-5060-through-the-torii.mp4" download>Download the 720p split-screen</a>
-        </div>
-      </section>
+$torii
 
-      <section id="grtx" aria-labelledby="grtx-title">
-        <div class="section-head">
-          <h2 id="grtx-title">Chat with GRTX</h2>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/guides.md#interactive-terminal-chat">Weights &amp; engine setup ↗</a>
-        </div>
-        <div class="grtx-install">
-          <p>Pick Qwen or Inkling in your terminal. Choose a context length and quantization to see the <a href="#results">measured prefill and generation speeds</a> before you load the model.</p>
-          <div class="command-box">
-            <div class="command-bar">
-              <p>Linux · Python 3.11+ · pipx</p>
-              <button id="copy-commands" type="button" aria-label="Copy both GRTX commands" hidden>Copy</button>
-            </div>
-            <pre tabindex="0" role="region" aria-label="GRTX installation commands"><code id="grtx-commands">pipx install git+https://github.com/luciobaiocchi/garage-5060.git
-grtx run chat</code></pre>
-            <span id="copy-status" role="status"></span>
-          </div>
-        </div>
-      </section>
+$grtx
 
-      <section id="results" aria-labelledby="results-title">
-        <div class="section-head">
-          <h2 id="results-title">Chat benchmarks</h2>
-          <form id="filters" hidden role="search">
-            <label for="query" class="visually-hidden">Search profiles</label>
-            <input id="query" type="search" placeholder="Search profiles…" aria-controls="profiles">
-          </form>
-        </div>
-        <p id="match-count" role="status" hidden></p>
-        <p $empty_hidden>No chat profiles have been published yet.</p>
-        <div $filters_hidden>
-          <p class="bench-context">Single-user retrieval on an RTX 5060 Ti 16 GB. Each request reads a fresh document and generates 128 tokens. Rates are medians.</p>
-          <table id="profiles" aria-labelledby="results-title">
-            <thead>
-              <tr>
-                <th scope="col">Profile &amp; input target</th>
-                <th scope="col" class="number">Prefill <small>tok/s · time</small></th>
-                <th scope="col" class="number">Generation <small>tok/s</small></th>
-              </tr>
-            </thead>
-            <tbody>$results</tbody>
-          </table>
-          <p class="note">Prefill time measures how long the engine spent reading the prompt. Expand a profile for exact input lengths and its recipe.
-            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Method</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md#run-the-initial-qwen4-profile-at-8k">Run Qwen ↗</a>
-          </p>
-        </div>
-      </section>
+$results
 
-      <section id="voice" aria-labelledby="voice-title">
-        <div class="section-head">
-          <h2 id="voice-title">Voices</h2>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">Speech recipes ↗</a>
-        </div>
-        <figure class="voice-samples">
-          <figcaption>One story, two CPU voices</figcaption>
-          <div>
-            <span id="kokoro-label">Kokoro · Sarah</span>
-            <audio controls preload="none" src="audio/kokoro-story.wav" aria-labelledby="kokoro-label">
-              <a href="audio/kokoro-story.wav">Download the Kokoro sample</a>
-            </audio>
-          </div>
-          <div>
-            <span id="pocket-label">Pocket TTS · Alba MacKenna</span>
-            <audio controls preload="none" src="audio/pocket-story.wav" aria-labelledby="pocket-label">
-              <a href="audio/pocket-story.wav">Download the Pocket TTS sample</a>
-            </audio>
-          </div>
-          <details class="transcript">
-            <summary>Transcript &amp; recognition results</summary>
-            <p>$listening_text</p>
-            <p>Whisper on the RTX and Parakeet on the Ryzen each recovered all 94 words from both readings. On Sarah’s recording, Whisper took 0.35 seconds and Parakeet took 1.75 seconds. Scoring ignores case and punctuation.</p>
-            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md#which-profile-to-use">Compare their results on 40 human recordings ↗</a>
-          </details>
-        </figure>
-      </section>
-    </main>
-    <footer>
-      <span>RTX 5060 Ti 16 GB <span aria-hidden="true">·</span> Ryzen 5 3600 <span aria-hidden="true">·</span> 16 GB RAM</span>
-      <div class="footer-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/ROADMAP.md">Roadmap ↗</a><a href="https://github.com/luciobaiocchi/garage-5060">GitHub ↗</a></div>
-    </footer>
-  </div>
-</body>
-</html>
+$voice
