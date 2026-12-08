@@ -93,3 +93,5 @@ python3 generate.py ../torii/approach-look.json event-depth ../torii/spring-refe
 ```
 
 The first attempt exhausted GPU memory during VAE encoding. The 416 × 240 spatial tiles let the encoder process the longer controls on the same 16 GB card.
+
+On the 5060 Ti the runtime sampled the 105 frames in 569.75 s and decoded them in 75.01 s. The crease and the outline of the hull remain clear on the approach, but the bank and gate become very dark. We retained this trial as a playable experiment. For the featured sound edition we chose the earlier 608 × 352 native take, with 161 generated frames and no interpolated positions. Its folds are visible against a better-lit background, although a horizontal highlight remains across the water. [Watch the focus trial](https://luciobaiocchi.github.io/garage-5060/video/spring-focus-study.mp4) · [Watch the selected film and read the sound notes](https://luciobaiocchi.github.io/garage-5060/video.html#sound-and-focus)
