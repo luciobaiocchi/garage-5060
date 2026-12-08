@@ -250,18 +250,124 @@
                 "output_ids_sha256": "acb10d1ae84083ad71e3428e08424c5efc59a6f9270b1320f6af561ee9e7705c"
               }
             ],
-            "sampled_resources_by_phase": {
+            "phase_telemetry": {
               "prefill": {
                 "samples": 71,
-                "peak_device_mib": 15135.3125,
-                "peak_system_ram_mib": 11090.457,
-                "mean_gpu_util_percent": 98.7855
+                "ram_used_mib": {
+                  "mean": 10831.401,
+                  "peak": 11090.457
+                },
+                "ram_available_mib": {
+                  "mean": 5080.1498,
+                  "peak": 5297.2266
+                },
+                "swap_used_mib": {
+                  "mean": 1418.5238,
+                  "peak": 1418.5508
+                },
+                "process_rss_mib": {
+                  "mean": 9598.8898,
+                  "peak": 9764.3203
+                },
+                "system_cpu_pct": {
+                  "mean": 10.54,
+                  "peak": 24.0
+                },
+                "process_cpu_pct": {
+                  "mean": 101.7316,
+                  "peak": 109.6168
+                },
+                "gpu_util_pct": {
+                  "mean": 98.7855,
+                  "peak": 100
+                },
+                "gpu_mem_util_pct": {
+                  "mean": 54.5566,
+                  "peak": 64
+                },
+                "vram_used_mib": {
+                  "mean": 15134.3316,
+                  "peak": 15135.3125
+                },
+                "process_vram_mib": {
+                  "mean": 14574.0,
+                  "peak": 14574.0
+                },
+                "gpu_power_w": {
+                  "mean": 162.6453,
+                  "peak": 169.48
+                },
+                "gpu_temp_c": {
+                  "mean": 61.9492,
+                  "peak": 65.0
+                },
+                "sm_clock_mhz": {
+                  "mean": 2805.3367,
+                  "peak": 2865.0
+                },
+                "mem_clock_mhz": {
+                  "mean": 14001.0,
+                  "peak": 14001.0
+                }
               },
               "decode": {
                 "samples": 1,
-                "peak_device_mib": 15135.3125,
-                "peak_system_ram_mib": 10993.1953,
-                "mean_gpu_util_percent": 98.0
+                "ram_used_mib": {
+                  "mean": 10993.1953,
+                  "peak": 10993.1953
+                },
+                "ram_available_mib": {
+                  "mean": 4918.3555,
+                  "peak": 4918.3555
+                },
+                "swap_used_mib": {
+                  "mean": 1418.5156,
+                  "peak": 1418.5156
+                },
+                "process_rss_mib": {
+                  "mean": 9764.3203,
+                  "peak": 9764.3203
+                },
+                "system_cpu_pct": {
+                  "mean": 10.3679,
+                  "peak": 10.3679
+                },
+                "process_cpu_pct": {
+                  "mean": 103.6609,
+                  "peak": 103.6609
+                },
+                "gpu_util_pct": {
+                  "mean": 98.0,
+                  "peak": 98
+                },
+                "gpu_mem_util_pct": {
+                  "mean": 69.0,
+                  "peak": 69
+                },
+                "vram_used_mib": {
+                  "mean": 15135.3125,
+                  "peak": 15135.3125
+                },
+                "process_vram_mib": {
+                  "mean": 14574.0,
+                  "peak": 14574.0
+                },
+                "gpu_power_w": {
+                  "mean": 159.284,
+                  "peak": 159.284
+                },
+                "gpu_temp_c": {
+                  "mean": 60.0,
+                  "peak": 60.0
+                },
+                "sm_clock_mhz": {
+                  "mean": 2805.0,
+                  "peak": 2805.0
+                },
+                "mem_clock_mhz": {
+                  "mean": 14001.0,
+                  "peak": 14001.0
+                }
               }
             }
           }
