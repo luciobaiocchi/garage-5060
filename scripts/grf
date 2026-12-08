@@ -25,7 +25,8 @@ def picker(screen, profiles):
     while True:
         models = sorted({p["model"] for p in profiles}, key=lambda name: (not name.startswith("Qwen"), name))
         model = models[selected[0]]
-        candidates = [p for p in profiles if p["model"] == model]
+        candidates = sorted((p for p in profiles if p["model"] == model),
+                            key=lambda p: (p["input"], p["quant"], p["engine"]))
         contexts = sorted({p["input"] for p in candidates})
         context = contexts[selected[1]]
         choices = sorted((p for p in candidates if p["input"] == context),
@@ -79,7 +80,7 @@ def picker(screen, profiles):
                 return None
             step -= 1
         elif height >= 16 and width >= 46:
-            if key in (10, 13, curses.KEY_ENTER, curses.KEY_RIGHT):
+            if key in (10, 13, curses.KEY_ENTER):
                 if step == 3:
                     return profile
                 step += 1
