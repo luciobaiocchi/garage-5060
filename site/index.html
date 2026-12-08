@@ -6,8 +6,9 @@
   <meta name="theme-color" content="#f7f5eb">
   <meta name="description" content="Run local chat with GRTX on an RTX 5060 Ti 16 GB. Compare measured profiles and explore the lab’s voice, image and video recipes.">
   <title>Garage 5060 · Local inference</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=grtx-copy">
   <script src="filters.js" defer></script>
+  <script src="copy-commands.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -70,10 +71,14 @@
         </div>
         <div class="grtx-install">
           <p>Pick Qwen or Inkling in your terminal. Choose a context length and quantization to see the <a href="#results">measured prefill and generation speeds</a> before you load the model.</p>
-          <div>
-            <p class="install-requires">Linux · Python 3.11+ · pipx</p>
-            <pre><code>pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+          <div class="command-box">
+            <div class="command-bar">
+              <p>Linux · Python 3.11+ · pipx</p>
+              <button id="copy-commands" type="button" aria-label="Copy both GRTX commands" hidden>Copy</button>
+            </div>
+            <pre tabindex="0" role="region" aria-label="GRTX installation commands"><code id="grtx-commands">pipx install git+https://github.com/luciobaiocchi/garage-5060.git
 grtx run chat</code></pre>
+            <span id="copy-status" role="status"></span>
           </div>
         </div>
       </section>

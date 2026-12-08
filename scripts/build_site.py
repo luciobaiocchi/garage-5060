@@ -10,7 +10,7 @@ from urllib.parse import quote
 
 from chat_catalog import ROOT, catalog
 
-ASSETS = ("style.css", "filters.js")
+ASSETS = ("style.css", "filters.js", "copy-commands.js")
 WEIGHT_CLASSES = {
     "UD-IQ1_S": "1-bit",
     "UD-Q2_K_XL": "2-bit",
