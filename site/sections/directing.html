@@ -1,0 +1,32 @@
+<section id="directing-tools" aria-labelledby="directing-title">
+  <div class="section-head"><h2 id="directing-title">How Qwen directs Blender</h2></div>
+  <div class="directing-notes">
+    <article>
+      <h3>One tool call for an eight-second move</h3>
+      <p>We ran Qwen4-35B-A3B IQ4 locally through llama.cpp. Pi exposed our <code>stage_boat</code> tool to the model. Its schema describes the camera, the two gateposts, the river bounds and the boat length. The director’s brief describes the action. Qwen chooses five positions in metres, one every two seconds.</p>
+      <p>The tool writes those positions to a new JSON file. A Blender worker reads the file, interpolates the path, points the bow along the current heading and keys the boat and camera. This keeps mesh operations and frame-by-frame animation out of the model’s response.</p>
+      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii/plan.ts">Tool schema ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii/shot.py">Blender worker ↗</a></div>
+    </article>
+    <article>
+      <h3>What the public skill contributed</h3>
+      <p>We loaded Scenario’s <code>scenario-blender-blockout</code> into Pi as written instructions. It describes how to stage motion with simple objects at real scale, keep the camera on a timeline, and check what disappears behind foreground objects. Our own code built the scene and ran the checks on the workstation.</p>
+      <p>With the same brief and tool, we ran Qwen once with the skill and once without it. Blender cast rays from the camera to eight points on the hull. The skill-assisted route hid more of the boat but also passed closer to the wood.</p>
+      <table class="speech-results" aria-label="Blender checks for three versions of the boat path">
+        <thead><tr><th scope="col">Route</th><th scope="col">Hull points hidden at peak</th><th scope="col">Frames inside clearance margin</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Qwen alone in Pi</th><td>6 of 8</td><td>2</td></tr>
+          <tr><th scope="row">With the skill</th><td>7 of 8</td><td>9</td></tr>
+          <tr><th scope="row">After one edit</th><td>7 of 8</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p>The supervisor moved the two-second waypoint from (−1.10, 0.80) to (−1.37, 1.40) metres. Both routes crossed the gate at four seconds. Only the corrected route went to Wan. This single paired trial measures staging and clearance.</p>
+      <div class="shot-links"><a href="https://github.com/scenario-labs/skills/blob/65cdc363ac004173c644c0758265946c1fcdef22/skills/dcc/blender/scenario-blender-blockout/SKILL.md">Skill at the tested revision ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii/selected.json">Final waypoints ↗</a></div>
+    </article>
+    <article>
+      <h3>From Blender depth to Wan pixels</h3>
+      <p>The supervisor supplied the set, camera and final appearance prompt. Blender rendered the colour view for comparison and a grayscale depth image for each frame. Once Qwen released the GPU, Wan 2.1 VACE 1.3B Q8_0 used the depth sequence and prompt to generate the water, reflections and paper texture. The original film took 7 min 03 s through encoding.</p>
+      <p>In the wider pilot, <code>inspect_shot</code> reads camera settings, <code>set_camera</code> applies a bounded edit and <code>inspect_take</code> reports the encoded dimensions, frame rate and frame count. Qwen’s endpoint accepted text only. We checked the finished imagery by comparing synchronized frames.</p>
+      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/camera-tools.json">Camera tools ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/inspect-take.ts">Take inspection ↗</a></div>
+    </article>
+  </div>
+</section>

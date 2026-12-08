@@ -166,9 +166,9 @@ footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
 .shot-cues, .shot-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
 .shot-cues a, .shot-links a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; }
 .shot-cues span { color: var(--accent); font-variant-numeric: tabular-nums; }
-.shot-method { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.05rem 2rem; padding-block: 1.25rem .7rem; border-top: 1px solid var(--line); }
-.shot-method h3 { margin: 0 0 .3rem; font: italic 1.45rem/1.2 var(--display); }
-.shot-method p { color: var(--muted); font-size: .95rem; }
+.directing-notes { display: grid; max-width: 77ch; gap: 1.7rem; }
+.directing-notes h3 { margin: 0 0 .45rem; font: italic 1.6rem/1.2 var(--display); }
+.directing-notes p { margin: .55rem 0; color: var(--muted); }
 
 .category-intro { padding-block: clamp(2rem, 5vw, 4rem); }
 .category-intro h1 { max-width: none; }

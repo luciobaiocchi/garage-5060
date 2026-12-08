@@ -16,11 +16,6 @@
       <a href="video/torii-comparison.mp4#t=7"><span>7.0 s</span> Towards the lens</a>
     </div>
   </figure>
-  <div class="shot-method">
-    <div><h3>Qwen plans the move</h3><p>Local Qwen4-35B-A3B ran in Pi. With the gate dimensions and a camera position, it called <code>stage_boat</code> once to place the boat at five points along the river.</p></div>
-    <div><h3>Blender checks the path</h3><p>The tool kept mesh building and animation in a Blender script. A clearance check caught a close pass. The supervisor moved one waypoint, then Blender rendered 129 depth frames on the CPU.</p></div>
-    <div><h3>Wan paints the water</h3><p>Once Qwen released the GPU, Wan 2.1 VACE 1.3B used the depth sequence and a text prompt to add paper folds, reflections and a wake. Generation and encoding took 7 min 03 s on the 5060 Ti.</p></div>
-  </div>
   <div class="shot-links">
     <a href="https://github.com/luciobaiocchi/garage-5060/tree/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii">Replay the shot ↗</a>
     <a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/docs/research/pi-blender-results.md#eight-seconds-through-a-torii">Read the skill comparison ↗</a>
