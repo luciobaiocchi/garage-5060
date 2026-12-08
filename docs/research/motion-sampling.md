@@ -28,6 +28,20 @@ We tested a different orthographic scene in which a cart travels behind a column
 
 We compared the same 33 generated frames in the old MJPEG intermediate with their exact positions in the published H.264 edit. The mean absolute grayscale difference was 2.79 on a 0–255 scale (36.29 dB PSNR). The repeated bright water texture is visible in the earliest available intermediate and in lossless model output from a separate short run. Delivery encoding changes pixels, but the river already has this appearance upstream. These measurements cover the published file before any social platform recompression.
 
+## Replay the full event-guided film
+
+Start in `experiments/pi-blender/motion` with `SPRING_BLEND` pointing to the saved spring scene and the local [generator environment](../../experiments/pi-blender/motion/README.md#from-a-plan-to-a-film) set. The example uses Q8_0 and a fresh output directory for each stage.
+
+```bash
+"$GRTX_BLENDER" --disable-autoexec -b "$SPRING_BLEND" --python-exit-code 1 \
+    -P analyze.py -- --subject 'Ivory origami boat' --obstacle 'Gate post' --obstacle 'Post foot' \
+    --stride 5 --padding 4 --frame-multiple 4 --out measured
+"$GRTX_BLENDER" --disable-autoexec -b "$SPRING_BLEND" --python-exit-code 1 \
+    -P depth.py -- event-depth --plan measured/motion.json --number-from-zero --size 832 480 --depth 3 13
+python3 generate.py ../torii/spring-look.json event-depth ../torii/spring-reference.png event-wan --size 832 480
+python3 timeline.py retime measured/motion.json event-wan/decoded.mkv event-film.mp4
+```
+
 ## Replay the precision and resolution comparison
 
 Build the spring scene and set the runtime, text encoder and VAE paths as described in the [original recipe](../../experiments/pi-blender/torii/README.md#extend-the-take-into-spring). From `experiments/pi-blender/motion`, render 33 consecutive guides spanning the peak occlusion, then run each probe in its own output directory. Frame 0 of each probe corresponds to frame 16 of the film. Depth is mapped over the same 3–13 m range at both resolutions.
