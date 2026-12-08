@@ -8,7 +8,7 @@
   const normalize = (text) => text.toLowerCase().replace(/(\d),(?=\d)/g, "$1");
   const profiles = rows.map((row) => {
     const values = Array.from(row.cells, (cell) => cell.textContent);
-    return { row, text: normalize([...values, row.dataset.format].join(" ")) };
+    return { row, text: normalize([...values, row.dataset.format, row.dataset.input].join(" ")) };
   });
 
   form.hidden = false;

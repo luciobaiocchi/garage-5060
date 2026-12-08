@@ -88,14 +88,16 @@ th:last-child, td:last-child { padding-right: 0; }
 th { color: var(--muted); font-size: .8rem; font-weight: 500; vertical-align: bottom; }
 th small { font-size: inherit; font-weight: 400; }
 td { border-top: 1px solid var(--line); vertical-align: top; }
-.number, .recipe-col { text-align: right; }
+.number { text-align: right; }
 td.number { font-size: 1.2rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 td small { display: block; color: var(--muted); font-size: .83rem; }
 summary { cursor: pointer; font-weight: 650; }
 summary::marker { color: var(--muted); font-size: .78em; }
 summary:hover { color: var(--accent); }
-.settings { margin-block: .35rem; max-width: 42ch; color: var(--muted); font-size: .85rem; }
-.recipe-col a { display: inline-block; font-size: .9rem; padding-block: .2rem; }
+.bench-context { margin-bottom: .7rem; color: var(--muted); font-size: .92rem; }
+#profiles summary small { margin-top: .15rem; font-weight: 400; }
+.settings { padding-inline-start: 1.15rem; margin-block: .5rem; max-width: 42ch; color: var(--muted); font-size: .85rem; }
+.recipe-link { display: inline-block; font-size: .9rem; padding-block: .2rem; }
 .note { margin-top: .75rem; font-size: .88rem; }
 .note a { display: inline-block; }
 .voice-samples {
