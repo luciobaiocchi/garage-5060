@@ -150,7 +150,9 @@ def build(output):
                  "torii-comparison.mp4", "torii.mp4", "torii-poster.webp", "garage-5060-through-the-torii.mp4",
                  "spring.mp4", "spring-poster.webp", "garage-5060-cherry-tree.mp4",
                  "motion-closeup.mp4", "motion-precision.mp4",
-                 "spring-event-guided-480p.mp4", "spring-event-guided-480p.webp"):
+                 "spring-event-guided-480p.mp4", "spring-event-guided-480p.webp",
+                 "spring-river.mp4", "spring-river.webp", "spring-folds.png", "spring-native.mp4",
+                 "spring-focus-study.mp4"):
         shutil.copyfile(ROOT / "docs/assets/video" / name, video / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
