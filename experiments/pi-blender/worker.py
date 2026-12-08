@@ -24,6 +24,8 @@ def blender(scene, op, *args):
 
 
 def dispatch(name, args, folder, base):
+    if not isinstance(args, dict):
+        raise ValueError("Tool arguments must be a JSON object.")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / "edited.blend"
     with (folder / "worker.lock").open("a") as lock:
