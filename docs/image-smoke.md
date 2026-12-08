@@ -61,3 +61,14 @@ Generate the pear photograph using the eight-step Euler preset with CFG 1. Omit 
 python3 scripts/image_smoke.py --assets "$weights" run krea --case count --executable "$sdcli"
 python3 scripts/phase_metrics.py show --case image-krea-count
 ```
+
+## Garage 5060 woodblock print
+
+The gallery’s branding study pairs the card’s cooling fan with a vermilion sun and raked ink strokes on cream paper. Krea 2 Turbo rendered it in 21.5 seconds on the workstation. Use the same weights and executable as above to reproduce the artwork. [Full-size print](assets/images/krea/garage-5060.webp) · [Original prompt](assets/images/krea/garage-5060.txt)
+
+```bash
+"$sdcli" --diffusion-model "$weights/Krea-2-Turbo-Q4_K_M.gguf" \
+    --llm "$weights/Qwen3VL-4B-Instruct-Q4_K_M.gguf" --vae "$weights/wan_2.1_vae.safetensors" \
+    --steps 8 --cfg-scale 1 --sampling-method euler -W 1024 -H 1024 -s 5061 \
+    -p "$(cat docs/assets/images/krea/garage-5060.txt)" -o garage-5060.png
+```
