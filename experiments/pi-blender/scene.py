@@ -89,6 +89,24 @@ elif op == "edit":
         scene.camera.data.lens = patch["lens_mm"]
     scene.frame_set(0)
     bpy.ops.wm.save_as_mainfile(filepath=str(Path(target).resolve()))
+elif op == "blockout":
+    target, raw = args
+    layout = json.loads(raw)
+    if set(layout) != {"start_x", "end_x", "rock_x"} or not all(
+        type(v) in (float, int) and -1 <= v <= 1 for v in layout.values()
+    ):
+        raise ValueError("Invalid blockout positions")
+    fish = scene.objects["koi"]
+    fish.animation_data_clear()
+    for frame, x in [(0, layout["start_x"]), (32, layout["end_x"])]:
+        fish.location = (x, 0.15, 0.0)
+        fish.keyframe_insert(data_path="location", frame=frame)
+    linear(fish)
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.28,
+                                          location=(layout["rock_x"], -0.5, 0.0))
+    bpy.context.object.name = "foreground_rock"
+    scene.frame_set(0)
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(target).resolve()))
 elif op == "preview":
     scene.frame_set(32)
     scene.render.filepath = args[0]
