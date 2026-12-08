@@ -127,7 +127,7 @@ def build(output):
         shutil.copyfile(preview, gallery / preview.name)
     video = output / "video"
     video.mkdir(exist_ok=True)
-    for name in ("koi.mp4", "koi.webp", "koi-process.mp4"):
+    for name in ("koi.mp4", "koi-water.mp4", "koi.webp", "koi-process.mp4"):
         shutil.copyfile(ROOT / "docs/assets/video" / name, video / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
