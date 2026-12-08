@@ -45,3 +45,5 @@ export GRTX_MOTION_SCENE="$GRTX_MOTION_RUNS/cart.blend"
 "$GRTX_BLENDER" -b --disable-autoexec --python-exit-code 1 -P check_motion.py -- "$GRTX_MOTION_SCENE"
 node check-tools.mjs
 ```
+
+To measure encoding changes, run `python3 compare_anchors.py motion.json generated.mkv delivered.mp4` with NumPy, FFmpeg and ffprobe available. The tool matches each decoded model frame to its position in the delivered film, checks dimensions and frame counts, and measures mean absolute error and PSNR on 8-bit grayscale pixels. Use it only with two stages of the same take. It measures pixel differences, not artistic quality.
