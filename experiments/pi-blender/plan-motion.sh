@@ -18,5 +18,5 @@ GRTX_REQUIRED_MESHES=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:
   --offline --no-session --no-extensions --no-mcp --no-skills --no-builtin-tools --no-context-files \
   --skill "$GRTX_PILOT_DIR/skills/local-shot-review/SKILL.md" -e "$GRTX_PILOT_DIR/motion-tools.ts" \
   --tools inspect_motion_scene,plan_motion_samples \
-  --system-prompt 'Read the bound scene with inspect_motion_scene. Use plan_motion_samples for every participant in the brief, including passive contact targets. If the tool reports an omitted mesh, correct the selection and retry. State the subjects and obstacles actually measured with the event ranges and report path.' \
+  --system-prompt 'Read the bound scene with inspect_motion_scene. Use plan_motion_samples for every participant in the brief, including passive contact targets. If the tool reports an omitted mesh, correct the selection and retry. Use by_obstacle for actor-specific claims. Report the measured subjects, obstacles, event ranges and report path.' \
   -p "/skill:local-shot-review $brief"

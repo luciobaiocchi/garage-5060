@@ -47,7 +47,7 @@ export default function motionTools(pi) {
       if (args.hidden_fraction !== undefined) flags.push("--hidden", String(args.hidden_fraction));
       if (args.turn_degrees !== undefined) flags.push("--turn-degrees", String(args.turn_degrees));
       const { output, data } = measure(flags, "motion.json");
-      const summary = { subjects: data.subjects, obstacles: data.obstacles, thresholds: data.thresholds, events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
+      const summary = { subjects: data.subjects, obstacles: data.obstacles, thresholds: data.thresholds, events: data.events, by_obstacle: data.by_obstacle, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
         report: join(output, "motion.json"), masks: join(output, "masks.mkv") };
       return { content: [{ type: "text", text: JSON.stringify(summary) }], details: summary };
     },

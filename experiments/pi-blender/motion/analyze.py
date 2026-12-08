@@ -112,6 +112,7 @@ def main():
     frames = list(range(first, last+1))
     fps = scene.render.fps / scene.render.fps_base
     events = {"occlusion": [], "mesh_intersection": [], "turn": [], "frame_entry_exit": []}
+    by_obstacle = {obj.name: {"occlusion": [], "mesh_intersection": []} for obj in obstacles}
     trajectory, samples = [], []
     cmd = ["ffmpeg", "-nostdin", "-v", "error", "-n", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-video_size", f"{width}x{height}", "-framerate", str(fps), "-i", "pipe:0",
@@ -121,16 +122,25 @@ def main():
             scene.frame_set(frame)
             deps = bpy.context.evaluated_depsgraph_get()
             hull, hull_trees = mesh_depth(scene, subjects, deps, (height, width))
-            post, post_trees = mesh_depth(scene, obstacles, deps, (height, width))
             silhouette = np.isfinite(hull)
-            hidden = silhouette & (post < hull)
             coverage = int(silhouette.sum())
+            post = np.full_like(hull, np.inf)
+            intersection = False
+            for obj in obstacles:
+                layer, trees = mesh_depth(scene, [obj], deps, (height, width))
+                np.minimum(post, layer, out=post)
+                if coverage and np.count_nonzero(silhouette & (layer < hull)) / coverage >= args.hidden:
+                    by_obstacle[obj.name]["occlusion"].append(frame)
+                if any(a.overlap(b) for a in hull_trees for b in trees):
+                    by_obstacle[obj.name]["mesh_intersection"].append(frame)
+                    intersection = True
+            hidden = silhouette & (post < hull)
             fraction = float(hidden.sum()/coverage) if coverage else None
             if samples and bool(coverage) != bool(samples[-1]["projected_pixels"]):
                 events["frame_entry_exit"].append(frame)
             if fraction is not None and fraction >= args.hidden:
                 events["occlusion"].append(frame)
-            if any(a.overlap(b) for a in hull_trees for b in post_trees):
+            if intersection:
                 events["mesh_intersection"].append(frame)
             trajectory.append(np.mean([tuple(o.evaluated_get(deps).matrix_world.translation) for o in subjects], axis=0))
             y, x = np.where(silhouette)
@@ -163,6 +173,8 @@ def main():
     tail_padding = (1-len(selected)) % args.frame_multiple
     report = {"fps": fps, "size": [width,height], "subjects": args.subject, "obstacles": args.obstacle,
               "thresholds": {"hidden":args.hidden,"turn_degrees":args.turn_degrees,"padding":args.padding,"stride":args.stride,"frame_multiple":args.frame_multiple},
+              "by_obstacle": {name:{event:groups(points) for event,points in findings.items()}
+                              for name,findings in by_obstacle.items()},
               "events": {name:groups(points) for name,points in events.items()}, "dense":groups(dense),
               "source_frames":sorted(selected), "tail_padding":tail_padding, "samples":samples}
     (folder/"motion.json").write_text(json.dumps(report,indent=2))
