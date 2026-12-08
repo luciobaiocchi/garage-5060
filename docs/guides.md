@@ -8,14 +8,14 @@ From the repository root on Linux, put the command on your PATH. The symlink use
 
 ```bash
 mkdir -p "$HOME/.local/bin"
-ln -s "$PWD/scripts/grf" "$HOME/.local/bin/grf"
+ln -s "$PWD/scripts/grtx" "$HOME/.local/bin/grtx"
 export PATH="$HOME/.local/bin:$PATH"
-grf run chat
+grtx run chat
 ```
 
 Tab or the up/down arrows move the highlight. Shift-Tab goes to the previous option. Enter selects and Esc goes back. Choose a model, input target and quantization, then confirm **Start chat**. The preview shows medians from the published single-user benchmarks. Prompt content, hardware and output length can change the rates in your own conversation.
 
-Prepare the [NInfer weights and build](../engine/ninfer/qwen4-32k.md), the [llama.cpp IQ4 Qwen profile](qwen4-iq4.md), or [Inkling](#run-inkling-at-32k) for the model you want to use. The defaults look for weights in `models/`, including the documented Qwen `models/iq4/UD-IQ4_XS/` layout, and the executable in `qwen4-sm120a/`, `models/llama-runtime/`, or on PATH. An alternate installation can pass `--assets DIR --executable PATH` after `grf run chat`. For persistent per-engine paths set `GRF_NINFER_ASSETS`, `GRF_NINFER_BIN`, `GRF_LLAMA_ASSETS` or `GRF_LLAMA_BIN` in your shell. Both loaders inherit the runtime library environment from their setup guides.
+Prepare the [NInfer weights and build](../engine/ninfer/qwen4-32k.md), the [llama.cpp IQ4 Qwen profile](qwen4-iq4.md), or [Inkling](#run-inkling-at-32k) for the model you want to use. The defaults look for weights in `models/`, including the documented Qwen `models/iq4/UD-IQ4_XS/` layout, and the executable in `qwen4-sm120a/`, `models/llama-runtime/`, or on PATH. An alternate installation can pass `--assets DIR --executable PATH` after `grtx run chat`. For persistent per-engine paths set `GRTX_NINFER_ASSETS`, `GRTX_NINFER_BIN`, `GRTX_LLAMA_ASSETS` or `GRTX_LLAMA_BIN` in your shell. Both loaders inherit the runtime library environment from their setup guides.
 
 The launcher verifies the selected weights and starts the server on the loopback address in its recipe. Type a message and press Enter to stream the response in the terminal. Use `/new` to clear the conversation and `/quit` or Ctrl-C to release the server and its GPU memory.
 

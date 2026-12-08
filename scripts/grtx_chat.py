@@ -22,7 +22,7 @@ def launch_config(profile, assets_override, executable_override):
     doc = json.loads(recipe.read_text())
     cfg = select(doc, profile["quant"], profile["objective"])["configuration"]
     engine = cfg["engine"]
-    directory = assets_override or os.environ.get(f"GRF_{engine.upper()}_ASSETS") or ROOT / "models"
+    directory = assets_override or os.environ.get(f"GRTX_{engine.upper()}_ASSETS") or ROOT / "models"
     assets = Path(directory).expanduser().resolve()
     files = [n for n in required_artifacts(cfg, doc["artifacts"]) if not n.endswith(".tar.gz")]
     # The IQ4 setup guide keeps both GGUF shards together under models/iq4/UD-IQ4_XS.
@@ -35,7 +35,7 @@ def launch_config(profile, assets_override, executable_override):
         raise ValueError(f"Missing weights in {assets}: " + ", ".join(missing) + ". Set --assets to their folder.")
     name = "ninfer-serve" if engine == "ninfer" else "llama-server"
     default = ROOT / ("qwen4-sm120a" if engine == "ninfer" else "models/llama-runtime") / name
-    binary = executable_override or os.environ.get(f"GRF_{engine.upper()}_BIN") or (str(default) if default.is_file() else name)
+    binary = executable_override or os.environ.get(f"GRTX_{engine.upper()}_BIN") or (str(default) if default.is_file() else name)
     executable = shutil.which(os.path.expanduser(binary))
     if not executable:
         raise ValueError(f"Cannot find {binary}. Set --executable to the prepared {name}.")

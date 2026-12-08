@@ -28,9 +28,9 @@ For a spoken assistant, all four transcription and synthesis pairings ran with Q
 
 ## Chat in the terminal
 
-From a local checkout, start the interactive picker with `./scripts/grf run chat`. Use **Tab** to browse the models, **Enter** to choose, then pick an input length and weight quantization. Each choice shows the prefill and generation rates measured on the lab card. Confirm **Start chat** to load the selected local runtime.
+From a local checkout, start the interactive picker with `./scripts/grtx run chat`. Use **Tab** to browse the models, **Enter** to choose, then pick an input length and weight quantization. Each choice shows the prefill and generation rates measured on the lab card. Confirm **Start chat** to load the selected local runtime.
 
-The picker runs on Linux with Python 3.11+ and the standard curses module. Prepare the model weights and engine once using the linked profile guide. [Install the grf command and configure model paths](docs/guides.md#interactive-terminal-chat)
+The picker runs on Linux with Python 3.11+ and the standard curses module. Prepare the model weights and engine once using the linked profile guide. [Install the grtx command and configure model paths](docs/guides.md#interactive-terminal-chat)
 
 ## Run the initial Qwen4 profile at 8K
 

@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-grf = runpy.run_path(str(SCRIPTS / "grf"))
+grtx = runpy.run_path(str(SCRIPTS / "grtx"))
 
 
 class Screen:
@@ -38,7 +38,7 @@ class ProfilePicker(unittest.TestCase):
     def choose(self, keys):
         screen = Screen(keys)
         with patch.object(curses, "curs_set"):
-            result = grf["picker"](screen, list(grf["catalog"]()))
+            result = grtx["picker"](screen, list(grtx["catalog"]()))
         return result, screen.frames
 
     def test_change_context_and_quant(self):

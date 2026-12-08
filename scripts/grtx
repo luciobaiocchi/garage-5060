@@ -7,7 +7,7 @@ import sys
 import textwrap
 
 from chat_catalog import catalog
-from grf_chat import chat, launch_config
+from grtx_chat import chat, launch_config
 
 
 def context_size(tokens):
@@ -44,7 +44,7 @@ def picker(screen, profiles):
         if height < 16 or width < 46:
             line(0, "Enlarge terminal to 46 x 16. Q to quit.")
         else:
-            line(0, "GARAGE 5060   /   CHAT", curses.A_BOLD)
+            line(0, "GRTX   /   GARAGE 5060   /   CHAT", curses.A_BOLD)
             trail = [model, context_size(context), profile["quant"]][:step]
             line(1, "  /  ".join(trail))
             line(3, f"{step+1}/4   {heading}", curses.A_BOLD)
@@ -93,14 +93,14 @@ def picker(screen, profiles):
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="grf", description=__doc__)
+    parser = argparse.ArgumentParser(prog="grtx", description=__doc__)
     run = parser.add_subparsers(dest="action", required=True).add_parser("run")
     choose = run.add_subparsers(dest="task", required=True).add_parser("chat", help="open the interactive chat picker")
     choose.add_argument("--assets", help="folder containing the selected model files")
     choose.add_argument("--executable", help="path to the selected inference server")
     args = parser.parse_args()
     if not sys.stdin.isatty() or not sys.stdout.isatty() or os.environ.get("TERM") in (None, "dumb"):
-        parser.exit(2, "grf run chat needs an interactive terminal.\n")
+        parser.exit(2, "grtx run chat needs an interactive terminal.\n")
     profiles = list(catalog())
     if not profiles:
         parser.exit(1, "No verified chat profiles found.\n")
