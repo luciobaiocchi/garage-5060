@@ -16,6 +16,13 @@ MODELS = json.loads((CONFIG / "artifacts.json").read_text())
 SUITE = json.loads((CONFIG / "smoke.json").read_text())
 
 
+PROFILES = {
+    "flux": (4, 1, ("count", "binding", "type", "edit")),
+    "qwen": (25, 3, ("count", "binding", "type", "edit")),
+    "krea": (8, 1, ("count", "binding", "type", "print")),
+}
+
+
 def verify(path, item):
     if path.stat().st_size != item["bytes"]:
         raise ValueError(f"Unexpected size for {path}")
@@ -49,12 +56,17 @@ def run(args):
     model = {role: str(args.assets / item["name"]) for role, item in MODELS[args.model].items()}
     output_dir = args.output / args.model
     output_dir.mkdir(parents=True, exist_ok=True)
-    for name in args.case or SUITE["cases"]:
+    steps, cfg, cases = PROFILES[args.model]
+    selected = args.case or cases
+    unsupported = set(selected).difference(cases)
+    if unsupported:
+        raise SystemExit(f"{args.model} supports these smoke checks: {', '.join(cases)}")
+    for name in selected:
         case = SUITE["cases"][name]
         output = output_dir / (name + ".png")
         cmd = [args.executable, "--diffusion-model", model["diffusion"], "--vae", model["vae"],
-               "--llm", model["encoder"], "--steps", "4" if args.model == "flux" else "25",
-               "--cfg-scale", "1" if args.model == "flux" else "3",
+               "--llm", model["encoder"], "--steps", str(steps),
+               "--cfg-scale", str(cfg),
                "--sampling-method", "euler", "-W", str(SUITE["width"]), "-H", str(SUITE["height"]),
                "-s", str(SUITE["seed"]), "-p", case["prompt"]]
         if "reference" in case:

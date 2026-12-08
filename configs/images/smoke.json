@@ -19,6 +19,10 @@
       "prompt": "Change only the blue circle to orange. Preserve the size, position, solid black square, pale background and framing exactly.",
       "reference": "edit-input.png",
       "pass": "The circle becomes orange. Its size and position, the black square and the pale background remain visually unchanged."
+    },
+    "print": {
+      "prompt": "A two-color linocut print on plain cream paper. A single black bicycle in side view, with two clearly visible wheels, stands in front of one flat orange sun. Show rough carved marks and solid ink shapes. No text.",
+      "pass": "One bicycle in side view with two wheels, one orange sun behind it, black and orange ink on cream, visible carved marks and no text."
     }
   }
 }
