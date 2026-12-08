@@ -78,3 +78,18 @@ VACE_GGUF="$VACE_FP16" python3 generate.py ../torii/spring-look.json depth-480 \
 ```
 
 Set `VACE_Q8` and `VACE_FP16` to the local diffusion weights. The generator accepts either format. Keep the UMT5 Q4_K_M encoder, Wan 2.1 VAE, appearance reference, sampler and seed fixed. The two 480p probes use the exact same guide PNGs. The 352p comparison changes both the spatial grid and slightly the aspect ratio. Only the video diffusion weights change between the two 480p runs, using different checkpoint packages. [Q8_0 v3 GGUF](https://huggingface.co/calcuis/wan-1.3b-gguf/tree/0652f175f44055eb60cca26dd7cd89c14abe22ce) · [FP16 safetensors](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/blob/d6258323e18f14c60d37899da97ca555f3118259/split_files/diffusion_models/wan2.1_vace_1.3B_fp16.safetensors)
+
+## Keep the paper legible after the crossing
+
+The first adaptive 480p edit generates every frame around the post and every fifth frame for most of the approach. At frames 80, 120 and 160 the folds are already soft in the generated PNGs. None of those three positions uses motion interpolation. To inspect an interval after the event, run `watch_event.py measured/motion.json earlier.mp4 candidate.mp4 review.mp4 --frames 63 120` from the motion directory.
+
+The new trial measures the same scene with stride 2, four frames of event padding and the same 4k+1 constraint. It generates 105 frames and interpolates 56. This gives it every frame in the original event window and at least every second frame on the approach. The revised prompt describes deep focus, diffuse side light, distinct shaded folds and a fast shutter. The Krea reference, diffusion weights, seed, sampler, steps and native 832 × 480 resolution match the earlier 480p take. Changing both the prompt and the schedule tests a complete edit. It does not isolate a cause.
+
+Follow the full-film commands above in a fresh directory, changing `--stride 5` to `--stride 2` and replacing the generate command with:
+
+```bash
+python3 generate.py ../torii/approach-look.json event-depth ../torii/spring-reference.png event-wan \
+    --size 832 480 --vae-tile-size 416 240
+```
+
+The first attempt exhausted GPU memory during VAE encoding. The 416 × 240 spatial tiles let the encoder process the longer controls on the same 16 GB card.
