@@ -40,9 +40,11 @@ python3 scripts/ninfer_profile.py serve --models ./models --profile baseline
 
 The server listens on `127.0.0.1:18084` and accepts one request at a time. This Docker profile uses an 8,192-token context. To reproduce the Qwen numbers in the table, follow the [32K source-build guide](engine/ninfer/qwen4-32k.md).
 
-## Image generation and editing
+## Image and video generation
 
 The Krea 2 Turbo profile uses four fixed prompts for object count, spatial relationships, lettering and a two-color linocut. [Smoke tests and setup](docs/image-smoke.md)
+
+Wan 2.2 TI2V-5B animates a vermilion koi in a Japanese woodblock print from a Krea 2 Turbo still. [Watch the clip](https://luciobaiocchi.github.io/garage-5060/#video) · [Replay the prompt](docs/video.md)
 
 ## Replay a long-context winner
 

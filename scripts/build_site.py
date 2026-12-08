@@ -125,6 +125,10 @@ def build(output):
     for case in ("print", "count", "binding", "type", "garage-5060"):
         preview = ROOT / "docs/assets/images/krea" / f"{case}.webp"
         shutil.copyfile(preview, gallery / preview.name)
+    video = output / "video"
+    video.mkdir(exist_ok=True)
+    for name in ("koi.mp4", "koi.webp", "koi-process.mp4"):
+        shutil.copyfile(ROOT / "docs/assets/video" / name, video / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
     for voice in ("kokoro", "pocket", "kokoro-story", "pocket-story"):

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5eb">
-  <meta name="description" content="Chat benchmarks, voice recipes and image tests for a GeForce RTX 5060 Ti with 16 GB of VRAM.">
+  <meta name="description" content="Chat benchmarks, voice recipes, images and video for a GeForce RTX 5060 Ti with 16 GB of VRAM.">
   <title>Garage 5060 · Local inference</title>
   <link rel="stylesheet" href="style.css">
   <script src="filters.js" defer></script>
@@ -26,7 +26,7 @@
       <section class="intro" aria-labelledby="page-title">
         <div>
           <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
-          <p>Build a creative lab at home with 16 GB of VRAM. Find the models, configurations and engine optimizations behind our image, voice and chat benchmarks.</p>
+          <p>Build a creative lab at home with 16 GB of VRAM. Find the models, configurations and engine optimizations behind our image, video, voice and chat benchmarks.</p>
           <a class="primary-link" href="#workflows">Explore the recipes <span aria-hidden="true">↓</span></a>
         </div>
         <figure class="cover">
@@ -38,7 +38,7 @@
       <div id="workflows"></div>
       <section id="images" aria-labelledby="images-title">
         <div class="section-head">
-          <h2 id="images-title">Image generation</h2>
+          <h2 id="images-title">Images &amp; video</h2>
           <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">Krea recipe &amp; prompts ↗</a>
         </div>
         <div class="gallery">
@@ -47,6 +47,17 @@
           <figure><a href="images/binding.webp"><img src="images/binding.webp" width="1024" height="1024" loading="lazy" alt="A red ceramic mug on the left and a blue glass bottle on the right"></a><figcaption>Color and position</figcaption></figure>
           <figure><a href="images/type.webp"><img src="images/type.webp" width="1024" height="1024" loading="lazy" alt="A cream sign with GARAGE and OPEN in green capitals on separate lines"></a><figcaption>Lettering · two lines</figcaption></figure>
         </div>
+        <figure id="video" class="short-film">
+          <video width="640" height="384" controls playsinline preload="none" poster="video/koi.webp" aria-label="Silent animation of a vermilion koi swimming in a Japanese woodblock print">
+            <source src="video/koi.mp4" type="video/mp4">
+            <a href="video/koi.mp4">Download the koi film</a>
+          </video>
+          <figcaption>
+            <h3>The vermilion koi</h3>
+            <p>Krea 2 Turbo → Wan 2.2 · 10 seconds</p>
+            <a href="video/koi-process.mp4">Watch the making-of</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/video.md">Recipe ↗</a>
+          </figcaption>
+        </figure>
       </section>
 
       <section id="results" aria-labelledby="results-title">

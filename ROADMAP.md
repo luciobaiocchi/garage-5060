@@ -24,7 +24,7 @@ Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a referen
 | Image generation | Krea 2 Turbo Q4_K_M | Check object count, attribute binding, exact lettering and printmaking at one seed. Record wall time, peak VRAM and host memory. |
 | Vision and document reading | PaddleOCR-VL-1.8 for tables and Qwen3-VL-4B-Instruct for screenshots | Check the recovered table cells against a scanned page and verify a screenshot-assisted bug fix with a test. |
 | Speech synthesis and voice | Kokoro-82M and Pocket TTS verified for WAV output | Connect microphone, assistant and synthesis. Check intelligibility and time from end of speech to first audible reply. |
-| Video generation | Wan2.2-TI2V-5B first, LTX-2.3 distilled for synchronized sound | Animate the Krea still and assess motion, object consistency, time per clip, RAM, VRAM and swap. [Community reports and replay](docs/video.md) |
+| Video generation | Wan2.2-TI2V-5B first, LTX-2.3 distilled for synchronized sound | Measure subject motion and continuity in the woodblock koi clip, then test synchronized audio and video. [Community reports and replay](docs/video.md) |
 
 ## Additional opt-in tool packs
 
