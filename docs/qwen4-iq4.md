@@ -26,3 +26,14 @@ LD_LIBRARY_PATH="$runtime:${LD_LIBRARY_PATH:-}" "$runtime/llama-server" \
 ```
 
 In a second terminal, run `python3 scripts/bench_qwen4_iq4.py`. The client sends six independent raw coding prompts, disables prompt-cache reuse and uses greedy decoding. Each response has a fixed token budget, even if the model emits an end-of-sequence token. The first is a warm-up. The final three exercise longer generation. The client prints native decode throughput and checks the token counts. These timings do not score code execution or patch correctness.
+
+## The same 32K documents at IQ1 and IQ4
+
+For IQ4, set both `-c` and `--fit-ctx` to `33024` in the launch above and run `python3 scripts/bench_qwen4_iq4.py --audit-32k`. The client checks the input token IDs against the published IQ1 digests, requires zero reused tokens and checks each retrieved audit reference. The two inputs contain 32,752 and 32,761 tokens. Both profiles recovered both markers and generated 128 tokens per request.
+
+| Profile | Median prefill | Median prompt time | Median decode |
+| --- | ---: | ---: | ---: |
+| IQ4_XS · llama.cpp · Q8_0 KV | 480 tok/s | 68.32 s | 47.7 tok/s |
+| IQ1_S · NInfer · DFlash2 · BF16 KV | 4,075 tok/s | 8.04 s | 188.7 tok/s |
+
+The IQ4 run used one server launch. Sampling observed 15.18 GiB of total device memory in use during both phases. GPU utilization averaged 92% during prefill and 66% during decode. A file checksum check shared the SATA drive during part of the run. The two profiles use different engines, weight precision and memory placement, so this measures the complete configurations. [IQ4 recipe and phase measurements](../configs/recommended/qwen4-iq4-32768-chat-audit.json) · [IQ1 benchmark](../engine/ninfer/qwen4-32k.md)

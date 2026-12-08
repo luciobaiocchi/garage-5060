@@ -1,8 +1,10 @@
 """Measure single-user Qwen4 coding-prompt decode on a running local server."""
 import argparse
+import json
 from statistics import median
 
-from bench_fresh_tokens import post
+from bench_fresh_tokens import post, prepare_document
+from bench_qwen4_focus import RECIPE, ids_digest
 
 
 SHORT_PROMPTS = (
@@ -29,14 +31,44 @@ def measure(endpoint, prompt, output_tokens):
     return t["prompt_n"], t["predicted_per_second"]
 
 
+def audit_32k(endpoint):
+    recipe = json.loads(RECIPE.read_text(encoding="utf-8"))
+    docs = recipe["quantizations"]["UD-IQ1_S"]["profiles"][0]["verification"]["documents"]
+    prefill, decode = [], []
+    for index, doc in enumerate(docs, 1):
+        _, tokens, _, correct = prepare_document(
+            endpoint, 32768, doc["seed"], "chat-audit", index, doc["rows"])
+        if ids_digest(tokens) != doc["input_ids_sha256"]:
+            raise ValueError(f"Input IDs differ from the published IQ1 document {index}")
+        result = post(endpoint + "/completion", {
+            "prompt": tokens, "n_predict": 128, "temperature": 0, "seed": 6173,
+            "ignore_eos": True, "cache_prompt": False,
+        })
+        t = result["timings"]
+        if (result.get("truncated") or t.get("cache_n") != 0 or t["prompt_n"] != len(tokens)
+                or t["predicted_n"] != 128 or not correct(result["content"])):
+            raise ValueError(f"Document {index} failed the retrieval or token budget check")
+        prefill.append(1000 * len(tokens) / t["prompt_ms"])
+        decode.append(127000 / t["predicted_ms"])
+        print(f"Document {index}: retrieved marker, {len(tokens)} fresh tokens, "
+              f"prefill {prefill[-1]:.2f} tok/s, decode {decode[-1]:.2f} tok/s")
+    print(f"Median: {median(prefill):.2f} tok/s prefill, {median(decode):.2f} tok/s decode")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:18636")
-    url = parser.parse_args().url.rstrip("/")
+    parser.add_argument("--audit-32k", action="store_true",
+                        help="After the short prompts, replay the two published 32K input documents")
+    args = parser.parse_args()
+    url = args.url.rstrip("/")
     for index, prompt in enumerate(SHORT_PROMPTS):
         count, rate = measure(url, prompt, 128)
         label = "warm-up" if index == 0 else f"short {index}"
         print(f"{label}: {count} in, 128 out, {rate:.2f} tok/s")
+    if args.audit_32k:
+        audit_32k(url)
+        raise SystemExit(0)
     rates = []
     for index, prompt in enumerate(LONG_OUTPUT_PROMPTS, 1):
         count, rate = measure(url, prompt, 512)

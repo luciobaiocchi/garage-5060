@@ -18,9 +18,10 @@ Each model retrieved the requested reference in two independent chats with about
 | Model and weights | Engine and KV cache | Prefill (tok/s) | Generation (tok/s) | Reproduce |
 | --- | --- | ---: | ---: | --- |
 | Qwen4-35B-A3B · UD-IQ1_S | NInfer upstream · DFlash2 · BF16 | 4,075 | 188.7 | [Build and run](engine/ninfer/qwen4-32k.md) · [Recipe](configs/recommended/qwen4-32768-chat-audit.json) |
+| Qwen4-35B-A3B · UD-IQ4_XS | llama.cpp · Q8_0 | 480 | 47.7 | [Build and run](docs/qwen4-iq4.md) · [Recipe](configs/recommended/qwen4-iq4-32768-chat-audit.json) |
 | Inkling 2 Mini · UD-IQ4_XS | llama.cpp · Q8_0 | 1,168 | 48.7 | [Set up the runtime](docs/guides.md#run-inkling-at-32k) · [Recipe](configs/recommended/inkling-32768-native-chat-audit.json) |
 
-Qwen's native prompt processing took 8.04 s. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
+Qwen’s native prompt processing took 8.04 s at IQ1 and 68.32 s at IQ4. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
 
 For higher-precision Qwen weights, the [four-bit coding profile](docs/qwen4-iq4.md) runs UD-IQ4_XS in llama.cpp with an 8K context and host offload.
 
