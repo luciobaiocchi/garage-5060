@@ -1,5 +1,11 @@
 # Qwen4-35B-A3B at four bits on the RTX 5060 Ti
 
+## Short coding prompts
+
+On the isolated workstation, three independent 16–20-token prompts generated 512 tokens each at **57.8, 60.0 and 62.5 tok/s**. Median decode was **60.0 tok/s**. We first sent three 128-token requests to warm up the model. During the three longer outputs, total device memory peaked at 15.53 GiB and GPU power averaged 90 W. A run during a simultaneous model download and conversion reached 47.8 tok/s median.
+
+A separate smoke test asked four Python output-tracing questions. With a 400-token allowance, the model identified the expected numeric values in its explanations. None of the four replies could be parsed directly as the requested JSON array. Forcing an integer-array JSON schema produced four parseable replies and zero correct arrays. A calling application should validate the actual values. These four items do not establish relative coding quality across quantizations.
+
 ## Reproduce the coding completions
 
 The workstation has a Ryzen 5 3600, 16 GB of system RAM and a 16 GB RTX 5060 Ti. The two UD-IQ4_XS GGUF shards total 29.84 GiB on disk. Keep both in the same directory. llama.cpp fits tensors across GPU and host memory, with memory-mapped weights on the SATA SSD. The server below reserves an 8,192-token context for one user.
