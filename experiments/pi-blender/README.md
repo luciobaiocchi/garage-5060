@@ -59,3 +59,13 @@ export GRTX_PILOT_DIR="$PWD" GRTX_FIXTURE="$pilot/run/base.blend" GRTX_BLOCKOUT=
 ```
 
 Use the resulting `skill-depth` directory as the control input to the VACE command above. The workstation pilot used a loopback-only network namespace for inference. Pi's `--offline` option alone controls startup networking.
+
+## Review a local preview
+
+The Garage `local-shot-review` skill works alongside the public Scenario blockout skill. Scenario describes how to stage a guide. The Garage extension exposes `review_preview` to Pi and measures a clip against a colour still chosen for that shot. With the local Qwen endpoint and Pi configuration above, run:
+
+```bash
+./review-shot.sh /path/to/preview.mp4 /path/to/look-reference.png
+```
+
+For an unattended renderer, run `python3 review_preview.py preview.mp4 --reference look.png --gate`. Exit 0 means no sampled palette or exposure alert. Exit 3 means the reference is missing or a sample warrants review. Decode errors also exit nonzero. The script compares five times across the clip, flags a 30-percentage-point change in dark-pixel coverage or growth of a saturated hue band, and returns the evidence as JSON. Use a matching colour reference for stylized work. Inspect shape, material, temporal continuity and compliance with the director’s action separately. These thresholds are working heuristics from the pilot.
