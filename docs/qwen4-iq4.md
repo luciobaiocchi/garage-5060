@@ -31,6 +31,8 @@ LD_LIBRARY_PATH="$runtime:${LD_LIBRARY_PATH:-}" "$runtime/llama-server" \
     --host 127.0.0.1 --port 18636
 ```
 
+This build needs the CUDA 12 runtime and cuBLAS libraries. If they live outside the system loader path, include their directory in `LD_LIBRARY_PATH`. Before benchmarking, run `"$runtime/llama-server" --list-devices` in that environment and check that it lists the RTX 5060 Ti.
+
 In a second terminal, run `python3 scripts/bench_qwen4_iq4.py`. The client sends six independent raw coding prompts, disables prompt-cache reuse and uses greedy decoding. Each response has a fixed token budget, even if the model emits an end-of-sequence token. The first is a warm-up. The final three exercise longer generation. The client prints native decode throughput and checks the token counts. These timings do not score code execution or patch correctness.
 
 ## The same 32K documents at IQ1 and IQ4
