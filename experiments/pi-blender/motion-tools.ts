@@ -31,6 +31,8 @@ export default function motionTools(pi) {
       subjects: { type: "array", minItems: 1, items: { type: "string" } },
       obstacles: { type: "array", items: { type: "string" } },
       stride: { type: "integer", minimum: 1 }, padding: { type: "integer", minimum: 0 },
+      hidden_fraction: { type: "number", exclusiveMinimum: 0, maximum: 1, description: "Minimum fraction of the projected subject hidden by an obstacle. Default 0.02." },
+      turn_degrees: { type: "number", exclusiveMinimum: 0, maximum: 180, description: "Minimum heading change over a half-second interval. Default 25 degrees." },
       frame_multiple: { type: "integer", minimum: 1 },
     }, required: ["subjects", "obstacles", "stride", "padding", "frame_multiple"], additionalProperties: false },
     async execute(_id, args) {
@@ -42,8 +44,10 @@ export default function motionTools(pi) {
       }
       const flags = [...args.subjects.flatMap(x => ["--subject", x]), ...args.obstacles.flatMap(x => ["--obstacle", x]),
         "--stride", String(args.stride), "--padding", String(args.padding), "--frame-multiple", String(args.frame_multiple)];
+      if (args.hidden_fraction !== undefined) flags.push("--hidden", String(args.hidden_fraction));
+      if (args.turn_degrees !== undefined) flags.push("--turn-degrees", String(args.turn_degrees));
       const { output, data } = measure(flags, "motion.json");
-      const summary = { subjects: data.subjects, obstacles: data.obstacles, events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
+      const summary = { subjects: data.subjects, obstacles: data.obstacles, thresholds: data.thresholds, events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
         report: join(output, "motion.json"), masks: join(output, "masks.mkv") };
       return { content: [{ type: "text", text: JSON.stringify(summary) }], details: summary };
     },

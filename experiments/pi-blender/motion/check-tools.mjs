@@ -11,9 +11,10 @@ await assert.rejects(tools.plan_motion_samples.execute("missing", {
   subjects: ["Cart"], obstacles: ["Column"], stride: 5, padding: 2, frame_multiple: 4,
 }), /Required meshes omitted.*Stop/);
 const result = (await tools.plan_motion_samples.execute("fixture", {
-  subjects: ["Cart"], obstacles: ["Column", "Stop"], stride: 5, padding: 2, frame_multiple: 4,
+  subjects: ["Cart"], obstacles: ["Column", "Stop"], stride: 5, padding: 2, frame_multiple: 4, hidden_fraction: 0.02, turn_degrees: 25,
 })).details;
 const r = JSON.parse(readFileSync(result.report));
+assert.equal(result.thresholds.hidden, 0.02);
 assert.deepEqual(result.obstacles, ["Column", "Stop"]);
 assert(r.samples[0].visible_pixels > 0 && r.samples[22].visible_pixels === 0);
 assert(r.events.mesh_intersection.length > 0);
