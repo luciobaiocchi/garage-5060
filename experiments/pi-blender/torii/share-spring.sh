@@ -12,7 +12,7 @@ drawtext=fontfile=$fonts/LiberationSans-Bold.ttf:text='GARAGE 5060':fontcolor=0x
 drawbox=x=34:y=122:w=1212:h=2:color=0x9b998d:t=fill,
 drawtext=fontfile=$fonts/LiberationSans-Bold.ttf:text='Blender  /  staging':fontcolor=0x202019:fontsize=30:x=34:y=139,
 drawtext=fontfile=$fonts/LiberationSans-Bold.ttf:text='Wan 2.1 VACE  /  generation':fontcolor=0x202019:fontsize=30:x=664:y=139,
-drawtext=fontfile=$fonts/LiberationSans-Regular.ttf:text='Qwen planned the original route in Pi. Blender depth guided Wan.':fontcolor=0x202019:fontsize=34:x=34:y=592,
+drawtext=fontfile=$fonts/LiberationSans-Regular.ttf:text='Qwen + Pi planned the original route. Blender and Krea guided Wan.':fontcolor=0x202019:fontsize=34:x=34:y=592,
 drawtext=fontfile=$fonts/LiberationSans-Regular.ttf:text='RTX 5060 Ti 16 GB    ·    161 frames    ·    16 fps':fontcolor=0x57574f:fontsize=27:x=34:y=655,
 setsar=1,format=yuv420p
 FILTER
