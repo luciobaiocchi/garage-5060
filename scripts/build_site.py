@@ -110,6 +110,7 @@ def build(output):
     source = ROOT / "site"
     template = Template((source / "index.html").read_text(encoding="utf-8"))
     html = template.substitute(
+        listening_text=escape((ROOT / "docs/assets/speech/listening.txt").read_text(encoding="utf-8").strip()),
         filters_hidden="" if rows else "hidden",
         empty_hidden="hidden" if rows else "",
         results="\n".join(map(result_row, rows)),
@@ -121,7 +122,7 @@ def build(output):
         shutil.copyfile(source / name, output / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
-    for voice in ("kokoro", "pocket"):
+    for voice in ("kokoro", "pocket", "kokoro-story", "pocket-story"):
         src = ROOT / "docs/assets/speech" / f"{voice}.wav"
         shutil.copyfile(src, audio / src.name)
     for relative_path in sorted({row["path"] for row in rows}):

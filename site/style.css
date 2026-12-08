@@ -109,6 +109,8 @@ summary:hover { color: var(--accent); }
 .voice-samples figcaption { grid-column: 1 / -1; color: var(--muted); font: italic 1rem/1.5 var(--display); }
 .voice-samples span { display: block; margin-bottom: .35rem; font-size: .82rem; }
 .voice-samples audio { display: block; width: 100%; }
+.transcript { grid-column: 1 / -1; font-size: .9rem; }
+.transcript p { margin-top: .5rem; max-width: 65ch; }
 footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
 
 @media (max-width: 640px) {
