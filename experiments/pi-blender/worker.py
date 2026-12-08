@@ -54,8 +54,15 @@ def dispatch(name, args, folder, base):
                 staging = folder / "pending.blend"
                 blender(base, "edit", str(staging), data)
                 os.replace(staging, target)
+            measured = blender(target, "inspect")
+            for key, expected in patch.items():
+                if abs(measured[key] - expected) > 0.0001:
+                    raise RuntimeError(f"Saved scene failed verification for {key}")
             db.execute("update edit set finished=coalesce(finished,?) where id=1", (time.time(),))
-        return {"revision": "edited", "applied": patch}
+        return {"revision": "edited", "camera": measured["camera"],
+                "travel_m": measured["travel_m"], "lens_mm": measured["lens_mm"],
+                "duration_s": measured["duration_s"]}
+
 
 
 if __name__ == "__main__":
