@@ -14,11 +14,15 @@ def ids_digest(tokens):
     return hashlib.sha256(json.dumps(tokens, separators=(",", ":")).encode()).hexdigest()
 
 
-def measure(endpoint, checked, context=32768):
+def warm_up(endpoint, settings):
     warm = post(endpoint + "/tokenize", {
         "content": "Name the days of the week and describe one ordinary activity for each day.", "add_special": True})["tokens"]
-    settings = dict(temperature=0, seed=6173, cache_prompt=False, return_tokens=True, stream=False)
     post(endpoint + "/completion", dict(settings, prompt=warm, n_predict=32))
+
+
+def measure(endpoint, checked, context=32768):
+    settings = dict(temperature=0, seed=6173, cache_prompt=False, return_tokens=True, stream=False)
+    warm_up(endpoint, settings)
     prefill, decode, elapsed = [], [], []
     for index, doc in enumerate(checked["documents"], 1):
         _, ids, _, correct = prepare_document(endpoint, context, doc["seed"], "chat-audit", index, doc["rows"])

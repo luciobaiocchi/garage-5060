@@ -4,7 +4,7 @@ import json
 from statistics import median
 
 from bench_fresh_tokens import post, prepare_document
-from bench_qwen4_focus import RECIPE, ids_digest
+from bench_qwen4_focus import RECIPE, ids_digest, warm_up
 
 
 SHORT_PROMPTS = (
@@ -31,13 +31,13 @@ def measure(endpoint, prompt, output_tokens):
     return t["prompt_n"], t["predicted_per_second"]
 
 
-def audit_32k(endpoint):
-    recipe = json.loads(RECIPE.read_text(encoding="utf-8"))
+def audit(endpoint, reference_recipe):
+    recipe = json.loads(reference_recipe.read_text(encoding="utf-8"))
     docs = recipe["quantizations"]["UD-IQ1_S"]["profiles"][0]["verification"]["documents"]
     prefill, decode = [], []
     for index, doc in enumerate(docs, 1):
         _, tokens, _, correct = prepare_document(
-            endpoint, 32768, doc["seed"], "chat-audit", index, doc["rows"])
+            endpoint, recipe["prompt_tokens_target"], doc["seed"], "chat-audit", index, doc["rows"])
         if ids_digest(tokens) != doc["input_ids_sha256"]:
             raise ValueError(f"Input IDs differ from the published IQ1 document {index}")
         result = post(endpoint + "/completion", {
@@ -58,16 +58,24 @@ def audit_32k(endpoint):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:18636")
-    parser.add_argument("--audit-32k", action="store_true",
+    audit_options = parser.add_mutually_exclusive_group()
+    audit_options.add_argument("--audit-32k", action="store_true",
                         help="After the short prompts, replay the two published 32K input documents")
+    audit_options.add_argument("--audit-128k", action="store_true",
+                              help="Replay the two 128K documents from the IQ1 audit on this server")
     args = parser.parse_args()
     url = args.url.rstrip("/")
+    if args.audit_128k:
+        warm_up(url, dict(temperature=0, seed=6173, cache_prompt=False, return_tokens=True,
+                          stream=False, ignore_eos=True))
+        audit(url, RECIPE.with_name("qwen4-131072-chat-audit.json"))
+        raise SystemExit(0)
     for index, prompt in enumerate(SHORT_PROMPTS):
         count, rate = measure(url, prompt, 128)
         label = "warm-up" if index == 0 else f"short {index}"
         print(f"{label}: {count} in, 128 out, {rate:.2f} tok/s")
     if args.audit_32k:
-        audit_32k(url)
+        audit(url, RECIPE)
         raise SystemExit(0)
     rates = []
     for index, prompt in enumerate(LONG_OUTPUT_PROMPTS, 1):
