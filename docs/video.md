@@ -93,8 +93,8 @@ Generate the selected 16 kHz mono take with seed 5063. The script runs 25 DDIM s
 ```bash
 python3 scripts/river_ambience.py models/audioldm-s-full-v2 river.wav --seed 5063
 ffmpeg -i selected-film.mp4 -i river.wav -map 0:v:0 -map 1:a:0 -c:v copy \
-    -af 'atrim=end=10.0625,loudnorm=I=-25:TP=-2:LRA=7,aresample=48000,afade=t=in:d=0.25,afade=t=out:st=9.7125:d=0.35' \
-    -c:a aac -b:a 96k -movflags +faststart spring-river.mp4
+    -af 'loudnorm=I=-25:TP=-2:LRA=7,aresample=48000,atrim=end_sample=483000,asetpts=N/SR/TB,afade=t=in:d=0.25,afade=t=out:st=9.7125:d=0.35' \
+    -c:a aac -b:a 96k -movflags +faststart -movie_timescale 48000 spring-river.mp4
 ```
 
 We compared five local sound takes at the same playback level. YAMNet’s two highest mean labels for the selected take were water and stream. Other seeds produced ticking or rattling classifications. The model generates the whole sound bed from text. The mix trims it to the picture and applies a short fade at each end. The AudioLDM model card lists CC BY-NC-SA 4.0 for the weights. [Pinned AudioLDM checkpoint](https://huggingface.co/cvssp/audioldm-s-full-v2/tree/feeb3d14203495a4b6ac0893cbdedb2159b4819c) · [YAMNet classifier](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet)
