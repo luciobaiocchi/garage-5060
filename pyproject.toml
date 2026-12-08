@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "grtx"
+version = "0.1.0"
+description = "Choose a measured Garage 5060 chat profile and run it locally."
+requires-python = ">=3.11"
+classifiers = ["Environment :: Console :: Curses", "Operating System :: POSIX :: Linux"]
+
+[project.scripts]
+grtx = "grtx:main"
+
+[project.urls]
+Repository = "https://github.com/luciobaiocchi/garage-5060"
+Benchmarks = "https://luciobaiocchi.github.io/garage-5060/#results"
+
+[tool.hatch.build]
+only-include = [
+  "src/grtx",
+  "scripts/grtx",
+  "scripts/grtx_chat.py",
+  "scripts/chat_catalog.py",
+  "scripts/replay_recommendation.py",
+  "scripts/ninfer_shared_runtime.py",
+  "configs/recommended",
+]
+
+[tool.hatch.build.targets.wheel.sources]
+"src/grtx" = "grtx"
+"scripts" = "grtx/scripts"
+"configs" = "grtx/configs"
