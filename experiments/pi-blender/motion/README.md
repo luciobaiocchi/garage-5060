@@ -6,7 +6,7 @@ The inputs are a saved Blender scene, its active camera, any moving mesh subject
 ./plan-motion.sh shot.blend runs/motion 'Measure the moving subject and its foreground obstacle. For Wan use frame multiple 4, stride 5 and padding 4.'
 ```
 
-After the brief, optionally pass exact mesh names as separate shell arguments. The tool rejects selections that omit a required mesh and tells the planner which names to include. Use this when the brief already identifies participants, including any passive contact target. The returned report lists its actual subjects and obstacles.
+After the brief, optionally pass exact mesh names as separate shell arguments. The tool rejects selections that omit a required mesh and tells the planner which names to include. Use this when the brief already identifies participants, including any passive contact target. Each invocation gets its own directory. The launcher prints a receipt from the last completed Blender measurement, including all event windows and the number of frames planned. The model’s prose is saved separately in `planner.txt`.
 
 Run the launcher from `experiments/pi-blender` after the [local Pi setup](../README.md). To run directly from this directory, choose exact mesh names in the scene. The example uses the previously staged spring shot.
 
