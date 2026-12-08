@@ -76,3 +76,5 @@ A new 161-frame native run with the reference kept the route and blossom but int
 The Garage review tool compared five frames against the chosen colour still. It flagged excess shadows and a new saturated colour in all five samples of the failed take. It returned no alert on both matched short runs, the native retry and the published edit. It also accepted a deliberately magenta test clip against its own matching reference and returned a missing-reference result when given no reference. The native retry's visible line illustrates a limit of these aggregate measurements.
 
 [Watch the spring edit](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree) · [Blender and Wan split-screen](https://luciobaiocchi.github.io/garage-5060/video/garage-5060-cherry-tree.mp4) · [Replay and reference](../../experiments/pi-blender/torii/README.md#extend-the-take-into-spring)
+
+[Follow the boat behind the post with camera masks, adaptive sampling and synchronized crops](motion-sampling.md).

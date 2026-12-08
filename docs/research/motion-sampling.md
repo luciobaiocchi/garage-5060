@@ -1,0 +1,29 @@
+# What happens behind the gatepost?
+
+[Watch the crossing at half speed](media/motion-closeup.mp4) · [Watch both complete 608 × 352 takes](media/motion-sampling.mp4)
+
+The original spring film has a visible seam where a paper boat reappears from behind a wooden post. We used the original Blender camera and scene to answer two questions. When is the boat actually hidden? What happens if Wan generates every frame of that passage?
+
+![Blender camera masks sampled across the boat’s passage behind the gatepost](media/motion-masks.png)
+
+Blender measured the boat behind the left post and its foot. With an occlusion threshold of 2%, the event runs from frame 11 through 45. At frame 32, two seconds into the shot, 99.1% of the projected hull is hidden. The boat and post surfaces do not intersect in this measurement. In the half-speed clip, red marks the visible boat and cyan marks its hidden projection on the visible obstacle. The masks measure the guide geometry. Wan received depth and the original appearance reference.
+
+| Same 161-frame timeline at 16 fps | Original uniform take | Event-guided take |
+| --- | ---: | ---: |
+| Generated frames | 33 | 69 |
+| Interpolated frames | 128 | 92 |
+| Sampling in the padded event, frames 7–49 | Every fifth frame | Every frame |
+
+Both takes use the same Wan 2.1 VACE 1.3B Q8_0 weights, spring prompt, Krea reference, seed 5061 and 16 Euler steps. The new take has a more angular bow as it clears the post. It also picks up stronger glare that makes the ivory paper harder to see. Changing the number of latent frames changes the generated image throughout the take. The synchronized crops let you judge the tradeoff.
+
+## How to repeat this on a different shot
+
+The supervisor invoked Blender directly for the boat measurements and Wan render. The analysis is also exposed to the local planner through two Pi tools. Give it a saved scene, a brief, and optionally the exact names of required participants. The skill asks it to inventory the scene, measure the named subjects and obstacles, generate every frame around detected events, then inspect the reappearance against the original. The crop and event interval are computed from the scene.
+
+We tested a different orthographic scene in which a cart travels behind a column, reverses direction and meets a stop. The first local Qwen run omitted the stop and reported no intersection for its selected objects. The tool now rejects a selection that omits an explicitly required mesh. With both obstacles selected it finds a turn at frames 38–42 and surface intersections at 54–57 and 59–63. Geometry checks apply to selected opaque meshes viewed by the active camera. Smoke, glass and cuts need other controls.
+
+[Run the motion tools](../../experiments/pi-blender/motion/README.md) · [Read the review skill](../../experiments/pi-blender/skills/local-shot-review/SKILL.md) · [Original film and staging](pi-blender-results.md#spring-revision-and-appearance-review)
+
+## Where the grain appears
+
+We compared the same 33 generated frames in the old MJPEG intermediate with their exact positions in the published H.264 edit. The mean absolute grayscale difference was 2.79 on a 0–255 scale (36.29 dB PSNR). The repeated bright water texture is visible in the earliest available intermediate and in lossless model output from a separate short run. Delivery encoding changes pixels, but the river already has this appearance upstream. These measurements cover the published file before any social platform recompression.
