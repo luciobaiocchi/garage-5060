@@ -1,6 +1,7 @@
 """Start the selected replay server and stream a local terminal conversation."""
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import signal
@@ -62,6 +63,7 @@ def conversation(endpoint, model):
         request = Request(endpoint + "/v1/chat/completions", json.dumps(payload).encode(),
                           {"Content-Type": "application/json"})
         answer = []
+        complete = False
         print("Assistant › ", end="", flush=True)
         try:
             with urlopen(request, timeout=600) as response:
@@ -70,6 +72,7 @@ def conversation(endpoint, model):
                         continue
                     data = raw[5:].strip()
                     if data == b"[DONE]":
+                        complete = True
                         break
                     event = json.loads(data)
                     if "error" in event:
@@ -82,7 +85,9 @@ def conversation(endpoint, model):
             print(f"Request failed (HTTP {error.code}). Use /new to start a fresh context.")
             continue
         print()
-        if answer and any(answer):
+        if not complete:
+            print("The reply was interrupted. You can resend your message.")
+        elif any(answer):
             history.extend([turn, {"role": "assistant", "content": "".join(answer)}])
 
 
@@ -98,7 +103,7 @@ def chat(profile, assets, binary, port):
     if profile["engine_id"] == "llama":
         env["LD_LIBRARY_PATH"] = os.pathsep.join(filter(None, [str(binary.parent), env.get("LD_LIBRARY_PATH")]))
         listing = subprocess.run([binary, "--list-devices"], env=env, capture_output=True, text=True, timeout=30)
-        if listing.returncode or "CUDA" not in listing.stdout + listing.stderr:
+        if listing.returncode or not re.search(r"^\s*CUDA\d+:", listing.stdout + listing.stderr, re.MULTILINE):
             raise RuntimeError("llama.cpp could not list a CUDA device. Check the CUDA runtime library path.")
     print(f"Starting {profile['model']} · {profile['quant']} on {endpoint}. Verifying weights and loading…", flush=True)
     with tempfile.TemporaryFile() as log:

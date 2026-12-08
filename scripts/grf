@@ -67,8 +67,10 @@ def picker(screen, profiles):
                     y += 1
                     if y < height - 3:
                         line(y, part)
-            if step >= 2 and profile["prompt_seconds"] is not None:
-                line(y+2, f"Prompt processing: {profile['prompt_seconds']:.2f} s")
+            if step >= 2:
+                line(y+1, profile["engine"])
+                if profile["prompt_seconds"] is not None:
+                    line(y+2, f"Prompt processing: {profile['prompt_seconds']:.2f} s")
             line(height-2, "Tab / arrows: select   Enter: continue")
             line(height-1, "Shift-Tab: previous option   Esc: back   Q: quit")
         screen.refresh()
