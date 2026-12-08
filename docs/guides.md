@@ -4,14 +4,14 @@ Run the commands below from the repository root. Files under `configs/recommende
 
 ## Interactive terminal chat
 
-From the repository root on Linux, put the command on your PATH. The symlink uses the catalog and scripts in this checkout, so pulling a new revision updates the picker and its measurements together.
+Install GRTX from GitHub on Linux with Python 3.11+ and pipx. The package includes the TUI and the verified chat recipes. Prepare the weights and runtime for the profile you want to launch.
 
 ```bash
-mkdir -p "$HOME/.local/bin"
-ln -s "$PWD/scripts/grtx" "$HOME/.local/bin/grtx"
-export PATH="$HOME/.local/bin:$PATH"
+pipx install git+https://github.com/luciobaiocchi/garage-5060.git
 grtx run chat
 ```
+
+From a source checkout, `./scripts/grtx run chat` runs the same picker directly. Set any previously configured `GRF_*` shell variables under their new `GRTX_*` names.
 
 Tab or the up/down arrows move the highlight. Shift-Tab goes to the previous option. Enter selects and Esc goes back. Choose a model, input target and quantization, then confirm **Start chat**. The preview shows medians from the published single-user benchmarks. Prompt content, hardware and output length can change the rates in your own conversation.
 

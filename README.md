@@ -26,11 +26,18 @@ Turn an RTX 5060 Ti into a home creative lab. Chat with a 35B model, compare two
 
 For a spoken assistant, all four transcription and synthesis pairings ran with Qwen resident at 8K. A warm turn on the same short recorded question took **0.61–0.71 s**, from submitting the audio file to receiving a complete spoken reply. [See the tandem measurements](docs/speech.md)
 
-## Chat in the terminal
+## Chat in the terminal with GRTX
 
-From a local checkout, start the interactive picker with `./scripts/grtx run chat`. Use **Tab** to browse the models, **Enter** to choose, then pick an input length and weight quantization. Each choice shows the prefill and generation rates measured on the lab card. Confirm **Start chat** to load the selected local runtime.
+Install the launcher from this repository and open its profile picker.
 
-The picker runs on Linux with Python 3.11+ and the standard curses module. Prepare the model weights and engine once using the linked profile guide. [Install the grtx command and configure model paths](docs/guides.md#interactive-terminal-chat)
+```bash
+pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+grtx run chat
+```
+
+Use **Tab** to browse the models, **Enter** to choose, then pick an input length and weight quantization. Each choice shows the prefill and generation rates measured on the lab card. Confirm **Start chat** to load the selected local runtime.
+
+The picker runs on Linux with Python 3.11+ and the standard curses module. Prepare the model weights and engine once using the linked profile guide. [Configure GRTX and model paths](docs/guides.md#interactive-terminal-chat)
 
 ## Run the initial Qwen4 profile at 8K
 
