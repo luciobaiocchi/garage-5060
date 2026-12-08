@@ -1,0 +1,272 @@
+{
+  "model": "qwen4",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+  "prompt_tokens_target": 131072,
+  "completion_tokens": 128,
+  "workload": "chat-audit",
+  "guide": "engine/ninfer/qwen4-32k.md#replay-at-128k",
+  "artifacts": {
+    "Qwen4-35B-A3B-UD-IQ1_S-RadixArk-DF2-Q8_0.ninfer": {
+      "sha256": "3df95a90bb099a1039add5a519c44e59f357d5e8f796906bb4b91c92d703541a",
+      "bytes": 11389333760,
+      "generated_by": {
+        "converter_repository": "https://github.com/iamwavecut/ninfer-all",
+        "converter_commit": "5701cd598dfebfca2c47f74c18fc8e9850a4ac33",
+        "working_directory": "Clean converter checkout at converter_commit",
+        "tested_environment": {
+          "python": "3.12",
+          "numpy": "2.5.4",
+          "torch": "2.15.0+cpu",
+          "safetensors": "0.8.0",
+          "gguf": "0.19.0"
+        },
+        "converter_wheels": [
+          {
+            "file": "gguf-0.19.0-py3-none-any.whl",
+            "sha256": "70bcd10edfe697fb2dad6e40af2234b9d8ece9a41a99761405121ebda1c3c1cd",
+            "url": "https://files.pythonhosted.org/packages/b3/bb/d71d6da82763528c2c2ed6b59a9d6142c6595545a4c448e2085d155e88c2/gguf-0.19.0-py3-none-any.whl"
+          }
+        ],
+        "inputs": [
+          {
+            "file": "Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+            "sha256": "1a51076fd7747eb9c34211f8723f16d9a224c6d9876252b75e54d344da683f4a",
+            "url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-UD-IQ1_S-NInfer-v3/resolve/a4400e2c013add402bc0261c02206966b690e9c9/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer"
+          },
+          {
+            "file": "config.json",
+            "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+            "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7/config.json"
+          },
+          {
+            "file": "model.safetensors",
+            "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+            "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/resolve/cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7/model.safetensors"
+          }
+        ],
+        "command": [
+          "python3",
+          "-c",
+          "from uuid import UUID; import tools.artifact.writer as w; w.uuid4=lambda:UUID('d65292b5-d333-5b94-9a66-f1af90b06be5'); from scripts.pods.attach_dflash2 import main; main()",
+          "--matrix-format",
+          "q8_0",
+          "--source",
+          "repo=RadixArk/Qwen4-35B-A3B-Dflash2",
+          "--source",
+          "revision=cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+          "--base",
+          "{assets}/Qwen4-35B-A3B-UD-IQ1_S-ninfer-v3.ninfer",
+          "--safetensors",
+          "{assets}/model.safetensors",
+          "--config",
+          "{assets}/config.json",
+          "--output",
+          "{assets}/Qwen4-35B-A3B-UD-IQ1_S-RadixArk-DF2-Q8_0.ninfer"
+        ],
+        "artifact_id": "d65292b5d3335b949a66f1af90b06be5"
+      }
+    },
+    "Qwen4-35B-A3B-ngram-table-IQ4_NL-ninfer-v3.ninfer": {
+      "sha256": "3e80ff27db61a06ada8e8357b68be81318159396b86e38254c9fa235d56c7c24",
+      "url": "https://huggingface.co/WaveCut/Qwen4-35B-A3B-ngram-table-NInfer-v3/resolve/4ea4fc26872a7bf223138692e79fd7dc73c3d740/Qwen4-35B-A3B-ngram-table-IQ4_NL-ninfer-v3.ninfer",
+      "bytes": 11520262144
+    }
+  },
+  "quantizations": {
+    "UD-IQ1_S": {
+      "qualified_objectives": [
+        "balanced"
+      ],
+      "selection": "single_configuration_verified",
+      "profiles": [
+        {
+          "objectives": [
+            "balanced"
+          ],
+          "configuration": {
+            "approximate_input_tokens": 131072,
+            "args": [
+              "Qwen4-35B-A3B-UD-IQ1_S-RadixArk-DF2-Q8_0.ninfer",
+              "--expert-residency",
+              "device",
+              "--host",
+              "127.0.0.1",
+              "--port",
+              "18087",
+              "--max-concurrency",
+              "1",
+              "--max-context",
+              "131328",
+              "--kv-dtype",
+              "bf16",
+              "--prefill-chunk",
+              "4096",
+              "--lookup-ngram",
+              "0",
+              "--ngram-draft-tokens",
+              "0",
+              "--ngram-table",
+              "Qwen4-35B-A3B-ngram-table-IQ4_NL-ninfer-v3.ninfer",
+              "--ngram-residency",
+              "disk",
+              "--spec",
+              "dflash2",
+              "--draft-tokens",
+              "4",
+              "--draft-min-p",
+              "0.7",
+              "--lm-head-draft"
+            ],
+            "engine": "ninfer",
+            "engine_revision": "bd9571385781e504b8a961b0bccf3f6bf416bc43",
+            "kv_bits": 16,
+            "model": "qwen4",
+            "weights": "UD-IQ1_S",
+            "source_build": {
+              "layout": "ninfer-shared-cuda13",
+              "repository": "https://github.com/iamwavecut/ninfer-all",
+              "revision": "bd9571385781e504b8a961b0bccf3f6bf416bc43",
+              "candidate_revision": "bd9571385781e504b8a961b0bccf3f6bf416bc43",
+              "build_guide": "engine/ninfer/qwen4-32k.md",
+              "target": "ninfer-serve",
+              "runtime": "backends/cuda13/libninfer-runtime.so",
+              "compiler": {
+                "cuda_toolkit": "13.4.3",
+                "nvcc_build": "Build cuda_13.4.r13.4/compiler.38855100_0",
+                "gcc": "13.3.0",
+                "cmake": "cmake version 3.28.3",
+                "ninja": "1.11.1"
+              },
+              "cmake_definitions": [
+                "CMAKE_BUILD_TYPE=Release",
+                "CMAKE_CUDA_ARCHITECTURES=120a",
+                "NINFER_SHARED_RUNTIME=ON",
+                "NINFER_BUILD_APPS=ON",
+                "BUILD_TESTING=OFF",
+                "NINFER_BUILD_BENCHMARKS=OFF",
+                "NINFER_CUDA_PRUNE_PTX=OFF"
+              ],
+              "release_archive": {
+                "file": "ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-bd9571385781.tar.gz.001",
+                "version": "2026-12-06.2",
+                "url": "https://github.com/iamwavecut/ninfer-all/releases/download/2026-12-06.2/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-bd9571385781.tar.gz.001",
+                "bytes": 1417311320,
+                "sha256": "1d5692a4bcb8849a8768ca4a2ec0b6bcd807226ffdb9c7ff5d97681b87bad1a1",
+                "ci_run": 47617841892,
+                "ci_artifact": 15974439424
+              },
+              "shared_dependencies": {
+                "libcublas.so.13": "59dd485de6657bc8e1ff5f0f73de74c15f5a3e4648747e2288e342da1f60866c",
+                "libcublasLt.so.13": "a1821093b6b29ff871a07532071f3eaf6996d549d54f53235763abc12b8ad19f",
+                "libcudart.so.13": "2343f805dcb41c718bbfe0b70342881ed2599c95f6575ed03f2fc33e18e1fc81"
+              },
+              "application_profile_sha256": "796cb3ddab8cd0f16419f89eae258cd2c6d52c672257f28aa5e4d3ee42d164b5",
+              "tested_compat_libraries": {
+                "ld-linux-x86-64.so.2": "8642358c60bdf4579911381070c69cc7b1a447809b73d483ce799c4421609d21",
+                "libc.so.6": "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662",
+                "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+                "libmvec.so.1": "cd2f99df70ed0fa44f79bd6322396180d19eaa1fb527b1b6e2aec9cdfc034d9d",
+                "libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+                "librt.so.1": "7b7b84d1aedda0e0b2bdfc68844362782132180b8f02be1300e21e77572e514b",
+                "libdl.so.2": "295fa521a03cd2faa99974f378c9e23dd622021ec7d32bcad4f8ea61aec8a872",
+                "libresolv.so.2": "4e4dacbfc4a346b8ec1ac2a5ebed3899a00352824a3b6a703ff695053c7c1078",
+                "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+                "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+              },
+              "tested_binary_sha256": "a1b991be158c83bef18bd5881c3a89ae63c1ae930c996abda7711c6873173c74",
+              "tested_runtime_sha256": "95a220b0461685814b330f7b0b278d18d8a109f78aa70c041f683e2fcf3b09e5",
+              "measured_builder": {
+                "origin": "independent Linux x86_64 CPU builder",
+                "toolchain_sha256": "9c798c768df2024b96b3283fc98a86c1bfa5191345626a95a57b68afea4ca6b7",
+                "compile_commands_sha256": "09dc960e53c95c3018dc9c6b95c748248c9905e3af1e30472194a0982cc38821",
+                "link_inputs": {
+                  "dav1d-1.5.4.tar.xz": "686616b7c69eb88d44459391ab25cac13b6647a3b288835c5784e71c1514a5c5",
+                  "ffmpeg-9.0.2.tar.xz": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
+                  "libcublas.so": "cd710a71a42ef6c062c0dbd8db82d555ec633dfdd7b698b10d9580feb0d93fb5",
+                  "libcublasLt.so": "6f8d48c2f4d4f7888622e3003c1c85efefcd7e164d4717252cd1ef810b59195a",
+                  "libcuda.so": "9dad01139581eb27fede9410c0e7112558cc518b36af2f7b73773fcb9d392a2d",
+                  "libdevice.10.bc": "93d6b5b9c8b284a2273b2b2578ac42c59b21c9091e1d35bb63a9b7f9072079dd",
+                  "libz.a": "155fcb952e6de6c12399d1d59d1700eec2ec76a623b1b26705cbaa46e5a26bca",
+                  "mbedtls-4.3.0.tar.bz2": "1c87cba094cb40f097ebe0eba440a74939b71dab4e1d0d566bc90749ff381d18"
+                },
+                "compiler_binaries": {
+                  "ar": "9f2eb27b6756f95554671cd6b2bf0440050c3e8a44e71eee28355e2a4a7b4dd4",
+                  "as": "21aff249b692b5c31a44007491f922dcb49f41323e362c57d2ada3f52eddb7f0",
+                  "c++": "3077fdd5df9810aff504a4421ca4ecad90e2ad232803133690b5c91dafad8e52",
+                  "cc": "f021fcde6053c591c6126212e640112e66a4417195c1ae6496fc4f5304d00990",
+                  "cc1": "5d1679131184e2de4435b426eb264bf13472fe026db8e5c6bc97445814e8e2f4",
+                  "cc1plus": "840b332fb62ec6f694ac77d91fe69ef7f80b0d69512ed89374af0ee7a506255d",
+                  "cicc": "09e8985466f43a5b9bb4db2fe41076da8a1a3dda380eec937eb65e7ef2e44863",
+                  "cmake": "710c154081c668ec68e081ce4bacb22a14306df9d86f42c0b86d63a6b817bb71",
+                  "cmake-link-editor": "9ad89f186afaae7c64e6a9d45f2516e1a41dd77cd9c47f6bb935ff1a5588c966",
+                  "collect2": "4d1f341ae5b763b513258ee2812422a45e063c30a2f1924a0cf63d3699f3a158",
+                  "cudafe++": "073ddcc393ccf3f161687dce87f1d72d8e562f1758f67543ca37420ae43d9fe7",
+                  "fatbinary": "f8e4c6fa0b6c8777c8d39e198d31954c6b2c562fff8b9da4551f122bb90196b5",
+                  "g++-driver": "1353e9bdd29a7295c7226bf6c63abccce056d8cac31f112e5cdbecc3f28c2769",
+                  "gcc-driver": "1b99826121ae6682a634e5efe09bd3e3df58ce58e0b28f849114ab5b89139c26",
+                  "ld": "e9ceb054c12207970f2726dfc07e9a66b411602748628baf27399f02a9bbb31b",
+                  "lto1": "7c9bdc474948b9127b5942f0f260ecc7067fb3afbb54fcbe2ddf598b9889edc8",
+                  "ninja": "5965527e09fe2b3787772aa4f711d6a36b393e7f2fcaa744a7a96c5a4ddf59cb",
+                  "nvcc": "b6c72825585cb3d64d8cead9b43c165afed0f0f672319416261a0df76e6d600c",
+                  "nvlink": "9b2cac6a15cf57f2db52da3931ec2b317ce67351f613c12689d579b46c46e2bf",
+                  "ptxas": "6f6a701573ac9f5c2409708b3b700cb9b2a0f11b13c20468153c13b597b2d6d3"
+                },
+                "runtime_dependencies": "official CUDA 13.4.3 release on the RTX workstation"
+              },
+              "source_state": "unmodified",
+              "source_tree": "d6f77a6b7def074b336233fa85a3adc6826ed28b",
+              "recipe_sha256": "6c7782d2a3cf3244416e48b29e652f11508b9d1c300a077aab1cdee38a0790b5"
+            }
+          },
+          "metrics": {
+            "prefill_tokens_per_second_p50": 3778.58,
+            "generation_tokens_per_second_p50": 177.4,
+            "native_prompt_seconds_p50": 34.6851,
+            "streamed_client_ttft_seconds": null
+          },
+          "verification": {
+            "corpus": "chat-audit",
+            "prompt_tokens": [
+              131061,
+              131056
+            ],
+            "output_tokens_per_request": 128,
+            "documents_passing": 2,
+            "independent_server_launches": 1,
+            "measured_requests": 2,
+            "cache_tokens": 0,
+            "scope": "Single user and two fresh documents on one RTX 5060 Ti. The context ceiling was the only configured change from the 32K DFlash2 recipe.",
+            "documents": [
+              {
+                "seed": 6138,
+                "rows": 6997,
+                "input_ids_sha256": "0fd11c746f98eaeb37b1b37aa1e6b7e0bd30a115a8a2cbacbd8ff0872314c222",
+                "output_ids_sha256": "67cb8b68fec04946acb3d3148129673ee99933c8ac9cfa15450d654437d4ee4a"
+              },
+              {
+                "seed": 6139,
+                "rows": 6995,
+                "input_ids_sha256": "0d152252b61762aa0bbd1b1d30f18d092756d7f23f4c4a1dc746ed4819da4ed7",
+                "output_ids_sha256": "acb10d1ae84083ad71e3428e08424c5efc59a6f9270b1320f6af561ee9e7705c"
+              }
+            ],
+            "sampled_resources_by_phase": {
+              "prefill": {
+                "samples": 71,
+                "peak_device_mib": 15135.3125,
+                "peak_system_ram_mib": 11090.457,
+                "mean_gpu_util_percent": 98.7855
+              },
+              "decode": {
+                "samples": 1,
+                "peak_device_mib": 15135.3125,
+                "peak_system_ram_mib": 10993.1953,
+                "mean_gpu_util_percent": 98.0
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

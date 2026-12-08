@@ -63,3 +63,19 @@ python scripts/bench_qwen4_focus.py
 ```
 
 The client performs a short warm-up, rebuilds the two rendered chat documents, checks their token IDs, and requests 128 fresh greedy tokens from each. It verifies both the retrieval marker and the exact generated IDs before printing native phase medians. Restarting the server and running the client again reproduces the two independent upstream launches in the published comparison.
+
+## Replay at 128K
+
+The same IQ1_S weights, BF16 cache, 4,096-token prefill chunk and DFlash2 settings served two fresh documents of **131,061 and 131,056 input tokens**. The server reserved 131,328 positions to leave room for the reply. Each document produced 128 greedy tokens and the correct reference with zero prompt tokens reused. One server launch yielded median **3,778.58 tok/s prefill**, **177.40 tok/s generation**, and **34.69 s** in the native prompt phase. Peak sampled total GPU memory was **14.78 GiB**. Decode was brief enough for only one sample wholly inside that phase. [128K recipe and phase measurements](../../configs/recommended/qwen4-131072-chat-audit.json)
+
+Use the build and weights above. Start the server in one terminal and run the client in another from the same checkout.
+
+```bash
+recipe=configs/recommended/qwen4-131072-chat-audit.json
+python scripts/replay_recommendation.py serve "$recipe" --quant UD-IQ1_S \
+  --objective balanced --assets ./models --executable ./qwen4-sm120a/ninfer-serve
+```
+
+```bash
+python scripts/bench_qwen4_focus.py --recipe configs/recommended/qwen4-131072-chat-audit.json
+```
