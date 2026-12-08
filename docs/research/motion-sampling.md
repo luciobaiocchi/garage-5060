@@ -28,6 +28,8 @@ We tested a different orthographic scene in which a cart travels behind a column
 
 We compared the same 33 generated frames in the old MJPEG intermediate with their exact positions in the published H.264 edit. The mean absolute grayscale difference was 2.79 on a 0–255 scale (36.29 dB PSNR). The repeated bright water texture is visible in the earliest available intermediate and in lossless model output from a separate short run. Delivery encoding changes pixels, but the river already has this appearance upstream. These measurements cover the published file before any social platform recompression.
 
+The 832 × 480 Q8 full take decoded to 161 frames at 16 fps. Sampling the 69 model frames took 313 s. The first VAE decode attempt exceeded available memory, then the runtime completed decoding with spatial and temporal tiling in 59 s. Compared with the decoded PNG sequence, the delivered film has a mean absolute difference of 2.04 grayscale levels at the 69 generated positions. In this take the hull clears the post, but its folds soften and the wake takes on two bright parallel lines near the end. We kept the original as the gallery film.
+
 ## Replay the full event-guided film
 
 Start in `experiments/pi-blender/motion` with `SPRING_BLEND` pointing to the saved spring scene and the local [generator environment](../../experiments/pi-blender/motion/README.md#from-a-plan-to-a-film) set. The example uses Q8_0 and a fresh output directory for each stage.
