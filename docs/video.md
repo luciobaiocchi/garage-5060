@@ -11,20 +11,21 @@ The closest published test for our first model comes from Hakattekara. On an RTX
 
 ## Replay the woodblock koi
 
-Krea 2 Turbo makes the first frame from a woodblock-print prompt. Wan takes that frame and animates the koi. Inspect its tail strokes against the reed stems and the ripples it leaves on the ivory paper. [Watch the film](https://luciobaiocchi.github.io/garage-5060/#video)
+Krea 2 Turbo makes the first frame from a woodblock-print prompt. Wan takes that frame and animates the koi. The viewpoint is the stone bank of a shallow pond. Light reflected from the surface crosses the fish’s back as its tail beats. [Watch the film](https://luciobaiocchi.github.io/garage-5060/#video)
 
-The finished clip runs **10.06 s** at **16 fps**. The koi turns and flexes its tail while dark rings form beneath it. The reeds fade during the shot. A vermilion color mask tracked the fish in all 161 frames, moving from a centroid of (240, 237) to (304, 193) pixels.
+The finished clip runs **10.06 s** at **16 fps**. A final compositing pass gently refracts the submerged scene and adds pale reflections that move independently of the fish. The red silhouette remains quite sharp in places.
 
-One RTX 5060 Ti 16 GB generated the first frame and video in **4 min 16 s** including model loading, live previews and MP4 encoding. Krea took 48.3 s and the Wan stage took 207.5 s. Peak sampled total GPU memory during Wan was 13.32 GiB. The making-of compresses the run by 12× and closes with three seconds of the finished film. It includes four Krea previews and ten Wan previews, captured as the models ran.
+One RTX 5060 Ti 16 GB generated the first frame and video in **4 min 19 s** including model loading, live previews and MP4 encoding. Krea took 50.3 s and the Wan stage took 208.7 s. These times cover generation through the first MP4 encode. The surface finish and sound mix run afterward. Peak sampled total GPU memory during Wan was 13.32 GiB. The making-of compresses the run by 12× and closes with three seconds of the finished film. It includes four Krea previews and ten Wan previews, captured as the models ran.
 
-Use the [pinned CUDA build](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti), FFmpeg with libx264, and aria2. The downloads total 8.27 GiB. The manifest pins the three upstream revisions and SHA-256 digests. Wan 2.2 TI2V-5B uses the Wan **2.2** VAE.
+Use the [pinned CUDA build](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti), FFmpeg with libx264, aria2, and Python with NumPy and SciPy for the surface finish. The downloads total 8.27 GiB. The manifest pins the three upstream revisions and SHA-256 digests. Wan 2.2 TI2V-5B uses the Wan **2.2** VAE.
 
 ```bash
 weights=./models/video
 mkdir -p "$weights"
 aria2c -c --check-integrity=true --auto-file-renaming=false -d "$weights" \
     -i configs/video/wan2.2-5b.aria2
-bash scripts/wan_video.sh "$weights" ./runs/stable-diffusion.cpp/build/bin/sd-cli runs/video/koi.mp4
+bash scripts/wan_video.sh "$weights" ./runs/stable-diffusion.cpp/build/bin/sd-cli runs/video/koi-wan.mp4
+python3 scripts/koi_surface.py runs/video/koi-wan.mp4 runs/video/koi.mp4
 ```
 
 The recipe uses 640 × 384 pixels, 161 frames at 16 fps, 20 Euler steps, CFG 6, flow shift 3 and seed 5060. It launches a fresh inference process for each clip. The output is an H.264 MP4 that opens in a browser.
@@ -48,7 +49,7 @@ To animate your regenerated PNG, export `GARAGE_WAN_FIRST_FRAME=runs/video/koi-i
 
 ### Add the water sounds
 
-The gallery edition adds a synthesized stereo current with seven soft ripples timed to turns in the koi’s silhouette. The silent Wan master and the making-of are also available. [Water edition](https://luciobaiocchi.github.io/garage-5060/video/koi-water.mp4) · [Silent master](https://luciobaiocchi.github.io/garage-5060/video/koi.mp4)
+The gallery edition adds a synthesized stereo current with eight soft ripples timed to turns in the koi’s silhouette. The silent film and the making-of are also available. [Water edition](https://luciobaiocchi.github.io/garage-5060/video/koi-water.mp4) · [Silent master](https://luciobaiocchi.github.io/garage-5060/video/koi.mp4)
 
 With NumPy, SciPy and FFmpeg installed, run the following commands after rendering the clip. The sound design uses a fixed random seed at 48 kHz. FFmpeg copies the original video stream.
 
