@@ -12,14 +12,7 @@ from urllib.parse import quote
 from replay_recommendation import select
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = (
-    "style.css",
-    "filters.js",
-    "plex-mono.ttf",
-    "plex-mono-OFL.txt",
-    "silkscreen.ttf",
-    "silkscreen-OFL.txt",
-)
+ASSETS = ("style.css", "filters.js")
 OBJECTIVES = ("prefill", "decode", "balanced")
 MODELS = {"qwen4": "Qwen4-35B-A3B", "inkling": "Inkling 2 Mini"}
 ENGINES = {"llama": "llama.cpp", "ninfer": "NInfer"}
@@ -73,6 +66,7 @@ def recipe_profiles(path):
                 "engine": engine_name,
                 "objectives": ", ".join(objectives),
                 "selection": group.get("selection", ""),
+                "metrics": profile.get("metrics", {}),
                 "path": path.relative_to(ROOT).as_posix(),
             }
 
@@ -90,23 +84,25 @@ def catalog():
 
 def result_row(result):
     quant = result["quant"]
-    columns = (
-        result["model"],
-        result["input"],
-        result["output"],
-        result["workload"],
-        WEIGHT_CLASSES.get(quant, "Custom format"),
-        result["engine"],
-        result["objectives"],
-    )
-    cells = [escape(str(value)) for value in columns]
-    if result["selection"] == "sole_valid_configuration":
-        cells[-1] += "<small>Sole valid configuration</small>"
-
+    metrics = result["metrics"]
+    prefill = metrics.get("prefill_tokens_per_second_p50")
+    decode = metrics.get("generation_tokens_per_second_p50")
+    prefill_text = "—" if prefill is None else f"{prefill:,.0f}"
+    decode_text = "—" if decode is None else f"{decode:,.1f}"
     recipe_url = quote(result["path"])
-    cells.append(f'<a href="{recipe_url}">JSON</a>')
-    contents = "".join(f"<td>{cell}</td>" for cell in cells)
-    return f'<tr data-format="{escape(quant)}">{contents}</tr>'
+    model = escape(result["model"])
+    workload = escape(result["workload"])
+    objectives = escape(result["objectives"])
+    sole = " Sole valid configuration." if result["selection"] == "sole_valid_configuration" else ""
+    return (
+        f'<tr data-format="{escape(WEIGHT_CLASSES.get(quant, ""))}">'
+        f'<td><details><summary>{model}</summary>'
+        f'<p class="settings">{result["input"]:,} input tokens · {result["output"]:,} output tokens<br>'
+        f'{workload} · {objectives}.{sole}</p></details>'
+        f'<small>{escape(result["engine"])} · {escape(quant)}</small></td>'
+        f'<td class="number">{prefill_text}</td><td class="number">{decode_text}</td>'
+        f'<td class="recipe-col"><a href="{recipe_url}" aria-label="{model} JSON recipe">JSON</a></td></tr>'
+    )
 
 
 def build(output):
@@ -114,11 +110,6 @@ def build(output):
     source = ROOT / "site"
     template = Template((source / "index.html").read_text(encoding="utf-8"))
     html = template.substitute(
-        count=len(rows),
-        qwen_formats=" and ".join(WEIGHT_CLASSES[q] for q in ("UD-IQ1_S", "UD-IQ4_XS")),
-        inkling_formats=" and ".join(WEIGHT_CLASSES[q] for q in ("UD-Q2_K_XL", "UD-IQ4_XS")),
-        browse_target="#results" if rows else "#coverage-title",
-        browse_label="Browse configurations" if rows else "Browse models",
         filters_hidden="" if rows else "hidden",
         empty_hidden="hidden" if rows else "",
         results="\n".join(map(result_row, rows)),

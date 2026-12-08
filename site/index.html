@@ -3,120 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#20130c">
-  <meta name="description" content="Reproducible local inference benchmarks for one RTX 5060 Ti 16 GB.">
-  <title>Garage 5060 · Local inference benchmarks</title>
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="Chat benchmarks, voice recipes and image tests for a GeForce RTX 5060 Ti with 16 GB of VRAM.">
+  <title>Garage 5060 · Local inference</title>
   <link rel="stylesheet" href="style.css">
   <script src="filters.js" defer></script>
 </head>
 <body>
-  <header class="masthead wrap">
-    <a class="brand" href="./">GARAGE <span>5060</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#results">Results</a>
-      <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Methodology</a>
-      <a href="https://github.com/luciobaiocchi/garage-5060">GitHub</a>
-    </nav>
-  </header>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="page">
+    <header class="masthead">
+      <a class="brand" href="./">Garage 5060</a>
+      <nav aria-label="Main navigation">
+        <a href="#results">Benchmarks</a>
+        <a href="#workflows">Guides</a>
+        <a href="https://github.com/luciobaiocchi/garage-5060">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
 
-  <main>
-    <section class="hero wrap">
-      <div>
-        <p class="eyebrow">GeForce RTX 5060 Ti 16 GB</p>
-        <h1>Local inference on one GPU</h1>
-        <p class="lead">
-          Find the engine, weights and launch settings used to run Qwen4 and Inkling 2 Mini
-          with 16 GB of VRAM. Download a recipe to reproduce the benchmark.
-        </p>
-        <a class="primary" href="$browse_target">$browse_label</a>
-      </div>
-      <figure class="bench-figure">
-        <div class="hero-art">
-          <img class="hero-logo" src="garage-5060.png" width="1774" height="887"
-               alt="Garage 5060, a pixel-art graphics card with a four-blade fan as its final zero">
+    <main id="main">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Local inference<br>on the <em>5060 Ti.</em></h1>
+          <p>Reproducible benchmarks and model recipes for a single 16 GB graphics card.</p>
         </div>
-        <figcaption class="bench-caption">
-          <strong class="bench-title">Reference test bench</strong>
-          <dl class="bench-readings">
-            <div>
-              <dt>GPU power limit</dt>
-              <dd>180 W</dd>
-            </div>
-            <div>
-              <dt>PCIe under load</dt>
-              <dd>3.0 ×8</dd>
-            </div>
-            <div>
-              <dt>32K verification</dt>
-              <dd>2 fresh chats per model</dd>
-            </div>
-          </dl>
-        </figcaption>
-      </figure>
-    </section>
+        <img src="garage-5060.png" width="1774" height="887" alt="Garage 5060 graphics card logo">
+      </section>
 
-    <section class="coverage wrap" aria-labelledby="coverage-title">
-      <h2 id="coverage-title">Model coverage</h2>
-      <p class="coverage-note">
-        Start with the Qwen4 baseline at 8K or replay one of the verified single-user profiles at 32K.
-      </p>
-      <ul class="model-list">
-        <li class="model-row">
-          <h3>Qwen4-35B-A3B</h3>
-          <p class="weight-option">Weight options <strong>$qwen_formats</strong></p>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/configs/library/qwen4-5060.json">8K baseline config</a>
-        </li>
-        <li class="model-row">
-          <h3>Inkling 2 Mini</h3>
-          <p class="weight-option">Weight options <strong>$inkling_formats</strong></p>
-          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md#long-context-selection">Benchmark protocol</a>
-        </li>
-      </ul>
-    </section>
-
-    <section id="results" class="results wrap">
-      <header class="results-heading">
-        <h2>Recommended configurations</h2>
-        <span class="profile-count">Published profiles · $count</span>
-      </header>
-      <p class="selection-guide">
-        <b>Prefill</b> for faster prompt processing. <b>Decode</b> for faster generation.
-        <b>Balanced</b> for the strongest trade-off between the two.
-      </p>
-      <div class="empty" $empty_hidden>
-        <strong>No benchmark recipes published yet.</strong>
-        <p>Each published profile will include the engine, weight format and settings used for the run.</p>
-        <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Read the protocol</a>
-      </div>
-      <div $filters_hidden>
-        <form id="filters" hidden role="search">
-          <label for="query">Search profiles</label>
-          <input id="query" type="search" placeholder="Model, engine, weight format…">
-        </form>
+      <section id="results" aria-labelledby="results-title">
+        <div class="section-head">
+          <h2 id="results-title">Chat benchmarks</h2>
+          <form id="filters" hidden role="search">
+            <label for="query" class="visually-hidden">Search profiles</label>
+            <input id="query" type="search" placeholder="Search profiles…" aria-controls="profiles">
+          </form>
+        </div>
         <p id="match-count" role="status" hidden></p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Recommended configuration table">
-          <table>
+        <p $empty_hidden>No chat profiles have been published yet.</p>
+        <div $filters_hidden>
+          <table id="profiles" aria-labelledby="results-title">
             <thead>
               <tr>
-                <th scope="col">Model</th>
-                <th scope="col">Input tokens</th>
-                <th scope="col">Output tokens</th>
-                <th scope="col">Workload</th>
-                <th scope="col">Weight format</th>
-                <th scope="col">Engine</th>
-                <th scope="col">Objectives</th>
-                <th scope="col">Recipe</th>
+                <th scope="col">Model and settings</th>
+                <th scope="col" class="number">Prefill <small>tok/s</small></th>
+                <th scope="col" class="number">Generation <small>tok/s</small></th>
+                <th scope="col" class="recipe-col">Recipe</th>
               </tr>
             </thead>
             <tbody>$results</tbody>
           </table>
+          <p class="note">Median single-user throughput. Expand a model for the workload and token budget.
+            <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/BENCHMARKS.md">Measurement protocol</a>
+          </p>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="wrap">
-    Garage 5060 · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md">Reproduce a profile</a>
-  </footer>
+      <section id="workflows" aria-labelledby="guides-title">
+        <h2 id="guides-title">Run a workflow</h2>
+        <ul class="guides">
+          <li><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/speech.md">
+            <strong>Voice</strong><span>Transcribe speech and synthesize English audio.</span><i aria-hidden="true">↗</i>
+          </a></li>
+          <li><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/image-smoke.md">
+            <strong>Images</strong><span>Try generation and editing with repeatable prompts.</span><i aria-hidden="true">↗</i>
+          </a></li>
+          <li><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/README.md#run-the-initial-qwen4-profile-at-8k">
+            <strong>Chat</strong><span>Start with Qwen4 at 8K or reproduce a 32K profile.</span><i aria-hidden="true">↗</i>
+          </a></li>
+        </ul>
+      </section>
+    </main>
+    <footer>
+      <span>RTX 5060 Ti 16 GB <span aria-hidden="true">·</span> Ryzen 5 3600 <span aria-hidden="true">·</span> 16 GB RAM</span>
+      <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/ROADMAP.md">Roadmap ↗</a>
+    </footer>
+  </div>
 </body>
 </html>
