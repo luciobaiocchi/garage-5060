@@ -1,4 +1,4 @@
-"""Render the stereo water foley for the 161-frame woodblock koi film."""
+"""Render the stereo water foley for the 161-frame koi films."""
 import argparse
 import wave
 
@@ -17,7 +17,11 @@ STROKES = (
 )
 
 
-def render():
+UNDERWATER_STROKES = ((3.0625, 0.25, 0.30), (5.25, 0.46, 0.42),
+                      (6.125, 0.51, 0.50), (8.4375, 1.0, 0.67))
+
+
+def render(strokes=STROKES):
     rng = np.random.default_rng(5060)
     t = np.arange(round(RATE * DURATION)) / RATE
 
@@ -41,7 +45,7 @@ def render():
             gains = np.array([np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2)])
             mix[offset:offset+n] += sound[:n, None] * gains
 
-    for start, strength, pan in STROKES:
+    for start, strength, pan in strokes:
         u = np.arange(round(RATE * 0.65)) / RATE
         lap = water_noise(len(u), 380, 2600)
         swell = (1 - np.exp(-u / 0.055)) * np.exp(-u / 0.16)
@@ -49,7 +53,7 @@ def render():
 
     # Brief, irregular bubble resonances in the current and in each small wake.
     arrival = list(rng.uniform(0, DURATION, 390))
-    for start, strength, _ in STROKES:
+    for start, strength, _ in strokes:
         arrival.extend(start + rng.exponential(0.11, round(35 * strength)))
     u = np.arange(round(RATE * 0.055)) / RATE
     for start in arrival:
@@ -66,7 +70,8 @@ def render():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("wav", help="destination stereo WAV")
+    parser.add_argument("--underwater", action="store_true", help="use cues from the submerged camera shot")
     args = parser.parse_args()
     with wave.open(args.wav, "wb") as audio:
         audio.setparams((2, 2, RATE, 0, "NONE", "not compressed"))
-        audio.writeframes((np.clip(render(), -1, 1) * 32767).round().astype("<i2").tobytes())
+        audio.writeframes((np.clip(render(UNDERWATER_STROKES if args.underwater else STROKES), -1, 1) * 32767).round().astype("<i2").tobytes())

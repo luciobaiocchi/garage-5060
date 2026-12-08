@@ -9,9 +9,26 @@ The closest published test for our first model comes from Hakattekara. On an RTX
 | Wan 2.2 image-to-video | A 5060 Ti owner with 32 GB of system RAM reported 195.60 s from cold and 162.93 s on the second run for 81 frames at 480 × 480 with FP8 weights and a four-step LoRA. At 1280 × 720, the same user reported 740.69 s. [User's settings and timings](https://www.reddit.com/r/comfyui/comments/1r37x22/how_long_does_your_pc_take_to_render_a_480x480/) | Start with **TI2V-5B Q5_K_M**. It uses a single diffusion checkpoint and supports animating an existing image. The published timings describe a different Wan workflow. [Wan model card](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
 | LTX-2.3 distilled | A 5060 Ti owner with 64 GB of system RAM logged 11 min 49 s for a 20 s, 1600 × 896 clip with a Q8 distilled checkpoint and a two-stage workflow. Another reported about three minutes for a ten-second Q4 clip with the same GPU and 64 GB RAM. [Two-stage run](https://www.reddit.com/r/comfyui/comments/1rmexzd/ltx23_5060_ti_16_gb_performance_test/) · [Q4 report](https://www.reddit.com/r/StableDiffusion/comments/1rxtay2/optimised_ltx_23_for_my_rtx_3070_8gb_900x1600_20/) | A candidate for **synchronized audio and video**. Garage has 16 GB of system RAM, a quarter of those test machines. Verify loading, swap growth and time per clip locally before recommending it. [LTX model card](https://huggingface.co/Lightricks/LTX-2.3) |
 
+## Underwater camera study
+
+The camera sits near the gravel bed and looks through green water. Krea 2 Turbo generated the opening image at 960 × 576 with eight Euler steps, CFG 1 and seed 5067. The input was resized and centre-cropped to 832 × 480. [Keyframe prompt](assets/video/underwater-prompt.txt)
+
+Wan 2.2 TI2V-5B Q5_K_M rendered two sequences of 81 frames at 16 fps with the pinned UMT5 Q4_K_M encoder and Wan 2.2 VAE. Both sequences used 20 Euler steps, flow shift 3, CFG 6 and temporal VAE tiling. The first seed was 5060. The final decoded frame from that segment conditioned the second segment with seed 5068. The edit drops the repeated boundary frame, for a total of 161 frames (10.06 s). The water color and lighting come from the generated footage.
+
+Use the [pinned runtime and weights below](#replay-the-woodblock-koi). The replay starts from the [exact first frame](assets/video/underwater-input.png). The stereo edition uses the same water synthesis as the woodblock study, timed to the new movement.
+
+```bash
+bash scripts/wan_underwater.sh ./models/video ./runs/stable-diffusion.cpp/build/bin/sd-cli runs/video/underwater.mp4
+python3 scripts/koi_water.py --underwater runs/video/underwater.wav
+ffmpeg -i runs/video/underwater.mp4 -i runs/video/underwater.wav -map 0:v:0 -map 1:a:0 \
+    -c:v copy -c:a aac -b:a 160k -movflags +faststart runs/video/underwater-water.mp4
+```
+
+[Underwater film](https://luciobaiocchi.github.io/garage-5060/video/underwater-water.mp4) · [Making-of](https://luciobaiocchi.github.io/garage-5060/video/underwater-process.mp4)
+
 ## Replay the woodblock koi
 
-Krea 2 Turbo makes the first frame from a woodblock-print prompt. Wan takes that frame and animates the koi. The viewpoint is the stone bank of a shallow pond. Light reflected from the surface crosses the fish’s back as its tail beats. [Watch the film](https://luciobaiocchi.github.io/garage-5060/#video)
+Krea 2 Turbo makes the first frame from a woodblock-print prompt. Wan takes that frame and animates the koi. The viewpoint is the stone bank of a shallow pond. Light reflected from the surface crosses the fish’s back as its tail beats. [Watch the woodblock film](https://luciobaiocchi.github.io/garage-5060/video/koi-water.mp4)
 
 The finished clip runs **10.06 s** at **16 fps**. A final compositing pass gently refracts the submerged scene and adds pale reflections that move independently of the fish. The red silhouette remains quite sharp in places.
 
@@ -49,7 +66,7 @@ To animate your regenerated PNG, export `GARAGE_WAN_FIRST_FRAME=runs/video/koi-i
 
 ### Add the water sounds
 
-The gallery edition adds a synthesized stereo current with eight soft ripples timed to turns in the koi’s silhouette. The silent film and the making-of are also available. [Water edition](https://luciobaiocchi.github.io/garage-5060/video/koi-water.mp4) · [Silent master](https://luciobaiocchi.github.io/garage-5060/video/koi.mp4)
+The woodblock sound edition adds a synthesized stereo current with eight soft ripples timed to turns in the koi’s silhouette. The silent film and the making-of are also available. [Water edition](https://luciobaiocchi.github.io/garage-5060/video/koi-water.mp4) · [Silent master](https://luciobaiocchi.github.io/garage-5060/video/koi.mp4)
 
 With NumPy, SciPy and FFmpeg installed, run the following commands after rendering the clip. The sound design uses a fixed random seed at 48 kHz. FFmpeg copies the original video stream.
 
