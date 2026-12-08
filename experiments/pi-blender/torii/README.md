@@ -17,3 +17,25 @@ The Blender command writes a scene, initial colour still, 129 depth images and a
 To evaluate a new route, point Pi's local staging extension at a fresh output file with `GRTX_BOAT_PLAN`. Load `plan.ts`, expose only `stage_boat`, and use the contents of `brief.txt`. Add the pinned Scenario blockout skill for the skill-assisted condition. Use the same endpoint, geometry tool and brief for the plain condition. Run `shot.py -- check` with the resulting waypoint file and an output directory to score it without rendering. See the [Pi and public skill setup](../README.md).
 
 The ray test samples eight points on the boat and counts how many are hidden by the left post or its base from the animated camera. A clearance warning means the conservative circular bound on the hull overlaps the circular bound on either post. It flags a possible collision. The crossing test checks when the centre moves through the gate plane between the posts. These measurements apply to Blender geometry.
+
+## Extend the take into spring
+
+The spring version keeps the accepted five-waypoint route and adds two seconds of travel along its final tangent. The supervisor added a flowering tree on the right bank and a displaced water surface with moving ripples. The scene and motion guide use 161 frames at 608 × 352 and 16 fps. The first shot remains reproducible with the original commands above.
+
+Use the same Blender binary, sd-cli build, Wan VACE v3 checkpoint, text encoder and Wan 2.1 VAE as for the original. Set the five executable and weight paths first, then run from this directory.
+
+```bash
+export GRTX_BLENDER SD_CLI VACE_GGUF UMT5_GGUF WAN21_VAE
+spring=$(mktemp -d)
+./render-spring.sh "$spring"
+```
+
+The script saves the Blender scene, initial still, audit, depth sequence and silent film. To encode a synchronized 720p split-screen, render the colour guide from the saved scene and run the FFmpeg export. The tested host had Fontconfig and Liberation fonts installed.
+
+```bash
+mkdir -p "$spring/color"
+"$GRTX_BLENDER" -b "$spring/torii.blend" -t 3 --python-exit-code 1 \
+    --python-expr 'import bpy; bpy.context.scene.cycles.samples=3; bpy.context.scene.cycles.use_denoising=False' \
+    -o "$spring/color/frame_####" -F PNG -a
+./share-spring.sh "$spring"
+```
