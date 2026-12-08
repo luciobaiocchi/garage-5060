@@ -31,6 +31,17 @@ The released fixtures have 38 conversation, 98 structured and 19 prose input tok
 
 The Basalt author reported up to 334 tok/s for structured output and 172 tok/s for conversation on a 5060 Ti. A second user reported 7,057 tok/s at `pp16384` and 398, 172 and 152 tok/s for structured, conversation and prose on a 5060 Ti 16 GB with 128 GB of quad-channel DDR4-3200. The local comparison records this workstation’s own observations separately. [Author’s report](https://www.reddit.com/r/LocalLLaMA/comments/1ydxtgx/basalt_070_qwen435ba3b_up_to_1099_toks_struct/) · [Community hardware and results](https://www.reddit.com/r/LocalLLaMA/comments/1ydxtgx/comment/19tp3f88nfw3m/)
 
+## Published Qwen4 context lengths
+
+| Project | Hardware | What the benchmark measures |
+| --- | --- | --- |
+| [NInfer RTX 4090 fork](https://github.com/spk-c/ninfer-all-rtx4090#locked-vs-unlocked-gpu--prefill-tokenss) | RTX 4090 | Prompt and decode throughput at 16K, 64K, 128K and 200–204K input. The project identifies changes in prompt, chunk size and runtime across columns. |
+| [NInfer upstream](https://github.com/iamwavecut/ninfer-all/blob/master/docs/qwen4-35b-a3b.md) | RTX 3090, 4090 and 5090 | Qwen4 sweeps reach 1,048,098 actual prompt tokens, with expert placement and drafting identified per run. |
+| [Aktor Lab’s Basalt measurements](https://github.com/aktor-lab/Qwen4-Basalt-NVFP4/blob/main/receipts/rtx5060ti-16gb-interactive-20261204/RESULTS.md) | One RTX 5060 Ti 16 GB | 8,192, 32,768 and 131,072 input tokens. At 131,072 the coding task generated 400 tokens at 103.12 tok/s with MTP and 64.50 tok/s without drafting. |
+| [llama.cpp CUDA PR 33682](https://github.com/ggml-org/llama.cpp/pull/33682) | One RTX 5060 Ti 16 GB | Q4_K_M decode measured over 128 output tokens with 0, 16K, 32K and 64K tokens prefilled. The 128K figure in the same report measures memory allocation. |
+
+Garage uses a single-user reference-retrieval task. Weight precision, memory placement, prompt content, output length and speculative acceptance all affect comparisons across these reports.
+
 ## Resource use and latency by phase
 
 On Linux the public benchmark clients observe the local server and write one aggregate JSON per execution to volatile storage. Pass `--server-pid` if the server PID is hidden from the listener lookup. The sampler reads the NVIDIA driver through NVML and Linux process counters through procfs. It starts at 200 ms after a phase change, uses 0.5–2 s during stable active work and 6 s during stable idle periods. It briefly increases the sampling frequency near the first-token time observed on preceding requests. Phase attribution uses the actual events and timings.
