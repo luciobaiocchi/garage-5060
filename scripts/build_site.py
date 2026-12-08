@@ -149,7 +149,8 @@ def build(output):
                  "underwater.mp4", "underwater-water.mp4", "underwater.webp", "underwater-process.mp4",
                  "torii-comparison.mp4", "torii.mp4", "torii-poster.webp", "garage-5060-through-the-torii.mp4",
                  "spring.mp4", "spring-poster.webp", "garage-5060-cherry-tree.mp4",
-                 "motion-closeup.mp4", "motion-precision.mp4"):
+                 "motion-closeup.mp4", "motion-precision.mp4",
+                 "spring-event-guided-480p.mp4", "spring-event-guided-480p.webp"):
         shutil.copyfile(ROOT / "docs/assets/video" / name, video / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
