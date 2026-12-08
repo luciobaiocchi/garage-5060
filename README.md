@@ -22,6 +22,8 @@ Each model retrieved the requested reference in two independent chats with about
 
 Qwen's native prompt processing took 8.04 s. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
 
+For higher-precision Qwen weights, the [four-bit coding profile](docs/qwen4-iq4.md) runs UD-IQ4_XS in llama.cpp with an 8K context and host offload.
+
 ## Local speech
 
 Whisper large-v3-turbo transcribed six minutes of English speech in 7.45 seconds on the GPU. Parakeet took 14.31 seconds on the CPU and made 18 word errors versus Whisper’s 29 across 943 reference words. With Qwen resident at 8K, all four STT/TTS pairs transcribed the same short question and returned a spoken answer. A complete warm turn took 0.61–0.71 seconds, depending on the pair. [Run the voice profiles and replay the measurements](docs/speech.md)
