@@ -22,10 +22,8 @@ jobs:
           persist-credentials: false
       - name: Build website
         run: python3 scripts/build_site.py dist
-      - name: Check browser scripts
-        run: |
-          node --check dist/board.js
-          node --check dist/filters.js
+      - name: Check search script
+        run: node --check dist/filters.js
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist

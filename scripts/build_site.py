@@ -14,9 +14,7 @@ from replay_recommendation import select
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = (
     "style.css",
-    "board.js",
     "filters.js",
-    "pcb-macro.webp",
     "plex-mono.ttf",
     "plex-mono-OFL.txt",
     "silkscreen.ttf",
