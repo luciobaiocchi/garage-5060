@@ -3,9 +3,25 @@ const cues = document.querySelector(".shot-cues");
 
 if (shot && cues && shot.canPlayType("video/mp4")) {
   let selectedTime;
+  let buffering = false;
 
-  function showFrame() {
-    if (selectedTime === undefined) return;
+  async function showFrame() {
+    if (selectedTime === undefined || buffering) return;
+    // A basic static server can return the whole MP4 without supporting byte ranges.
+    if (!shot.currentSrc.startsWith("blob:") &&
+        (!shot.seekable.length || shot.seekable.end(shot.seekable.length - 1) < selectedTime)) {
+      buffering = true;
+      try {
+        const response = await fetch(shot.currentSrc);
+        if (!response.ok) throw new Error("Film unavailable");
+        shot.src = URL.createObjectURL(await response.blob());
+      } catch {
+        location.assign(cues.querySelector(`a[href$="#t=${selectedTime}"]`).href);
+      } finally {
+        buffering = false;
+      }
+      return;
+    }
     shot.currentTime = selectedTime;
     selectedTime = undefined;
   }
