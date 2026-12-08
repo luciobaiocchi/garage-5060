@@ -1,15 +1,40 @@
 #!/usr/bin/env bash
-# Use a new output directory. SD_CLI, VACE_GGUF, UMT5_GGUF and WAN21_VAE are paths to local files.
+# Use a fresh directory. All executable and model paths are local.
 set -euo pipefail
 out=${1:?Supply an output directory}
 src=$(cd "$(dirname "$0")" && pwd)
-mkdir -p "$out/depth"
+mkdir -p "$out/depth" "$out/probe-depth"
+out=$(cd "$out" && pwd)
+reference=${GRTX_LOOK_REFERENCE:-"$src/spring-reference.png"}
+test -s "$reference"
 "${GRTX_BLENDER:?}" -b -t 4 --python-exit-code 1 -P "$src/shot.py" -- spring-render "$src/selected.json" "$out"
-test -s "$out/depth/frame_0160.png"
-prompt='Naturalistic live action film of a small ivory origami paper boat on a shallow clear stream at a Japanese shrine in spring. A single flowering cherry tree grows on the far right bank, with a gnarled trunk, spreading branches of pale pink blossom, and a wooded slope receding into soft haze. A weathered vermilion torii stands in the stream. The camera looks slightly down at the current. Through the uneven translucent water you can see submerged brown pebbles, shifting caustics and broken rippling reflections of the gate and cherry branches. One cream paper boat glides behind the left post, reappears between the posts and approaches the lens, parting the current with a fine V-shaped wake. Unbroken natural motion, soft neutral daylight, muted natural colours, documentary cinematography.'
-negative='CGI, render, videogame, miniature plastic toy, illustration, smooth pond, opaque solid green water, glossy mirror surface, artificial hedges, spherical bushes, plastic blossoms, oversaturated magenta, floating above water, giant boat, second boat, extra gate, titles, edits'
-"${SD_CLI:?}" -M vid_gen --diffusion-model "${VACE_GGUF:?}" --t5xxl "${UMT5_GGUF:?}" --vae "${WAN21_VAE:?}" \
-    --control-video "$out/depth" --video-frames 161 --fps 16 -W 608 -H 352 \
-    --temporal-tiling --steps 18 --cfg-scale 6 --sampling-method euler --flow-shift 8 \
-    -s 5062 -p "$prompt" -n "$negative" -o "$out/spring.avi"
-ffmpeg -nostdin -loglevel error -i "$out/spring.avi" -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$out/spring.mp4"
+python3 - "$out/audit.json" <<'PY'
+import json
+import sys
+with open(sys.argv[1]) as file:
+    audit = json.load(file)
+if not (audit["in_frame"] and audit["reappears"] and audit["crossing_frames"]
+        and audit["ends_toward_camera"] and audit["clearance_warnings"] == 0):
+    sys.exit("Review the Blender path before running Wan.")
+PY
+
+prompt='Daylight photograph of a Japanese shrine in spring. Soft sky, a vermilion torii gate, a flowering cherry on the far right bank, moss and distant green woodland. Clear shallow water reveals small river pebbles beneath soft moving silvery reflections. A little ivory origami boat glides behind the left post, reappears between the gateposts, and approaches the camera with a delicate wake. Quiet natural light, realistic materials, slow continuous shot.'
+negative='cuts, illustration, plastic toy, solid water, duplicate boat, titles'
+generate() {
+    local frames=$1 depth=$2 prefix=$3
+    "${SD_CLI:?}" -M vid_gen --diffusion-model "${VACE_GGUF:?}" --t5xxl "${UMT5_GGUF:?}" --vae "${WAN21_VAE:?}" \
+        --control-video "$depth" -i "$reference" --video-frames "$frames" --fps 16 -W 608 -H 352 \
+        --temporal-tiling --steps 16 --cfg-scale 6 --sampling-method euler --flow-shift 8 \
+        -s 5061 -p "$prompt" -n "$negative" -o "$prefix.avi"
+    ffmpeg -nostdin -loglevel error -i "$prefix.avi" -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$prefix.mp4"
+}
+
+for ((frame=0; frame<=32; frame++)); do
+    printf -v source_frame 'frame_%04d.png' "$((frame * 5))"
+    printf -v probe_frame 'frame_%04d.png' "$frame"
+    ln -s "$out/depth/$source_frame" "$out/probe-depth/$probe_frame"
+done
+generate 33 "$out/probe-depth" "$out/preview"
+python3 "$src/../review_preview.py" "$out/preview.mp4" --reference "$reference" --gate | tee "$out/preview-review.json"
+generate 161 "$out/depth" "$out/spring"
+python3 "$src/../review_preview.py" "$out/spring.mp4" --reference "$reference" --gate | tee "$out/final-review.json"
