@@ -1,6 +1,6 @@
 # A Blender toolset a local model can use
 
-Implementation proposal for the RTX 5060 Ti. The tool names below are draft interfaces. The existing GRTX command is `grtx run chat`. [Research and model shortlist](local-blender-video.md)
+Implementation proposal for the RTX 5060 Ti. The tool names below are draft interfaces. The existing GRTX command is `grtx run chat`. [Research and model shortlist](local-blender-video.md) · [Pi and direct GRTX pilot](pi-blender-pilot.md)
 
 ## Who does what
 
