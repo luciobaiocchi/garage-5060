@@ -15,6 +15,17 @@ Whisper was fastest for transcribing files. Parakeet made fewer word errors on t
 
 Single-user replay on 8 December 2026. Each transcription run processed 361.955 seconds of audio. The memory figures are sampled maxima during warm requests. Peak total GPU memory for Whisper, including the desktop, was 2,829 MiB. The CPU runs measured zero process VRAM. All four runs recorded zero swap use.
 
+## Listen to the same story
+
+Both CPU voices read the same [94-word English story](assets/speech/listening.txt). Listen for the pause before the question about the race and the timing of Nora’s final line. [Listen on the site](https://luciobaiocchi.github.io/garage-5060/#voice)
+
+| Voice | Finished recording | Time to synthesize | Listen |
+| --- | ---: | ---: | --- |
+| Kokoro · Sarah | 28.71 s | 9.98 s | [Kokoro WAV](assets/speech/kokoro-story.wav) |
+| Pocket TTS · Alba | 26.56 s | 11.38 s | [Pocket WAV](assets/speech/pocket-story.wav) |
+
+Each duration is one warm request on the Ryzen 5 3600, with a CPU build running in the background. Whisper FP16 and Parakeet INT8 independently recovered all 94 words from both recordings, ignoring punctuation and case. This checks intelligibility. You can compare the delivery by ear.
+
 ## Run a file through both models
 
 From the repository root on Linux with Python 3.12 and curl, create a virtual environment. For a CPU voice pipeline with the GPU available for a language model, install Parakeet TDT 0.6B v3 and Pocket TTS. The latter uses Kyutai's public English checkpoint and the included Alba voice embedding.
@@ -76,7 +87,7 @@ Synthesis uses four fixed sentences totaling 37 reference words after one warm-u
 
 ## Try the four voice pairs with Qwen
 
-Listen to the two stock voices asking the same question on the [Garage site](https://luciobaiocchi.github.io/garage-5060/#voice), or play the WAVs directly. [Kokoro sample](assets/speech/kokoro.wav) · [Pocket sample](assets/speech/pocket.wav)
+The short question used for the tandem test is available in both voices. [Kokoro question](assets/speech/kokoro.wav) · [Pocket question](assets/speech/pocket.wav)
 
 Garage generated both recordings locally. The Pocket sample uses the stock embedding derived from Alba MacKenna’s Casual voice recording. [Voice source](https://huggingface.co/kyutai/tts-voices#alba-mackenna) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
