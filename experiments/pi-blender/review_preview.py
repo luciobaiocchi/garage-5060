@@ -32,13 +32,16 @@ def review(video, reference):
     if reference is None:
         return {"status": "needs_reference", "reason": "Supply a colour still representative of the intended look."}
     probe = json.loads(run("ffprobe", "-v", "error", "-select_streams", "v:0",
-                           "-show_entries", "stream=duration:format=duration", "-of", "json", video))
-    duration = float(probe["streams"][0].get("duration") or probe["format"]["duration"])
+                           "-show_packets", "-show_entries", "packet=pts_time", "-of", "json", video))
+    times = sorted({float(p["pts_time"]) for p in probe.get("packets", []) if "pts_time" in p})
+    if not times:
+        raise ValueError("The clip has no timestamped video packets.")
     ref_dark, ref_hues = features(reference, 0)
     samples = []
-    for fraction in (0, .25, .5, .75, .95):
-        time = duration * fraction
-        dark, hues = features(video, time)
+    indices = sorted({round((len(times) - 1) * fraction) for fraction in (0, .25, .5, .75, .95)})
+    for index in indices:
+        time = times[index] - times[0]
+        dark, hues = features(video, max(0, time - .000001))
         # Compare adjacent hue bins so small shifts around a bin edge stay together.
         gains = [sum((hues[j] - ref_hues[j]) for j in (i, (i+1) % 12)) for i in range(12)]
         dominant = max(range(12), key=gains.__getitem__)
