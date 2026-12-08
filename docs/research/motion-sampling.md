@@ -30,6 +30,22 @@ We compared the same 33 generated frames in the old MJPEG intermediate with thei
 
 The 832 × 480 Q8 full take decoded to 161 frames at 16 fps. Sampling the 69 model frames took 313 s. The first VAE decode attempt exceeded available memory, then the runtime completed decoding with spatial and temporal tiling in 59 s. Compared with the decoded PNG sequence, the delivered film has a mean absolute difference of 2.04 grayscale levels at the 69 generated positions. In this take the hull clears the post, but its folds soften and the wake takes on two bright parallel lines near the end. We kept the original as the gallery film.
 
+## Does more weight precision help?
+
+[Watch all three probes on one clock](media/motion-precision.mp4)
+
+The same 33-frame crossing was generated on one RTX 5060 Ti 16 GB. The timer covers the runtime's sampling phase. Decode and export take additional time. Both 480p probes used the runtime's spatial and temporal VAE tiling fallback.
+
+| Diffusion weights | Native pixels | Sampling, 16 Euler steps | Model weight allocation reported by runtime |
+| --- | --- | ---: | ---: |
+| Q8_0 | 608 × 352 | 59.51 s | 2,260 MiB |
+| Q8_0 | 832 × 480 | 125.84 s | 2,260 MiB |
+| FP16 | 832 × 480 | 133.67 s | 4,112 MiB |
+
+At 480p the foreground pebbles separate more clearly, while the river still looks stippled and the background takes on a different exposure. The two 480p clips have nearly the same boat silhouette, reflective hot spot and tree. The FP16 version also adds parallel step-like edges across the water under the gate. On this seed, spending almost twice the diffusion weight memory bought no visible improvement in water realism. The allocations above exclude the text encoder, VAE and work buffers.
+
+For this shot we would keep Q8_0 and audition a different water and lighting reference, then compare a larger depth-conditioned model on the same short crossing. Wan lists 480p for VACE-1.3B and both 480p and 720p for VACE-14B. We have no 14B measurement on this card in this study. [Wan VACE model card](https://huggingface.co/Wan-AI/Wan2.1-VACE-14B#run-vace)
+
 ## Replay the full event-guided film
 
 Start in `experiments/pi-blender/motion` with `SPRING_BLEND` pointing to the saved spring scene and the local [generator environment](../../experiments/pi-blender/motion/README.md#from-a-plan-to-a-film) set. The example uses Q8_0 and a fresh output directory for each stage.
