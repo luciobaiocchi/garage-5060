@@ -119,6 +119,11 @@ def build(output):
     shutil.copyfile(ROOT / "docs/assets/garage-5060.png", output / "garage-5060.png")
     for name in ASSETS:
         shutil.copyfile(source / name, output / name)
+    audio = output / "audio"
+    audio.mkdir(exist_ok=True)
+    for voice in ("kokoro", "pocket"):
+        src = ROOT / "docs/assets/speech" / f"{voice}.wav"
+        shutil.copyfile(src, audio / src.name)
     for relative_path in sorted({row["path"] for row in rows}):
         destination = output / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)

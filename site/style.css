@@ -41,7 +41,7 @@ a:focus-visible, summary:focus-visible, input:focus-visible {
 }
 .masthead { padding-block: 1.1rem; border-bottom: 1px solid var(--ink); }
 .brand { font: bold 1.4rem/1.2 var(--display); letter-spacing: -.05em; }
-.masthead a, .guides a { text-decoration: none; }
+.masthead a, .guides li > a { text-decoration: none; }
 nav { gap: .3rem clamp(.8rem, 2.5vw, 2rem); }
 nav a, footer a { display: inline-flex; gap: .3em; align-items: center; min-height: 36px; font-size: .9rem; }
 nav a:hover, .guides a:hover strong { text-decoration: underline; }
@@ -95,10 +95,20 @@ summary:hover { color: var(--accent); }
 .note a { display: inline-block; }
 .guides { list-style: none; padding: 0; margin-top: 1.2rem; }
 .guides li { border-top: 1px solid var(--line); }
-.guides a { display: grid; grid-template-columns: minmax(7rem, .45fr) 1.5fr auto; align-items: baseline; gap: .2rem 1em; padding-block: .9rem; }
+.guides li > a { display: grid; grid-template-columns: minmax(7rem, .45fr) 1.5fr auto; align-items: baseline; gap: .2rem 1em; padding-block: .9rem; }
 .guides strong { font-weight: 650; }
-.guides span, footer { font-size: .9rem; color: var(--muted); }
+.guides li > a span, footer { font-size: .9rem; color: var(--muted); }
 .guides i { font-style: normal; color: var(--accent); }
+.voice-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .75rem 1.5rem;
+  max-width: 46rem;
+  margin: .25rem 0 1.25rem;
+}
+.voice-samples figcaption { grid-column: 1 / -1; color: var(--muted); font: italic 1rem/1.5 var(--display); }
+.voice-samples span { display: block; margin-bottom: .35rem; font-size: .82rem; }
+.voice-samples audio { display: block; width: 100%; }
 footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
 
 @media (max-width: 640px) {
@@ -115,8 +125,8 @@ footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
   td.number { font-size: 1rem; }
   td:first-child { overflow-wrap: anywhere; }
   td small, .settings { font-size: .77rem; }
-  .guides a { grid-template-columns: minmax(0, 1fr) auto; }
-  .guides span { grid-row: 2; }
+  .guides li > a { grid-template-columns: minmax(0, 1fr) auto; }
+  .guides li > a span { grid-row: 2; }
   .guides i { grid-row: 1; grid-column: 2; }
 }
 
