@@ -36,7 +36,7 @@ The server listens on `127.0.0.1:18084` and accepts one request at a time. This 
 
 ## Image generation and editing
 
-Use the pinned weights and four fixed image checks to compare object count, spatial relationships, lettering and a local color edit across FLUX and Qwen-Image. [Smoke tests and setup](docs/image-smoke.md)
+The Krea 2 Turbo profile uses four fixed prompts for object count, spatial relationships, lettering and a two-color linocut. [Smoke tests and setup](docs/image-smoke.md)
 
 ## Replay a long-context winner
 
@@ -55,7 +55,7 @@ Garage also develops NInfer kernel and runtime patches for this card. Changes ar
 
 ## Roadmap
 
-The next milestone is a local coding harness measured by issues resolved and time to a passing patch. The next media tests cover streaming speech and image editing with FLUX.2 klein 4B. The shortlist also covers video, personal archives, assistant tools and exploratory scientific workloads. [Roadmap](ROADMAP.md) · [Model shortlist and market evidence](docs/model-shortlist.md)
+The next milestone is a local coding harness measured by issues resolved and time to a passing patch. The next media tests cover streaming speech and image generation with Krea 2 Turbo. The shortlist also covers video, personal archives, assistant tools and exploratory scientific workloads. [Roadmap](ROADMAP.md) · [Model shortlist and market evidence](docs/model-shortlist.md)
 
 ## Benchmark website
 

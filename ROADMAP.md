@@ -2,7 +2,7 @@
 
 Garage 5060 targets one user running local AI on one RTX 5060 Ti with 16 GB of VRAM. Each recommended workflow should include a pinned configuration, an example input, a way to check the output, and a repeatable command.
 
-Start with the Qwen coding baseline. The next independent runs cover streaming speech recognition and image generation/editing with FLUX.2 klein 4B. Measure host RAM and swap as well as VRAM before trying a larger challenger. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
+Start with the Qwen coding baseline. The next independent runs cover streaming speech recognition and image generation with Krea 2 Turbo. Measure host RAM and swap as well as VRAM before trying a larger challenger. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
 
 The long-term audio and image goal is a replayable local assistant that listens, answers and speaks on one 16 GB card, alongside an image recipe with inspectable outputs, fixed prompts and a bounded host-memory footprint. The first milestone covers complete recordings and still images.
 
@@ -21,7 +21,7 @@ Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a referen
 | Workflow | Candidates to test | First replay and acceptance measure |
 | --- | --- | --- |
 | Speech to text | Whisper and Parakeet verified for files. Nemotron 3.5 ASR Streaming 0.6B next | Measure partial transcript delay and accuracy on live English audio. |
-| Image generation and editing | FLUX.2 [klein] 4B and Qwen-Image-2.1 | Generate from a fixed prompt and edit one region. Blind-rate the requested change and preservation of surrounding details. Record time, peak VRAM and swap. |
+| Image generation | Krea 2 Turbo Q4_K_M | Check object count, attribute binding, exact lettering and printmaking at one seed. Record wall time, peak VRAM and host memory. |
 | Vision and document reading | PaddleOCR-VL-1.8 for tables and Qwen3-VL-4B-Instruct for screenshots | Check the recovered table cells against a scanned page and verify a screenshot-assisted bug fix with a test. |
 | Speech synthesis and voice | Kokoro-82M and Pocket TTS verified for WAV output | Connect microphone, assistant and synthesis. Check intelligibility and time from end of speech to first audible reply. |
 | Video generation | Wan2.2-TI2V-5B and LTX-Video 2B 0.9.8 distilled | Animate the same source image at a common frame rate and resolution. Assess motion and consistency across frames, time per clip, RAM, VRAM and swap. |
