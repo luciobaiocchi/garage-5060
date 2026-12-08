@@ -10,15 +10,26 @@ parser.add_argument("report", type=Path)
 parser.add_argument("before", type=Path)
 parser.add_argument("after", type=Path)
 parser.add_argument("out", type=Path)
-parser.add_argument("--event", default="occlusion")
+window = parser.add_mutually_exclusive_group()
+window.add_argument("--event", help="Measured event type (defaults to occlusion).")
+window.add_argument("--frames", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                    help="Inspect this inclusive scene-frame interval instead of an event and its margins.")
 parser.add_argument("--index", type=int, default=0)
 args = parser.parse_args()
 r = json.loads(args.report.read_text())
-start, end = r["events"][args.event][args.index]
 samples = r["samples"]
 first = samples[0]["frame"]
-pad = r["thresholds"]["padding"]
-start, end = max(first, start-pad), min(samples[-1]["frame"], end+pad)
+if args.frames is not None:
+    start, end = args.frames
+    if not first <= start <= end <= samples[-1]["frame"]:
+        parser.error("Choose an interval inside the measured scene timeline.")
+else:
+    events = r["events"].get(args.event or "occlusion", [])
+    if not 0 <= args.index < len(events):
+        parser.error("No measured event at this index.")
+    start, end = events[args.index]
+    pad = r["thresholds"]["padding"]
+    start, end = max(first, start-pad), min(samples[-1]["frame"], end+pad)
 boxes = [s["subject_box"] for s in samples if start <= s["frame"] <= end and s["subject_box"]]
 if not boxes:
     parser.error("The subject has no visible camera projection in this interval.")
@@ -38,7 +49,7 @@ for path in inputs:
     if int(metadata["nb_read_packets"]) != len(samples) or abs(float(Fraction(metadata["avg_frame_rate"])-fps)) > .001:
         parser.error(f"{path} does not match the measured timeline.")
 filters = []
-for i, title in enumerate(("Blender visibility","Uniform sampling","Event-guided sampling")):
+for i, title in enumerate(("Blender visibility","Earlier take","Candidate take")):
     filters.append(f"[{i}:v]trim=start_frame={start-first}:end_frame={end-first+1},settb=1/({fps}),setpts=2*N,"
                    f"scale={width}:{height},crop={w}:{h}:{left}:{top},scale=320:-2,setsar=1,"
                    f"pad=iw:ih+32:0:32:color=0x171915,drawtext=text='{title}':fontsize=18:fontcolor=white:x=8:y=5[p{i}]")
