@@ -78,6 +78,8 @@ Synthesis uses four fixed sentences totaling 37 reference words after one warm-u
 
 Listen to the two stock voices asking the same question on the [Garage site](https://luciobaiocchi.github.io/garage-5060/#voice), or play the WAVs directly. [Kokoro sample](assets/speech/kokoro.wav) · [Pocket sample](assets/speech/pocket.wav)
 
+Garage generated both recordings locally. The Pocket sample uses the stock embedding derived from Alba MacKenna’s Casual voice recording. [Voice source](https://huggingface.co/kyutai/tts-voices#alba-mackenna) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 Prepare the Qwen assets and NInfer executable from the [32K build guide](../engine/ninfer/qwen4-32k.md). Start the voice profile in one terminal. It keeps DFlash2, device-resident experts and BF16 KV, and sets an 8,192-token context and a 512-token prefill chunk.
 
 ```bash
