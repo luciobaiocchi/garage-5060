@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5eb">
-  <meta name="description" content="Chat benchmarks, voice recipes, images and video for a GeForce RTX 5060 Ti with 16 GB of VRAM.">
+  <meta name="description" content="Run local chat with GRTX on an RTX 5060 Ti 16 GB. Compare measured profiles and explore the lab’s voice, image and video recipes.">
   <title>Garage 5060 · Local inference</title>
   <link rel="stylesheet" href="style.css">
   <script src="filters.js" defer></script>
@@ -27,7 +27,10 @@
         <div>
           <h1 id="page-title">Get everything out of your <em class="gpu">5060 Ti.</em></h1>
           <p>Build a creative lab at home with 16 GB of VRAM. See what one card can draw, animate, say and write. Each example comes with the model and settings to run it yourself.</p>
-          <a class="primary-link" href="#workflows">Explore the recipes <span aria-hidden="true">↓</span></a>
+          <div class="intro-links">
+            <a class="primary-link" href="#workflows">Explore the recipes <span aria-hidden="true">↓</span></a>
+            <a href="#grtx">Install GRTX</a>
+          </div>
         </div>
         <figure class="cover">
           <a href="images/print.webp"><img src="images/print.webp" width="1024" height="1024" fetchpriority="high" alt="Black bicycle in linocut with an orange sun on cream paper"></a>
@@ -58,6 +61,21 @@
             <a href="video/underwater.mp4">Silent film</a> · <a href="video/underwater-process.mp4">Making-of</a> · <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/video.md">Recipe ↗</a>
           </figcaption>
         </figure>
+      </section>
+
+      <section id="grtx" aria-labelledby="grtx-title">
+        <div class="section-head">
+          <h2 id="grtx-title">Chat with GRTX</h2>
+          <a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/guides.md#interactive-terminal-chat">Weights &amp; engine setup ↗</a>
+        </div>
+        <div class="grtx-install">
+          <p>Pick Qwen or Inkling in your terminal. Choose a context length and quantization to see the <a href="#results">measured prefill and generation speeds</a> before you load the model.</p>
+          <div>
+            <p class="install-requires">Linux · Python 3.11+ · pipx</p>
+            <pre><code>pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+grtx run chat</code></pre>
+          </div>
+        </div>
       </section>
 
       <section id="results" aria-labelledby="results-title">

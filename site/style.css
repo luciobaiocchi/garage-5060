@@ -51,7 +51,8 @@ h1 { font-size: clamp(3.2rem, 5.65vw, 5.7rem); font-weight: 790; line-height: .9
 h1 .gpu { white-space: nowrap; }
 h1 em { font: italic 1.06em/.96 var(--display); letter-spacing: -.075em; color: var(--accent); }
 .intro p { margin-top: 1.3rem; max-width: 45ch; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.17rem); }
-.primary-link { display: inline-flex; align-items: center; gap: 1.5rem; margin-top: 1.5rem; padding: .8rem 1.05rem; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 650; }
+.intro-links { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; margin-top: 1.5rem; }
+.primary-link { display: inline-flex; align-items: center; gap: 1.5rem; padding: .8rem 1.05rem; background: var(--ink); color: var(--paper); text-decoration: none; font-weight: 650; }
 .primary-link:hover, .primary-link:focus-visible { background: var(--accent); color: white; }
 .cover a, .gallery a { display: block; }
 .cover img, .gallery img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
@@ -67,6 +68,10 @@ h1 em { font: italic 1.06em/.96 var(--display); letter-spacing: -.075em; color: 
 main > section:not(.intro) { border-top: 1px solid var(--ink); padding-block: clamp(1.6rem, 3.5vw, 3rem); }
 h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 720; line-height: 1.06; letter-spacing: -.065em; }
 .section-head { margin-bottom: 1.25rem; }
+.grtx-install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem 2rem; }
+.grtx-install > p { max-width: 46ch; color: var(--muted); }
+.install-requires { margin-bottom: .4rem; color: var(--muted); font-size: .85rem; }
+.grtx-install pre { margin: 0; padding: .8rem 1rem; border-left: 2px solid var(--accent); background: #eeece2; font-size: .88rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 #query {
   width: 12.5rem;
   max-width: 100%;
@@ -121,6 +126,7 @@ footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
 }
 
 @media (max-width: 640px) {
+  .grtx-install { grid-template-columns: 1fr; }
   .short-film { grid-template-columns: 1fr; gap: .6rem; }
   .page { width: calc(100% - 2rem); }
   .masthead { padding-block: .65rem; }
