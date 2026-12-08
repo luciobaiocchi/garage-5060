@@ -7,9 +7,40 @@
 
 # Garage 5060
 
-Turn an RTX 5060 Ti into a home creative lab. Chat with a 35B model, compare two voices reading the same story, or turn a still image into a ten-second film. These recipes were measured on one **RTX 5060 Ti 16 GB, Ryzen 5 3600 and 16 GB of system RAM**.
+Run a local creative lab on one **RTX 5060 Ti 16 GB**. Use **GRTX** to chat with Qwen or Inkling from your terminal. Explore the gallery to hear two voices read the same story, inspect generated prints and watch a still image become a ten-second film. Every published benchmark here comes from the same card paired with a Ryzen 5 3600 and 16 GB of system RAM.
 
-[Explore the gallery and listen to the voices](https://luciobaiocchi.github.io/garage-5060/) · [Run Qwen](#run-the-initial-qwen4-profile-at-8k) · [Compare the 32K results](#verified-single-user-profiles-at-32k)
+[Install GRTX](#chat-in-the-terminal-with-grtx) · [Explore the gallery](https://luciobaiocchi.github.io/garage-5060/) · [Compare chat benchmarks](#verified-single-user-profiles-at-32k) · [Browse all workflows](#choose-a-workflow)
+
+## Chat in the terminal with GRTX
+
+On Linux with Python 3.11+, install the launcher from GitHub and open the picker.
+
+```bash
+pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+grtx run chat
+```
+
+Choose **model → input length → quantization** with **Tab** and **Enter**. As you browse, GRTX shows how fast each profile read the prompt and generated the reply on the lab card. To start a chat, set up the weights and engine for your chosen profile once, then select **Start chat**. [Model downloads and runtime setup](docs/guides.md#interactive-terminal-chat)
+
+<details>
+<summary>Inside the picker · Qwen at 128K</summary>
+
+```text
+GRTX   /   GARAGE 5060   /   CHAT
+Qwen4-35B-A3B  /  128K  /  UD-IQ1_S
+
+4/4   Launch
+  > Start chat
+
+RTX 5060 Ti 16 GB  /  measured medians
+128K  UD-IQ1_S  3,779 read / 177.4 gen tok/s
+NInfer (upstream SM120a)
+Prompt processing: 34.69 s
+```
+
+These medians come from two fresh chats, each with about 131,000 input tokens and 128 generated tokens. [Reproduce the 128K run](engine/ninfer/qwen4-32k.md#replay-at-128k)
+
+</details>
 
 <a href="https://luciobaiocchi.github.io/garage-5060/#video"><img src="docs/assets/video/underwater.webp" width="720" alt="A white and vermilion koi swimming over a gravel bed. Open the ten-second film."></a>
 
@@ -25,19 +56,6 @@ Turn an RTX 5060 Ti into a home creative lab. Chat with a 35B model, compare two
 | Animate a still | Wan 2.2 TI2V-5B generated **161 frames at 832 × 480** for the underwater film above. The recipe includes the starting frame and both prompts. | [Make the film](docs/video.md) |
 
 For a spoken assistant, all four transcription and synthesis pairings ran with Qwen resident at 8K. A warm turn on the same short recorded question took **0.61–0.71 s**, from submitting the audio file to receiving a complete spoken reply. [See the tandem measurements](docs/speech.md)
-
-## Chat in the terminal with GRTX
-
-Install the launcher from this repository and open its profile picker.
-
-```bash
-pipx install git+https://github.com/luciobaiocchi/garage-5060.git
-grtx run chat
-```
-
-Use **Tab** to browse the models, **Enter** to choose, then pick an input length and weight quantization. Each choice shows the prefill and generation rates measured on the lab card. Confirm **Start chat** to load the selected local runtime.
-
-The picker runs on Linux with Python 3.11+ and the standard curses module. Prepare the model weights and engine once using the linked profile guide. [Configure GRTX and model paths](docs/guides.md#interactive-terminal-chat)
 
 ## Run the initial Qwen4 profile at 8K
 
