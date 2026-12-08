@@ -45,3 +45,16 @@ ffmpeg -nostdin -i runs/video/koi-source.png -vf scale=640:384:flags=lanczos \
 ```
 
 To animate your regenerated PNG, export `GARAGE_WAN_FIRST_FRAME=runs/video/koi-input.png` before invoking the Wan replay. To enable the native live preview, export `GARAGE_WAN_PREVIEW_DIR=runs/video/preview`. The runtime replaces `wan-preview.avi` after every second denoising step. For the [making-of film](https://luciobaiocchi.github.io/garage-5060/video/koi-process.mp4), a file-close watcher copied each completed preview and recorded its elapsed time. The keyframe stage uses `--preview proj --preview-interval 2 --preview-path 'runs/video/key-%03d.png'`. Both stages show native latent projections, which are coarser than the final VAE output.
+
+### Add the water sounds
+
+The gallery edition adds a synthesized stereo current with seven soft ripples timed to turns in the koi’s silhouette. The silent Wan master and the making-of are also available. [Water edition](https://luciobaiocchi.github.io/garage-5060/video/koi-water.mp4) · [Silent master](https://luciobaiocchi.github.io/garage-5060/video/koi.mp4)
+
+With NumPy, SciPy and FFmpeg installed, run the following commands after rendering the clip. The sound design uses a fixed random seed at 48 kHz. FFmpeg copies the original video stream.
+
+```bash
+python3 scripts/koi_water.py runs/video/koi-water.wav
+ffmpeg -i runs/video/koi.mp4 -i runs/video/koi-water.wav \
+    -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k \
+    -movflags +faststart runs/video/koi-water.mp4
+```
