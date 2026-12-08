@@ -1,33 +1,30 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/garage-woodcut-dark.png">
-    <img src="docs/assets/garage-woodcut.png" width="320" alt="Garage 5060 woodblock logo with a graphics card fan and a vermilion sun">
+    <img src="docs/assets/garage-woodcut.png" width="224" alt="Garage 5060 woodblock logo with a graphics card fan and a vermilion sun">
   </picture>
 </p>
 
 # Garage 5060
 
-Run local models on a single GeForce RTX 5060 Ti with 16 GB of VRAM. Each Garage 5060 recipe identifies the exact weights, engine revision, launch settings and benchmark used on that card. The verified chat profiles run Qwen4 with NInfer and Inkling 2 Mini with llama.cpp. Voice profiles cover English file transcription and speech synthesis.
+Turn an RTX 5060 Ti into a home creative lab. Chat with a 35B model, compare two voices reading the same story, or turn a still image into a ten-second film. These recipes were measured on one **RTX 5060 Ti 16 GB, Ryzen 5 3600 and 16 GB of system RAM**.
 
-[Browse the benchmark site](https://luciobaiocchi.github.io/garage-5060/) · [Run Qwen4 at 8K](#run-the-initial-qwen4-profile-at-8k) · [Reproduce a 32K result](#verified-single-user-profiles-at-32k) · [Explore the CUDA patches](engine/ninfer/README.md) · [Roadmap](ROADMAP.md)
+[Explore the gallery and listen to the voices](https://luciobaiocchi.github.io/garage-5060/) · [Run Qwen](#run-the-initial-qwen4-profile-at-8k) · [Compare the 32K results](#verified-single-user-profiles-at-32k)
 
-## Verified single-user profiles at 32K
+<a href="https://luciobaiocchi.github.io/garage-5060/#video"><img src="docs/assets/video/underwater.webp" width="720" alt="A white and vermilion koi swimming over a gravel bed. Open the ten-second film."></a>
 
-Each model retrieved the requested reference in two independent chats with about 32,768 fresh input tokens and 128 generated tokens. Rates are medians on one card.
+*Below the surface* · Krea 2 Turbo made the opening frame. Wan 2.2 animated the koi in two passes. [Watch with water sounds](https://luciobaiocchi.github.io/garage-5060/#video) · [Watch the generation timelapse](https://luciobaiocchi.github.io/garage-5060/video/underwater-process.mp4)
 
-| Model and weights | Engine and KV cache | Prefill (tok/s) | Generation (tok/s) | Reproduce |
-| --- | --- | ---: | ---: | --- |
-| Qwen4-35B-A3B · UD-IQ1_S | NInfer upstream · DFlash2 · BF16 | 4,075 | 188.7 | [Build and run](engine/ninfer/qwen4-32k.md) · [Recipe](configs/recommended/qwen4-32768-chat-audit.json) |
-| Qwen4-35B-A3B · UD-IQ4_XS | llama.cpp · Q8_0 | 480 | 47.7 | [Build and run](docs/qwen4-iq4.md) · [Recipe](configs/recommended/qwen4-iq4-32768-chat-audit.json) |
-| Inkling 2 Mini · UD-IQ4_XS | llama.cpp · Q8_0 | 1,168 | 48.7 | [Set up the runtime](docs/guides.md#run-inkling-at-32k) · [Recipe](configs/recommended/inkling-32768-native-chat-audit.json) |
+## Choose a workflow
 
-Qwen’s native prompt processing took 8.04 s at IQ1 and 68.32 s at IQ4. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
+| I want to… | What ran on this machine | Try it |
+| --- | --- | --- |
+| Chat with a long document | Qwen4-35B-A3B generated **188.7 tok/s** with IQ1 weights and DFlash2 at 32K. Four-bit Qwen reached **47.7 tok/s** with host offload. | [Compare Qwen and Inkling](#verified-single-user-profiles-at-32k) |
+| Transcribe and speak | Whisper transcribed six minutes of English in **7.45 s** on the GPU. Parakeet took **14.31 s** on the CPU and made fewer errors on the same recordings. Kokoro and Pocket TTS both synthesize on CPU. | [Listen to both voices](https://luciobaiocchi.github.io/garage-5060/#voice) · [Run the speech recipes](docs/speech.md) |
+| Generate an image | Krea 2 Turbo drew the Garage woodblock in **21.5 s**. Four fixed prompts test counting, color and position, lettering, and printmaking. | [See the prints](https://luciobaiocchi.github.io/garage-5060/#images) · [Replay the prompts](docs/image-smoke.md) |
+| Animate a still | Wan 2.2 TI2V-5B generated **161 frames at 832 × 480** for the underwater film above. The recipe includes the starting frame and both prompts. | [Make the film](docs/video.md) |
 
-For higher-precision Qwen weights, the [four-bit coding profile](docs/qwen4-iq4.md) runs UD-IQ4_XS in llama.cpp with an 8K context and host offload.
-
-## Local speech
-
-Whisper large-v3-turbo transcribed six minutes of English speech in 7.45 seconds on the GPU. Parakeet took 14.31 seconds on the CPU and made 18 word errors versus Whisper’s 29 across 943 reference words. With Qwen resident at 8K, all four STT/TTS pairs transcribed the same short question and returned a spoken answer. A complete warm turn took 0.61–0.71 seconds, depending on the pair. [Run the voice profiles and replay the measurements](docs/speech.md)
+For a spoken assistant, all four transcription and synthesis pairings ran with Qwen resident at 8K. A warm turn on the same short recorded question took **0.61–0.71 s**, from submitting the audio file to receiving a complete spoken reply. [See the tandem measurements](docs/speech.md)
 
 ## Run the initial Qwen4 profile at 8K
 
@@ -38,13 +35,21 @@ python3 scripts/ninfer_profile.py fetch --models ./models
 python3 scripts/ninfer_profile.py serve --models ./models --profile baseline
 ```
 
-The server listens on `127.0.0.1:18084` and accepts one request at a time. This Docker profile uses an 8,192-token context. To reproduce the Qwen numbers in the table, follow the [32K source-build guide](engine/ninfer/qwen4-32k.md).
+The server listens on `127.0.0.1:18084` and accepts one request at a time. This Docker profile uses an 8,192-token context. To reproduce the Qwen numbers in the benchmark table below, follow the [32K source-build guide](engine/ninfer/qwen4-32k.md).
 
-## Image and video generation
+## Verified single-user profiles at 32K
 
-The Krea 2 Turbo profile uses four fixed prompts for object count, spatial relationships, lettering and a two-color linocut. [Smoke tests and setup](docs/image-smoke.md)
+Each profile recovered the requested reference in two fresh chats. Each chat used about 32,768 input tokens and generated 128 tokens. The table shows median throughput for one user. The two Qwen rows change both the weights and the engine.
 
-Wan 2.2 TI2V-5B animates a photographic underwater scene from a Krea 2 Turbo still. [Watch the clip](https://luciobaiocchi.github.io/garage-5060/#video) · [Replay the prompt](docs/video.md)
+| Model and weights | Engine and KV cache | Prefill (tok/s) | Generation (tok/s) | Reproduce |
+| --- | --- | ---: | ---: | --- |
+| Qwen4-35B-A3B · UD-IQ1_S | NInfer upstream · DFlash2 · BF16 | 4,075 | 188.7 | [Build and run](engine/ninfer/qwen4-32k.md) · [Recipe](configs/recommended/qwen4-32768-chat-audit.json) |
+| Qwen4-35B-A3B · UD-IQ4_XS | llama.cpp · Q8_0 | 480 | 47.7 | [Build and run](docs/qwen4-iq4.md) · [Recipe](configs/recommended/qwen4-iq4-32768-chat-audit.json) |
+| Inkling 2 Mini · UD-IQ4_XS | llama.cpp · Q8_0 | 1,168 | 48.7 | [Set up the runtime](docs/guides.md#run-inkling-at-32k) · [Recipe](configs/recommended/inkling-32768-native-chat-audit.json) |
+
+Qwen’s native prompt processing took 8.04 s at IQ1 and 68.32 s at IQ4. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
+
+For higher-precision Qwen weights, the [four-bit coding profile](docs/qwen4-iq4.md) runs UD-IQ4_XS in llama.cpp with an 8K context and host offload.
 
 ## Replay a long-context winner
 
@@ -59,15 +64,15 @@ The [run guide](docs/guides.md) covers weight verification, runtime setup and la
 
 ## Compare profiles
 
-Garage also develops NInfer kernel and runtime patches for this card. Changes are measured against upstream on identical weights and fresh prompts. The published Qwen profile uses the unmodified upstream engine. [CUDA patches and kernel benchmark](engine/ninfer/README.md) · [Full-model comparison protocol](BENCHMARKS.md#ninfer-engine-development) · [Compare the 8K Docker profiles](docs/guides.md#compare-the-8k-docker-profiles)
+Garage maintains a set of experimental NInfer CUDA patches. The 188.7 tok/s Qwen result above uses upstream NInfer. The patch notes include separate kernel timings and the procedure for comparing full-model runs on the same weights and fresh prompts. [CUDA patches](engine/ninfer/README.md) · [Measurement protocol](BENCHMARKS.md#ninfer-engine-development) · [Compare the 8K Docker profiles](docs/guides.md#compare-the-8k-docker-profiles)
 
 ## Roadmap
 
-The next milestone is a local coding harness measured by issues resolved and time to a passing patch. The next media tests cover streaming speech and image generation with Krea 2 Turbo. The shortlist also covers video, personal archives, assistant tools and exploratory scientific workloads. [Roadmap](ROADMAP.md) · [Model shortlist and market evidence](docs/model-shortlist.md)
+The next coding milestone is a local harness scored by issues resolved and time to a passing patch. For voice, the next target is latency from the end of a spoken question to the first audible reply. [Roadmap](ROADMAP.md) · [Model shortlist](docs/model-shortlist.md)
 
 ## Benchmark website
 
-Build the static site to browse the selected configurations and their downloadable recipes. [Build and preview](docs/guides.md#build-the-benchmark-website)
+The static site renders the published recipes and serves the image, audio and video examples. [Build and preview it locally](docs/guides.md#build-the-benchmark-website)
 
 ## Upstream
 
