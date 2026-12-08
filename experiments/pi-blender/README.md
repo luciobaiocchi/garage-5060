@@ -69,3 +69,5 @@ The Garage `local-shot-review` skill works alongside the public Scenario blockou
 ```
 
 For an unattended renderer, run `python3 review_preview.py preview.mp4 --reference look.png --gate`. Exit 0 means no sampled palette or exposure alert. Exit 3 means the reference is missing or a sample warrants review. Decode errors also exit nonzero. The script compares five times across the clip, flags a 30-percentage-point change in dark-pixel coverage or growth of a saturated hue band, and returns the evidence as JSON. Use a matching colour reference for stylized work. Inspect shape, material, temporal continuity and compliance with the director’s action separately. These thresholds are working heuristics from the pilot.
+
+For shots where movement matters, the [motion tools](motion/README.md) inventory the scene, measure subjects and obstacles in camera space, and plan where to generate every frame. [The crossing study](../../docs/research/motion-sampling.md) includes the synchronized mask and the two generated takes.
