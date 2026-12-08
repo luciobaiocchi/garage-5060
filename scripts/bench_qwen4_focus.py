@@ -1,4 +1,4 @@
-"""Replay the two independent chat inputs of the selected 32K Qwen4 profile."""
+"""Replay the two independent chat inputs of a measured Qwen4 DFlash2 profile."""
 import argparse
 import hashlib
 import json
@@ -14,14 +14,14 @@ def ids_digest(tokens):
     return hashlib.sha256(json.dumps(tokens, separators=(",", ":")).encode()).hexdigest()
 
 
-def measure(endpoint, checked):
+def measure(endpoint, checked, context=32768):
     warm = post(endpoint + "/tokenize", {
         "content": "Name the days of the week and describe one ordinary activity for each day.", "add_special": True})["tokens"]
     settings = dict(temperature=0, seed=6173, cache_prompt=False, return_tokens=True, stream=False)
     post(endpoint + "/completion", dict(settings, prompt=warm, n_predict=32))
     prefill, decode, elapsed = [], [], []
     for index, doc in enumerate(checked["documents"], 1):
-        _, ids, _, correct = prepare_document(endpoint, 32768, doc["seed"], "chat-audit", index, doc["rows"])
+        _, ids, _, correct = prepare_document(endpoint, context, doc["seed"], "chat-audit", index, doc["rows"])
         if ids_digest(ids) != doc["input_ids_sha256"]:
             raise ValueError(f"Chat input IDs differ for seed {doc['seed']}")
         result = post(endpoint + "/completion", dict(settings, prompt=ids, n_predict=128))
@@ -41,7 +41,8 @@ def measure(endpoint, checked):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:18087")
+    parser.add_argument("--recipe", type=Path, default=RECIPE, help="Qwen4 DFlash2 recipe with verified documents")
     a = parser.parse_args()
-    doc = json.loads(RECIPE.read_text())
+    doc = json.loads(a.recipe.read_text())
     checked = doc["quantizations"]["UD-IQ1_S"]["profiles"][0]["verification"]
-    print(json.dumps(measure(a.url.rstrip("/"), checked), indent=2))
+    print(json.dumps(measure(a.url.rstrip("/"), checked, doc["prompt_tokens_target"]), indent=2))
