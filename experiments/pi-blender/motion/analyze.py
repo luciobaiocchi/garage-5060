@@ -133,7 +133,9 @@ def main():
             if any(a.overlap(b) for a in hull_trees for b in post_trees):
                 events["mesh_intersection"].append(frame)
             trajectory.append(np.mean([tuple(o.evaluated_get(deps).matrix_world.translation) for o in subjects], axis=0))
-            samples.append({"frame": frame, "projected_pixels": coverage, "visible_pixels": int((silhouette & ~hidden).sum()),
+            y, x = np.where(silhouette)
+            bounds = [int(x.min()), int(y.min()), int(x.max()+1), int(y.max()+1)] if coverage else None
+            samples.append({"frame": frame, "projected_pixels": coverage, "subject_box": bounds, "visible_pixels": int((silhouette & ~hidden).sum()),
                             "hidden_fraction": fraction})
             rgb = np.stack((silhouette & ~hidden, np.isfinite(post) & (post < hull), hidden), axis=-1)
             encoder.stdin.write((rgb.astype(np.uint8)*255).tobytes())
