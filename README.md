@@ -31,6 +31,8 @@ Wan generated **640 × 384 at 16 fps**. Generation and H.264 encoding took **7 m
 
 [How the tools and skill work](https://luciobaiocchi.github.io/garage-5060/video.html#directing-tools) · [Replay the shot](https://github.com/luciobaiocchi/garage-5060/tree/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii) · [See the paired skill trial](https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/docs/research/pi-blender-results.md#eight-seconds-through-a-torii) · [Download the 720p split-screen](https://luciobaiocchi.github.io/garage-5060/video/garage-5060-through-the-torii.mp4)
 
+In the [ten-second spring edit](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree), a Krea reference gives Wan flowering branches and water reflections. The split-screen credits its 33 generated frames and 128 interpolated frames. [Download the spring version for sharing](https://luciobaiocchi.github.io/garage-5060/video/garage-5060-cherry-tree.mp4)
+
 ## Chat in the terminal with GRTX
 
 On Linux with Python 3.11+, install the launcher from GitHub and open the picker.

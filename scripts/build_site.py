@@ -147,7 +147,8 @@ def build(output):
     video.mkdir(exist_ok=True)
     for name in ("koi.mp4", "koi-water.mp4", "koi.webp", "koi-process.mp4",
                  "underwater.mp4", "underwater-water.mp4", "underwater.webp", "underwater-process.mp4",
-                 "torii-comparison.mp4", "torii.mp4", "torii-poster.webp", "garage-5060-through-the-torii.mp4"):
+                 "torii-comparison.mp4", "torii.mp4", "torii-poster.webp", "garage-5060-through-the-torii.mp4",
+                 "spring.mp4", "spring-poster.webp", "garage-5060-cherry-tree.mp4"):
         shutil.copyfile(ROOT / "docs/assets/video" / name, video / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)
