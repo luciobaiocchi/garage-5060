@@ -73,3 +73,28 @@ python scripts/phase_metrics.py show --case speech-pocket
 Synthesis uses four fixed sentences totaling 37 reference words after one warm-up. Speed is total audio duration divided by total request time. TTS latency covers the complete waveform in memory and excludes writing the WAV. The round-trip command uses Parakeet to transcribe each synthesized file. Formatting such as “930” versus “nine thirty” incurs word errors. This check covers recognition of the scripted words. Naturalness, long-form audio, noisy microphones, streaming delay and simultaneous LLM load need separate tests.
 
 [LibriSpeech dataset](https://www.openslr.org/12) · [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) · [Whisper](https://huggingface.co/openai/whisper-large-v3-turbo) · [Pocket TTS](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) · [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
+
+## Try the four voice pairs with Qwen
+
+Listen to the two stock voices asking the same question on the [Garage site](https://luciobaiocchi.github.io/garage-5060/#voice), or play the WAVs directly. [Kokoro sample](assets/speech/kokoro.wav) · [Pocket sample](assets/speech/pocket.wav)
+
+Prepare the Qwen assets and NInfer executable from the [32K build guide](../engine/ninfer/qwen4-32k.md). Start the voice profile in one terminal. It keeps DFlash2, device-resident experts and BF16 KV, and sets an 8,192-token context and a 512-token prefill chunk.
+
+```bash
+python scripts/serve_voice_qwen.py --assets ./models --executable ./qwen4-sm120a/ninfer-serve
+```
+
+Open a second terminal in the speech environment, with the CPU thread and CUDA library variables from the setup above. Choose either bundled sample or your own English WAV or FLAC file. This command transcribes it, sends the transcript to the local Qwen endpoint and writes the spoken answer. Switch the two flags independently to try every pair.
+
+```bash
+python scripts/voice_chat.py --stt whisper --tts pocket docs/assets/speech/kokoro.wav reply.wav
+```
+
+| STT → TTS with Qwen resident | STT | LLM round trip | Synthesis and write | Whole turn | Peak card VRAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Parakeet → Kokoro | 146 ms | 44 ms | 422 ms | 611 ms | 12,581 MiB |
+| Parakeet → Pocket | 138 ms | 45 ms | 464 ms | 648 ms | 12,581 MiB |
+| Whisper → Kokoro | 163 ms | 43 ms | 428 ms | 638 ms | 14,806 MiB |
+| Whisper → Pocket | 161 ms | 43 ms | 506 ms | 710 ms | 14,806 MiB |
+
+Each pair processed the same 2.69-second synthetic question four times and answered “You get pink.” Values are per-column medians of the final three turns. Timing starts with the recording already available and ends when the complete WAV is written. Speech model loading, microphone capture and playback are outside the timer. Qwen reused part of the repeated prompt. Peak VRAM covers the whole GPU during the request. System swap in use ranged up to 1.42 GiB across these trials. This is a short file-based coexistence check. The original 32K profile worked with Parakeet and both voices, but Whisper FP16 failed to allocate enough GPU memory alongside it.
