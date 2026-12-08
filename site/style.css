@@ -159,3 +159,13 @@ footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
   .brand img { width: 3.7rem; }
   td:first-child { font-size: .9rem; }
 }
+
+.shot-brief { max-width: 48ch; margin-bottom: 1.2rem; font: italic clamp(1.25rem, 2.3vw, 2rem)/1.22 var(--display); }
+.shot-study video { display: block; width: 100%; height: auto; background: var(--ink); }
+.shot-study figcaption { margin-top: .55rem; font-size: .9rem; color: var(--muted); }
+.shot-cues, .shot-links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+.shot-cues a, .shot-links a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; }
+.shot-cues span { color: var(--accent); font-variant-numeric: tabular-nums; }
+.shot-method { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.05rem 2rem; padding-block: 1.25rem .7rem; border-top: 1px solid var(--line); }
+.shot-method h3 { margin: 0 0 .3rem; font: italic 1.45rem/1.2 var(--display); }
+.shot-method p { color: var(--muted); font-size: .95rem; }
