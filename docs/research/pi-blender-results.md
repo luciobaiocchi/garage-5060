@@ -64,3 +64,15 @@ Wan 2.1 VACE 1.3B Q8_0 processed all 129 depth frames in one generation at 640 �
 Visual inspection of frames 0, 16, 28, 36, 48, 64, 80, 104 and 128 shows the ivory boat passing behind the left post, reappearing in the opening and growing larger as it approaches. The pillars remain recognizable. Wan adds water reflections and a wake. The paper folds change as the boat returns to view and the water looks unusually smooth. The occlusion and clearance scores above measure the Blender scene alone.
 
 [Watch the generated MP4](media/torii.mp4) · [Watch the side-by-side MP4](media/torii-comparison.mp4) · [Reproduce the scene and generation](../../experiments/pi-blender/torii/README.md)
+
+## Spring revision and appearance review
+
+The supervisor extended the accepted route from eight to ten seconds, added a flowering tree on the right bank and animated the water surface. The original gate crossing still occurs at 4.0 s. The first 161-frame Wan render produced an implausible magenta river and a nearly black background. The Blender depth guide had scene distance but no colour information. It also flattened the distant bank and sky into a dark region.
+
+Krea 2 Turbo generated a photographic reference locally. We tested 33 depth frames sampled evenly across the full path, keeping the seed, prompt, steps and guide identical in a pair of Wan runs. One run received the reference and the other used depth and text alone. Both short runs avoided the magenta cast. The reference-conditioned short had a shaded wooded bank, a flowering crown and broken reflections. The pair does not isolate a cause for the longer failed render, which also differed in duration and sampling settings.
+
+A new 161-frame native run with the reference kept the route and blossom but introduced a bright horizontal band and a regular water texture. At frame 64 the corresponding region in the Blender scene contains water. The depth map reaches its far cutoff near that row. Whether the cutoff caused the band remains untested. For the published film we took the 33 reference-conditioned frames, restored their positions at frames 0, 5, …, 160 and motion-interpolated the 128 intervening frames. The 10.0625 s edit and 720p split-screen both decode to 161 frames at 16 fps. Interpolated frames near the occlusion can soften the hull.
+
+The Garage review tool compared five frames against the chosen colour still. It flagged excess shadows and a new saturated colour in all five samples of the failed take. It returned no alert on both matched short runs, the native retry and the published edit. It also accepted a deliberately magenta test clip against its own matching reference and returned a missing-reference result when given no reference. The native retry's visible line illustrates a limit of these aggregate measurements.
+
+[Watch the spring edit](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree) · [Blender and Wan split-screen](https://luciobaiocchi.github.io/garage-5060/video/garage-5060-cherry-tree.mp4) · [Replay and reference](../../experiments/pi-blender/torii/README.md#extend-the-take-into-spring)
