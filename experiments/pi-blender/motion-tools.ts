@@ -34,10 +34,16 @@ export default function motionTools(pi) {
       frame_multiple: { type: "integer", minimum: 1 },
     }, required: ["subjects", "obstacles", "stride", "padding", "frame_multiple"], additionalProperties: false },
     async execute(_id, args) {
+      const required = JSON.parse(process.env.GRTX_REQUIRED_MESHES || "[]");
+      const selected = new Set([...args.subjects, ...args.obstacles]);
+      const missing = required.filter(name => !selected.has(name));
+      if (missing.length) {
+        throw new Error(`Required meshes omitted: ${JSON.stringify(missing)}. Include them in the appropriate roles and retry.`);
+      }
       const flags = [...args.subjects.flatMap(x => ["--subject", x]), ...args.obstacles.flatMap(x => ["--obstacle", x]),
         "--stride", String(args.stride), "--padding", String(args.padding), "--frame-multiple", String(args.frame_multiple)];
       const { output, data } = measure(flags, "motion.json");
-      const summary = { events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
+      const summary = { subjects: data.subjects, obstacles: data.obstacles, events: data.events, dense: data.dense, frames_to_generate: data.source_frames.length + data.tail_padding,
         report: join(output, "motion.json"), masks: join(output, "masks.mkv") };
       return { content: [{ type: "text", text: JSON.stringify(summary) }], details: summary };
     },

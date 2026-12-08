@@ -6,10 +6,15 @@ const tools = {};
 register({ registerTool(tool) { tools[tool.name] = tool; } });
 const scene = (await tools.inspect_motion_scene.execute()).details;
 assert.deepEqual(scene.meshes, ["Cart", "Column", "Stop"]);
+process.env.GRTX_REQUIRED_MESHES = JSON.stringify(["Cart", "Column", "Stop"]);
+await assert.rejects(tools.plan_motion_samples.execute("missing", {
+  subjects: ["Cart"], obstacles: ["Column"], stride: 5, padding: 2, frame_multiple: 4,
+}), /Required meshes omitted.*Stop/);
 const result = (await tools.plan_motion_samples.execute("fixture", {
   subjects: ["Cart"], obstacles: ["Column", "Stop"], stride: 5, padding: 2, frame_multiple: 4,
 })).details;
 const r = JSON.parse(readFileSync(result.report));
+assert.deepEqual(result.obstacles, ["Column", "Stop"]);
 assert(r.samples[0].visible_pixels > 0 && r.samples[22].visible_pixels === 0);
 assert(r.events.mesh_intersection.length > 0);
 assert(r.events.turn.some(([start, end]) => start <= 40 && end >= 40));

@@ -6,12 +6,14 @@ The inputs are a saved Blender scene, its active camera, any moving mesh subject
 ./plan-motion.sh shot.blend runs/motion 'Measure the moving subject and its foreground obstacle. For Wan use frame multiple 4, stride 5 and padding 4.'
 ```
 
+After the brief, optionally pass exact mesh names as separate shell arguments. The tool rejects selections that omit a required mesh and tells the planner which names to include. Use this when the brief already identifies participants, including any passive contact target. The returned report lists its actual subjects and obstacles.
+
 Run the launcher from `experiments/pi-blender` after the [local Pi setup](../README.md). To run directly from this directory, choose exact mesh names in the scene. The example uses the previously staged spring shot.
 
 ```bash
-"$GRTX_BLENDER" -b shot.blend --disable-autoexec --python-exit-code 1 \
+"$GRTX_BLENDER" --disable-autoexec -b shot.blend --python-exit-code 1 \
     -P analyze.py -- --list --out runs/inventory
-"$GRTX_BLENDER" -b shot.blend --disable-autoexec --python-exit-code 1 \
+"$GRTX_BLENDER" --disable-autoexec -b shot.blend --python-exit-code 1 \
     -P analyze.py -- --subject 'Ivory origami boat' --obstacle 'Gate post' --obstacle 'Post foot' \
     --stride 5 --padding 4 --frame-multiple 4 --out runs/motion
 ```
