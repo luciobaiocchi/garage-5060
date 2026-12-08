@@ -1,0 +1,86 @@
+"""Prepare the weights or run the fixed Garage 5060 image checks with sd-cli."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+from time import perf_counter
+
+CONFIG = Path(__file__).resolve().parents[1] / "configs/images"
+MODELS = json.loads((CONFIG / "artifacts.json").read_text())
+SUITE = json.loads((CONFIG / "smoke.json").read_text())
+
+
+def verify(path, item):
+    if path.stat().st_size != item["bytes"]:
+        raise ValueError(f"Unexpected size for {path}")
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != item["sha256"]:
+            raise ValueError(f"SHA-256 mismatch for {path}")
+
+
+def fetch(args):
+    import fcntl
+
+    args.assets.mkdir(parents=True, exist_ok=True)
+    for item in MODELS[args.model].values():
+        path = args.assets / item["name"]
+        with path.with_suffix(path.suffix + ".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if path.exists():
+                verify(path, item)
+                continue
+            partial = path.with_suffix(path.suffix + ".part")
+            subprocess.run(["curl", "-fL", "--retry", "4", "-C", "-", "-o", str(partial), item["url"]], check=True)
+            try:
+                verify(partial, item)
+            except ValueError:
+                partial.unlink(missing_ok=True)
+                raise
+            partial.replace(path)
+
+
+def run(args):
+    model = {role: str(args.assets / item["name"]) for role, item in MODELS[args.model].items()}
+    output_dir = args.output / args.model
+    output_dir.mkdir(parents=True, exist_ok=True)
+    for name in args.case or SUITE["cases"]:
+        case = SUITE["cases"][name]
+        output = output_dir / (name + ".png")
+        pending = output_dir / (name + ".pending.png")
+        pending.unlink(missing_ok=True)
+        cmd = [args.executable, "--diffusion-model", model["diffusion"], "--vae", model["vae"],
+               "--llm", model["encoder"], "--steps", "4" if args.model == "flux" else "25",
+               "--cfg-scale", "1" if args.model == "flux" else "3",
+               "--sampling-method", "euler", "-W", str(SUITE["width"]), "-H", str(SUITE["height"]),
+               "-s", str(SUITE["seed"]), "-p", case["prompt"], "-o", str(pending)]
+        if "reference" in case:
+            cmd.extend(["-r", str(CONFIG / case["reference"])])
+            if "projector" in model:
+                cmd.extend(["--llm_vision", model["projector"]])
+        start = perf_counter()
+        subprocess.run(cmd, check=True)
+        with pending.open("rb") as f:
+            header = f.read(24)
+        if header[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", header[16:24]) != (SUITE["width"], SUITE["height"]):
+            raise ValueError(f"Missing or incorrectly sized PNG for {name}")
+        pending.replace(output)
+        print(json.dumps({"model": args.model, "case": name, "end_to_end_s": perf_counter() - start,
+                          "output": str(output), "check": case["pass"]}), flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--assets", type=Path, default=Path("models/images"))
+    actions = parser.add_subparsers(dest="action", required=True)
+    get = actions.add_parser("fetch")
+    get.add_argument("model", choices=MODELS)
+    replay = actions.add_parser("run")
+    replay.add_argument("model", choices=MODELS)
+    replay.add_argument("--case", choices=SUITE["cases"], action="append")
+    replay.add_argument("--executable", default="sd-cli")
+    replay.add_argument("--output", type=Path, default=Path("runs/image-smoke"))
+    args = parser.parse_args()
+    (fetch if args.action == "fetch" else run)(args)

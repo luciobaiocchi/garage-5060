@@ -1,0 +1,24 @@
+{
+  "seed": 5060,
+  "width": 1024,
+  "height": 1024,
+  "cases": {
+    "count": {
+      "prompt": "A top-down studio photograph of exactly three ripe yellow pears on an otherwise empty matte white tabletop. The pears are separate and fully visible.",
+      "pass": "Exactly three distinct, fully visible yellow pears. No other fruit."
+    },
+    "binding": {
+      "prompt": "A straight-on studio photograph of a red ceramic mug on the left and a blue glass bottle on the right, both on a light grey shelf. Both objects are fully visible with space between them.",
+      "pass": "One red mug on the left, one blue bottle on the right, with a visible gap."
+    },
+    "type": {
+      "prompt": "A rectangular enamel workshop sign seen straight on. On its cream face, print only the words GARAGE OPEN in large dark green capital letters on a single line. The sign fills the frame.",
+      "pass": "A human can read exactly GARAGE OPEN on one line, uppercase, with no extra text."
+    },
+    "edit": {
+      "prompt": "Change only the blue circle to orange. Preserve the size, position, solid black square, pale background and framing exactly.",
+      "reference": "edit-input.png",
+      "pass": "The circle becomes orange. Its size and position, the black square and the pale background remain visually unchanged."
+    }
+  }
+}
