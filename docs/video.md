@@ -9,9 +9,13 @@ The closest published test for our first model comes from Hakattekara. On an RTX
 | Wan 2.2 image-to-video | A 5060 Ti owner with 32 GB of system RAM reported 195.60 s from cold and 162.93 s on the second run for 81 frames at 480 × 480 with FP8 weights and a four-step LoRA. At 1280 × 720, the same user reported 740.69 s. [User's settings and timings](https://www.reddit.com/r/comfyui/comments/1r37x22/how_long_does_your_pc_take_to_render_a_480x480/) | Start with **TI2V-5B Q5_K_M**. It uses a single diffusion checkpoint and supports animating an existing image. The published timings describe a different Wan workflow. [Wan model card](https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B) |
 | LTX-2.3 distilled | A 5060 Ti owner with 64 GB of system RAM logged 11 min 49 s for a 20 s, 1600 × 896 clip with a Q8 distilled checkpoint and a two-stage workflow. Another reported about three minutes for a ten-second Q4 clip with the same GPU and 64 GB RAM. [Two-stage run](https://www.reddit.com/r/comfyui/comments/1rmexzd/ltx23_5060_ti_16_gb_performance_test/) · [Q4 report](https://www.reddit.com/r/StableDiffusion/comments/1rxtay2/optimised_ltx_23_for_my_rtx_3070_8gb_900x1600_20/) | A candidate for **synchronized audio and video**. Garage has 16 GB of system RAM, a quarter of those test machines. Verify loading, swap growth and time per clip locally before recommending it. [LTX model card](https://huggingface.co/Lightricks/LTX-2.3) |
 
-## Replay the Wan camera move
+## Replay the woodblock koi
 
-The input is the [red mug and blue bottle](assets/images/krea/binding.webp) generated on this card. The prompt asks for a slow camera push toward two stationary objects. Check whether both objects enlarge gradually, retain their colors and shapes, and stay on the original sides of the frame throughout the shot. The clip is silent.
+Krea 2 Turbo makes the first frame from a woodblock-print prompt. Wan takes that frame and animates the koi. Inspect its tail strokes against the reed stems and the ripples it leaves on the ivory paper. [Watch the film](https://luciobaiocchi.github.io/garage-5060/#video)
+
+The finished clip runs **10.06 s** at **16 fps**. The koi turns and flexes its tail while dark rings form beneath it. The reeds fade during the shot. A vermilion color mask tracked the fish in all 161 frames, moving from a centroid of (240, 237) to (304, 193) pixels.
+
+One RTX 5060 Ti 16 GB generated the first frame and video in **4 min 16 s** including model loading, live previews and MP4 encoding. Krea took 48.3 s and the Wan stage took 207.5 s. Peak sampled total GPU memory during Wan was 13.32 GiB. The making-of compresses the run by 12× and closes with three seconds of the finished film. It includes four Krea previews and ten Wan previews, captured as the models ran.
 
 Use the [pinned CUDA build](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti), FFmpeg with libx264, and aria2. The downloads total 8.27 GiB. The manifest pins the three upstream revisions and SHA-256 digests. Wan 2.2 TI2V-5B uses the Wan **2.2** VAE.
 
@@ -20,7 +24,24 @@ weights=./models/video
 mkdir -p "$weights"
 aria2c -c --check-integrity=true --auto-file-renaming=false -d "$weights" \
     -i configs/video/wan2.2-5b.aria2
-bash scripts/wan_video.sh "$weights" ./runs/stable-diffusion.cpp/build/bin/sd-cli runs/video/mug-and-bottle.mp4
+bash scripts/wan_video.sh "$weights" ./runs/stable-diffusion.cpp/build/bin/sd-cli runs/video/koi.mp4
 ```
 
-The recipe uses 512 × 512 pixels, 49 frames at 24 fps, 20 Euler steps, CFG 6, flow shift 3 and seed 5060. It launches a fresh inference process for each clip. The output is an H.264 MP4 that opens in a browser.
+The recipe uses 640 × 384 pixels, 161 frames at 16 fps, 20 Euler steps, CFG 6, flow shift 3 and seed 5060. It launches a fresh inference process for each clip. The output is an H.264 MP4 that opens in a browser.
+
+### Recreate the first frame
+
+The Wan replay uses the checked-in [640 × 384 first frame](assets/video/koi-input.png). To regenerate it from scratch, follow the [Krea setup](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti) and point `krea_weights` at that model directory. The keyframe uses a 960 × 576 canvas and seed 5061.
+
+```bash
+mkdir -p runs/video
+"$sdcli" --diffusion-model "$krea_weights/Krea-2-Turbo-Q4_K_M.gguf" \
+    --llm "$krea_weights/Qwen3VL-4B-Instruct-Q4_K_M.gguf" \
+    --vae "$krea_weights/wan_2.1_vae.safetensors" \
+    --steps 8 --cfg-scale 1 --sampling-method euler -W 960 -H 576 -s 5061 \
+    -p "$(cat docs/assets/video/koi-prompt.txt)" -o runs/video/koi-source.png
+ffmpeg -nostdin -i runs/video/koi-source.png -vf scale=640:384:flags=lanczos \
+    -frames:v 1 runs/video/koi-input.png
+```
+
+To animate your regenerated PNG, export `GARAGE_WAN_FIRST_FRAME=runs/video/koi-input.png` before invoking the Wan replay. To enable the native live preview, export `GARAGE_WAN_PREVIEW_DIR=runs/video/preview`. The runtime replaces `wan-preview.avi` after every second denoising step. For the [making-of film](https://luciobaiocchi.github.io/garage-5060/video/koi-process.mp4), a file-close watcher copied each completed preview and recorded its elapsed time. The keyframe stage uses `--preview proj --preview-interval 2 --preview-path 'runs/video/key-%03d.png'`. Both stages show native latent projections, which are coarser than the final VAE output.
