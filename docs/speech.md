@@ -1,0 +1,75 @@
+# English speech on Garage 5060
+
+Transcribe a local WAV or FLAC recording, or turn a line of English text into a 24 kHz mono WAV. Both commands work offline after setup. The benchmark host has one RTX 5060 Ti 16 GB, a six-core Ryzen 5 3600, 16 GB of RAM and SATA storage for the weights.
+
+## Which profile to use
+
+Whisper was fastest for transcribing files. Parakeet made fewer word errors on this English sample and leaves the GPU available for chat. For the assistant voice, start with Pocket TTS. Its four synthesized sentences round-tripped exactly with the test recognizer. Kokoro generated the WAVs faster and used less RAM.
+
+| Task and profile | Device and settings | Speed (× real time) | Median request | Word check | Peak process RAM / VRAM |
+| --- | --- | ---: | ---: | --- | ---: |
+| STT · Whisper large-v3-turbo | RTX 5060 Ti, CTranslate2 FP16, greedy, English | 48.6× | 0.187 s | 29 / 943 errors, 3.08% WER | 831 / 2,284 MiB |
+| STT · Parakeet TDT 0.6B v3 | Ryzen 5 3600, ONNX Runtime INT8, 6 threads | 25.3× | 0.331 s | 18 / 943 errors, 1.91% WER | 1,545 / 0 MiB |
+| TTS · Pocket TTS | Ryzen 5 3600, PyTorch FP32, 6 threads, Alba | 2.97× | 0.989 s | 0 / 37 round-trip word errors | 936 / 0 MiB |
+| TTS · Kokoro-82M | Ryzen 5 3600, ONNX Runtime FP32, 6 threads, af_sarah | 3.57× | 0.799 s | 3 / 37 round-trip word errors | 543 / 0 MiB |
+
+Single-user replay on 8 December 2026. Each transcription run processed 361.955 seconds of audio. The memory figures are sampled maxima during warm requests. Peak total GPU memory for Whisper, including the desktop, was 2,829 MiB. The CPU runs measured zero process VRAM. All four runs recorded zero swap use.
+
+## Run a file through both models
+
+From the repository root on Linux with Python 3.12 and curl, create a virtual environment. For a CPU voice pipeline with the GPU available for a language model, install Parakeet TDT 0.6B v3 and Pocket TTS. The latter uses Kyutai's public English checkpoint and the included Alba voice embedding.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.15.0
+python -m pip install 'onnx-asr==0.12.0' 'onnxruntime==1.32.0' 'pocket-tts==4.0.1' \
+    'soundfile==0.14.0' 'scipy==1.18.1' 'PyYAML==6.0.4'
+python scripts/fetch_speech.py parakeet
+python scripts/fetch_speech.py pocket
+export OMP_NUM_THREADS=6 OPENBLAS_NUM_THREADS=1
+python scripts/speech.py tts --engine pocket 'Please send the updated file to the team.' reply.wav
+python scripts/speech.py stt --engine parakeet reply.wav
+```
+
+The measured workstation returned “Please send the updated file to the team.” To store weights on a different drive, pass the same `--assets /path/to/weights` before the engine name when fetching and before `tts` or `stt` when running. The fetcher verifies each file against the [artifact catalog](../configs/speech/artifacts.json).
+
+## Use the GPU for transcription or Kokoro for synthesis
+
+To run Whisper in the same environment, install the CUDA 12 user-space libraries alongside faster-whisper. The test used NVIDIA driver 595.99.02.
+
+```bash
+python -m pip install 'faster-whisper==1.2.1' 'ctranslate2==4.9.0' \
+    'nvidia-cublas-cu12==12.9.3.13' 'nvidia-cudnn-cu12==9.29.0.40'
+libs="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/nvidia"
+export LD_LIBRARY_PATH="$libs/cudnn/lib:$libs/cublas/lib:$libs/cuda_nvrtc/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+python scripts/fetch_speech.py whisper
+python scripts/speech.py stt --engine whisper reply.wav
+```
+
+For Kokoro, use the same CPU ONNX runtime installed above.
+
+```bash
+python -m pip install 'kokoro-onnx==0.6.1'
+python scripts/fetch_speech.py kokoro
+python scripts/speech.py tts --engine kokoro 'The microphone is ready.' kokoro.wav
+```
+
+## Replay the measurements
+
+For transcription, use the public LibriSpeech test-clean split. The replay takes the first line of the lexicographically first chapter transcript for each of the 40 speakers. All engines receive the same mono 16 kHz audio. A process loads one model, warms up once, then handles one file at a time. Request time includes reading and decoding the recording. Word error rate sums edit distances across clips divided by total reference words. Scoring ignores case and punctuation and retains digits.
+
+```bash
+mkdir -p runs/speech
+curl -fL --retry 3 https://www.openslr.org/resources/12/test-clean.tar.gz -o runs/speech/test-clean.tar.gz
+echo '32fa31d27d2e1cad72775fee3f4849a9  runs/speech/test-clean.tar.gz' | md5sum -c
+tar -xzf runs/speech/test-clean.tar.gz -C runs/speech
+python scripts/bench_speech.py --assets models/speech --engine parakeet --clips runs/speech/LibriSpeech/test-clean
+python scripts/bench_speech.py --assets models/speech --engine pocket --wav-dir runs/speech/wav
+python scripts/bench_speech.py --assets models/speech --engine pocket --wav-dir runs/speech/wav --roundtrip
+python scripts/phase_metrics.py show --case speech-pocket
+```
+
+Synthesis uses four fixed sentences totaling 37 reference words after one warm-up. Speed is total audio duration divided by total request time. TTS latency covers the complete waveform in memory and excludes writing the WAV. The round-trip command uses Parakeet to transcribe each synthesized file. Formatting such as “930” versus “nine thirty” incurs word errors. This check covers recognition of the scripted words. Naturalness, long-form audio, noisy microphones, streaming delay and simultaneous LLM load need separate tests.
+
+[LibriSpeech dataset](https://www.openslr.org/12) · [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3) · [Whisper](https://huggingface.co/openai/whisper-large-v3-turbo) · [Pocket TTS](https://huggingface.co/kyutai/pocket-tts-without-voice-cloning) · [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)

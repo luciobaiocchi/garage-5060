@@ -1,6 +1,6 @@
 # Local model shortlist
 
-Market and hardware review, **6 December 2026**. The target is one RTX 5060 Ti with 16 GB of VRAM, a Ryzen 5 3600, 16 GB of system RAM and NVMe. Garage has verified 32K text inference for Qwen4 and Inkling. Every workflow below still needs an end-to-end test on this machine, including coding. [Measured profiles](../README.md#verified-single-user-profiles-at-32k) · [Test bench](../BENCHMARKS.md)
+Market and hardware review, **6 December 2026**. The target is one RTX 5060 Ti with 16 GB of VRAM, a Ryzen 5 3600, 16 GB of system RAM and NVMe. Garage has verified 32K text inference for Qwen4 and Inkling. The subsequent [English speech replay](speech.md) covers file transcription and synthesis. Streaming voice and the coding workflow still need end-to-end testing. [Measured profiles](../README.md#verified-single-user-profiles-at-32k) · [Test bench](../BENCHMARKS.md)
 
 ## What the market evidence suggests
 

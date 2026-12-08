@@ -4,7 +4,7 @@
 
 # Garage 5060
 
-Run local models on a single GeForce RTX 5060 Ti with 16 GB of VRAM. Each Garage 5060 recipe identifies the exact weights, engine revision, launch settings and benchmark used on that card. The two verified profiles run Qwen4 with NInfer and Inkling 2 Mini with llama.cpp.
+Run local models on a single GeForce RTX 5060 Ti with 16 GB of VRAM. Each Garage 5060 recipe identifies the exact weights, engine revision, launch settings and benchmark used on that card. The verified chat profiles run Qwen4 with NInfer and Inkling 2 Mini with llama.cpp. Voice profiles cover English file transcription and speech synthesis.
 
 [Browse the benchmark site](https://luciobaiocchi.github.io/garage-5060/) · [Run Qwen4 at 8K](#run-the-initial-qwen4-profile-at-8k) · [Reproduce a 32K result](#verified-single-user-profiles-at-32k) · [Explore the CUDA patches](engine/ninfer/README.md) · [Roadmap](ROADMAP.md)
 
@@ -18,6 +18,10 @@ Each model retrieved the requested reference in two independent chats with about
 | Inkling 2 Mini · UD-IQ4_XS | llama.cpp · Q8_0 | 1,168 | 48.7 | [Set up the runtime](docs/guides.md#run-inkling-at-32k) · [Recipe](configs/recommended/inkling-32768-native-chat-audit.json) |
 
 Qwen's native prompt processing took 8.04 s. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
+
+## Local speech
+
+Whisper large-v3-turbo transcribed six minutes of English speech in 7.45 seconds on the GPU. Parakeet took 14.31 seconds on the CPU and made 18 word errors versus Whisper’s 29 across 943 reference words. Pocket TTS and Kokoro both generated English audio faster than real time on the Ryzen 5 3600. [Run the voice profiles and replay the measurements](docs/speech.md)
 
 ## Run the initial Qwen4 profile at 8K
 
@@ -47,7 +51,7 @@ Garage also develops NInfer kernel and runtime patches for this card. Changes ar
 
 ## Roadmap
 
-The next milestone is a local coding harness measured by issues resolved and time to a passing patch. Whisper large-v3-turbo and FLUX.2 klein 4B are first in line for English transcription and image editing. The shortlist also covers video, personal archives, assistant tools and exploratory scientific workloads. [Roadmap](ROADMAP.md) · [Model shortlist and market evidence](docs/model-shortlist.md)
+The next milestone is a local coding harness measured by issues resolved and time to a passing patch. The next media tests cover streaming speech and image editing with FLUX.2 klein 4B. The shortlist also covers video, personal archives, assistant tools and exploratory scientific workloads. [Roadmap](ROADMAP.md) · [Model shortlist and market evidence](docs/model-shortlist.md)
 
 ## Benchmark website
 
