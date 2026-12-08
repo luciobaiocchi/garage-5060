@@ -21,7 +21,7 @@ Qwen's native prompt processing took 8.04 s. Its buffered client did not record 
 
 ## Local speech
 
-Whisper large-v3-turbo transcribed six minutes of English speech in 7.45 seconds on the GPU. Parakeet took 14.31 seconds on the CPU and made 18 word errors versus Whisper’s 29 across 943 reference words. Pocket TTS and Kokoro both generated English audio faster than real time on the Ryzen 5 3600. [Run the voice profiles and replay the measurements](docs/speech.md)
+Whisper large-v3-turbo transcribed six minutes of English speech in 7.45 seconds on the GPU. Parakeet took 14.31 seconds on the CPU and made 18 word errors versus Whisper’s 29 across 943 reference words. With Qwen resident at 8K, all four STT/TTS pairs transcribed the same short question and returned a spoken answer. A complete warm turn took 0.61–0.71 seconds, depending on the pair. [Run the voice profiles and replay the measurements](docs/speech.md)
 
 ## Run the initial Qwen4 profile at 8K
 
@@ -33,6 +33,10 @@ python3 scripts/ninfer_profile.py serve --models ./models --profile baseline
 ```
 
 The server listens on `127.0.0.1:18084` and accepts one request at a time. This Docker profile uses an 8,192-token context. To reproduce the Qwen numbers in the table, follow the [32K source-build guide](engine/ninfer/qwen4-32k.md).
+
+## Image generation and editing
+
+Use the pinned weights and four fixed image checks to compare object count, spatial relationships, lettering and a local color edit across FLUX and Qwen-Image. [Smoke tests and setup](docs/image-smoke.md)
 
 ## Replay a long-context winner
 

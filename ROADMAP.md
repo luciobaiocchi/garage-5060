@@ -4,9 +4,11 @@ Garage 5060 targets one user running local AI on one RTX 5060 Ti with 16 GB of V
 
 Start with the Qwen coding baseline. The next independent runs cover streaming speech recognition and image generation/editing with FLUX.2 klein 4B. Measure host RAM and swap as well as VRAM before trying a larger challenger. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
 
+The long-term audio and image goal is a replayable local assistant that listens, answers and speaks on one 16 GB card, alongside an image recipe with inspectable outputs, fixed prompts and a bounded host-memory footprint. The first milestone covers complete recordings and still images.
+
 ## Verified today
 
-Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a reference in two fresh 32K chats with 128 generated tokens. Offline English transcription and synthesis have also been replayed on the workstation. [Voice recipes and results](docs/speech.md) [Profiles and measurements](README.md#verified-single-user-profiles-at-32k)
+Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a reference in two fresh 32K chats with 128 generated tokens. Offline English transcription and synthesis have also been replayed with Qwen resident at 8K across all four speech-model pairs. [Voice recipes and results](docs/speech.md) [Profiles and measurements](README.md#verified-single-user-profiles-at-32k)
 
 ## First release — local coding and debugging
 
