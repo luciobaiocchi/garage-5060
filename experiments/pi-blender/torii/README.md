@@ -30,7 +30,11 @@ spring=$(mktemp -d)
 ./render-spring.sh "$spring"
 ```
 
-The script saves the Blender scene, initial still, audit, depth sequence and silent film. To encode a synchronized 720p split-screen, render the colour guide from the saved scene and run the FFmpeg export. The tested host had Fontconfig and Liberation fonts installed.
+The script first audits the path and clearance. It pairs the [Krea appearance reference](spring-reference.png) with 33 evenly spaced depth frames and checks the short preview using the [Garage review tool](../README.md#review-a-local-preview). The full pass then uses every depth frame and repeats the appearance check. Set `GRTX_LOOK_REFERENCE` to try a different look. A fresh directory preserves the previous take.
+
+Krea 2 Turbo generated the reference locally at 960 × 576 with the eight-step Euler recipe, CFG 1, Q4_K_M weights and seed 5062. Its image was scaled and centre-cropped to 608 × 352. The included reference is the exact input to Wan.
+
+The script saves the Blender scene, initial still, geometry and appearance audits, depth sequence and silent film. To encode a synchronized 720p split-screen, render the colour guide from the saved scene and run the FFmpeg export. The tested host had Fontconfig and Liberation fonts installed.
 
 ```bash
 mkdir -p "$spring/color"
