@@ -122,7 +122,7 @@ def build(output):
         shutil.copyfile(source / name, output / name)
     gallery = output / "images"
     gallery.mkdir(exist_ok=True)
-    for case in ("print", "count", "binding", "type"):
+    for case in ("print", "count", "binding", "type", "garage-5060"):
         preview = ROOT / "docs/assets/images/krea" / f"{case}.webp"
         shutil.copyfile(preview, gallery / preview.name)
     audio = output / "audio"
