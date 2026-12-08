@@ -1,0 +1,223 @@
+{
+  "model": "qwen4",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+  "prompt_tokens_target": 131072,
+  "completion_tokens": 128,
+  "workload": "chat-audit",
+  "guide": "docs/qwen4-iq4.md#replay-the-128k-comparison",
+  "artifacts": {
+    "app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz": {
+      "sha256": "120cafbbb57d214b977b2225d716d010ad0484b3358df1cf19c261f109da403e",
+      "bytes": 331713844,
+      "url": "https://github.com/unslothai/llama.cpp/releases/download/b12966-mix-e49c75f/app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz"
+    },
+    "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf": {
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+      "sha256": "513d029c8c267ee07c9d6742dd9958629bb73d4046604524ce3a6734b813120c",
+      "bytes": 20516282464
+    },
+    "Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf": {
+      "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/85a51187d937d87d799be9a10fa30732ee31432c/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00002-of-00002.gguf",
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "bytes": 11520258240
+    }
+  },
+  "quantizations": {
+    "UD-IQ4_XS": {
+      "qualified_objectives": [
+        "balanced"
+      ],
+      "selection": "verified_reference_profile",
+      "profiles": [
+        {
+          "objectives": [
+            "balanced"
+          ],
+          "configuration": {
+            "model": "qwen4",
+            "approximate_input_tokens": 131072,
+            "weights": "UD-IQ4_XS",
+            "kv_bits": 8,
+            "engine": "llama",
+            "engine_revision": "b12966-mix-e49c75f",
+            "runtime_archive": "app-b12966-mix-e49c75f-linux-x64-cuda12-newer.tar.gz",
+            "args": [
+              "-m",
+              "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+              "-c",
+              "131328",
+              "--fit-ctx",
+              "131328",
+              "--fit-target",
+              "384",
+              "--no-context-shift",
+              "-np",
+              "1",
+              "-fa",
+              "on",
+              "-ctk",
+              "q8_0",
+              "-ctv",
+              "q8_0",
+              "-b",
+              "512",
+              "-ub",
+              "256",
+              "-t",
+              "6",
+              "-tb",
+              "6",
+              "--host",
+              "127.0.0.1",
+              "--port",
+              "18636"
+            ]
+          },
+          "metrics": {
+            "prefill_tokens_per_second_p50": 381.037,
+            "generation_tokens_per_second_p50": 28.606
+          }
+        }
+      ]
+    }
+  },
+  "verification": {
+    "client": "python3 scripts/bench_qwen4_iq4.py --audit-128k",
+    "independent_server_launches": 1,
+    "matched_iq1_input_ids": true,
+    "prompt_tokens": [
+      131061,
+      131056
+    ],
+    "output_tokens": [
+      128,
+      128
+    ],
+    "reused_tokens": [
+      0,
+      0
+    ],
+    "correct_markers": 2,
+    "native_prompt_seconds_p50": 344.051,
+    "phase_telemetry": {
+      "prefill": {
+        "samples": 481,
+        "ram_used_mib": {
+          "mean": 3171.7258,
+          "peak": 4271.9258
+        },
+        "ram_available_mib": {
+          "mean": 12739.825,
+          "peak": 13942.9531
+        },
+        "swap_used_mib": {
+          "mean": 1650.7278,
+          "peak": 1668.7148
+        },
+        "process_rss_mib": {
+          "mean": 12680.3266,
+          "peak": 13544.9297
+        },
+        "system_cpu_pct": {
+          "mean": 10.2132,
+          "peak": 21.2625
+        },
+        "process_cpu_pct": {
+          "mean": 103.3322,
+          "peak": 115.636
+        },
+        "gpu_util_pct": {
+          "mean": 93.3624,
+          "peak": 99
+        },
+        "gpu_mem_util_pct": {
+          "mean": 12.8748,
+          "peak": 52
+        },
+        "vram_used_mib": {
+          "mean": 15933.6399,
+          "peak": 16046.4375
+        },
+        "process_vram_mib": {
+          "mean": 15387.9959,
+          "peak": 15388.0
+        },
+        "gpu_power_w": {
+          "mean": 59.4728,
+          "peak": 69.711
+        },
+        "gpu_temp_c": {
+          "mean": 43.7886,
+          "peak": 64.0
+        },
+        "sm_clock_mhz": {
+          "mean": 2850.3001,
+          "peak": 2865.0
+        },
+        "mem_clock_mhz": {
+          "mean": 13801.0,
+          "peak": 13801.0
+        }
+      },
+      "decode": {
+        "samples": 14,
+        "ram_used_mib": {
+          "mean": 2915.176,
+          "peak": 4287.832
+        },
+        "ram_available_mib": {
+          "mean": 12996.3748,
+          "peak": 13618.9492
+        },
+        "swap_used_mib": {
+          "mean": 1633.7839,
+          "peak": 1641.2148
+        },
+        "process_rss_mib": {
+          "mean": 12511.9084,
+          "peak": 13216.3242
+        },
+        "system_cpu_pct": {
+          "mean": 32.8507,
+          "peak": 38.206
+        },
+        "process_cpu_pct": {
+          "mean": 361.5104,
+          "peak": 410.6864
+        },
+        "gpu_util_pct": {
+          "mean": 61.5892,
+          "peak": 78
+        },
+        "gpu_mem_util_pct": {
+          "mean": 36.5566,
+          "peak": 47
+        },
+        "vram_used_mib": {
+          "mean": 15933.3125,
+          "peak": 15933.3125
+        },
+        "process_vram_mib": {
+          "mean": 15388.0,
+          "peak": 15388.0
+        },
+        "gpu_power_w": {
+          "mean": 102.4263,
+          "peak": 125.781
+        },
+        "gpu_temp_c": {
+          "mean": 46.3647,
+          "peak": 49.0
+        },
+        "sm_clock_mhz": {
+          "mean": 2836.8112,
+          "peak": 2865.0
+        },
+        "mem_clock_mhz": {
+          "mean": 13801.0,
+          "peak": 13801.0
+        }
+      }
+    }
+  }
+}

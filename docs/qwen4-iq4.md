@@ -45,3 +45,9 @@ For IQ4, set both `-c` and `--fit-ctx` to `33024` in the launch above and run `p
 | IQ1_S · NInfer · DFlash2 · BF16 KV | 4,075 tok/s | 8.04 s | 188.7 tok/s |
 
 The IQ4 run used one server launch. Sampling observed 15.18 GiB of total device memory in use during both phases. GPU utilization averaged 92% during prefill and 66% during decode. A file checksum check shared the SATA drive during part of the run. The two profiles use different engines, weight precision and memory placement, so this measures the complete configurations. [IQ4 recipe and phase measurements](../configs/recommended/qwen4-iq4-32768-chat-audit.json) · [IQ1 benchmark](../engine/ninfer/qwen4-32k.md)
+
+## Replay the 128K comparison
+
+Set both `-c` and `--fit-ctx` to `131328` in the CUDA launch above. This reserves room for the reply. With the server running, use `python3 scripts/bench_qwen4_iq4.py --audit-128k`. The client checks the input IDs against the NInfer 128K recipe and asks for 128 fresh output tokens from each document.
+
+On one warm server, both 131,061- and 131,056-token inputs matched the IQ1 inputs and returned the correct reference. Median throughput was **381.0 tok/s** for prefill and **28.6 tok/s** for generation. The median native prompt phase took **344.1 s**. Total GPU memory peaked at **15.67 GiB** across sampled prefill and decode intervals. These rates use the pinned `b12966-mix-e49c75f` CUDA 12 build with Q8_0 KV and host offload. [Four-bit recipe and phase measurements](../configs/recommended/qwen4-iq4-131072-chat-audit.json) · [IQ1 results on the same documents](../engine/ninfer/qwen4-32k.md#replay-at-128k)

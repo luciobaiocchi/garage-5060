@@ -49,7 +49,7 @@ Each profile recovered the requested reference in two fresh chats. Each chat use
 
 Qwen’s native prompt processing took 8.04 s at IQ1 and 68.32 s at IQ4. Its buffered client did not record time to first token. Inkling took 28.18 s to return the first visible token with the thinking-channel opener suppressed for short answers. [Measurement protocol](BENCHMARKS.md#resource-use-and-latency-by-phase)
 
-At **128K**, the same NInfer profile recovered both references from 131,061 and 131,056 fresh input tokens. It read each document in about **35 seconds**, then generated at a median **177.4 tok/s**. [Reproduce the 128K run](engine/ninfer/qwen4-32k.md#replay-at-128k)
+At **128K**, the same NInfer profile recovered both references from 131,061 and 131,056 fresh input tokens. It read each document in about **35 seconds**, then generated at a median **177.4 tok/s**. Four-bit Qwen on llama.cpp generated at **28.6 tok/s** on the same documents. [Replay IQ1 at 128K](engine/ninfer/qwen4-32k.md#replay-at-128k) · [Replay IQ4 at 128K](docs/qwen4-iq4.md#replay-the-128k-comparison)
 
 For higher-precision Qwen weights, the [four-bit coding profile](docs/qwen4-iq4.md) runs UD-IQ4_XS in llama.cpp with an 8K context and host offload.
 
