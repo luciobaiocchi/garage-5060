@@ -2,6 +2,10 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
 export default function previewReview(pi) {
+  pi.on("before_provider_request", (event) => ({
+    ...event.payload, temperature: 0, max_tokens: 1024, max_completion_tokens: 1024,
+    chat_template_kwargs: { ...event.payload.chat_template_kwargs, enable_thinking: false },
+  }));
   pi.registerTool({
     name: "review_preview",
     label: "Compare preview and intended look",

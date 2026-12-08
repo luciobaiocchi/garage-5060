@@ -14,4 +14,4 @@ GRTX_LOOK_REFERENCE=$(realpath -e "$2")
     --offline --no-session --no-extensions --no-mcp --no-skills --no-builtin-tools --no-context-files \
     --skill "$GRTX_PILOT_DIR/skills/local-shot-review/SKILL.md" -e "$GRTX_PILOT_DIR/review-preview.ts" \
     --tools review_preview --system-prompt 'Review the bound local shot. Use the review_preview tool to read the evidence before reporting.' \
-    -p '/skill:local-shot-review Review this take against the supplied look. Report the measured status, the flags and their times. Identify what still requires visual inspection.'
+    -p '/skill:local-shot-review Review this take against the supplied look. In at most 60 words report the status, flag names and sampled times. Mention one property that needs visual inspection. Use the fractions as fractions of all pixels.'
