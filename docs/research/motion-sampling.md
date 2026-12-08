@@ -27,3 +27,22 @@ We tested a different orthographic scene in which a cart travels behind a column
 ## Where the grain appears
 
 We compared the same 33 generated frames in the old MJPEG intermediate with their exact positions in the published H.264 edit. The mean absolute grayscale difference was 2.79 on a 0–255 scale (36.29 dB PSNR). The repeated bright water texture is visible in the earliest available intermediate and in lossless model output from a separate short run. Delivery encoding changes pixels, but the river already has this appearance upstream. These measurements cover the published file before any social platform recompression.
+
+## Replay the precision and resolution comparison
+
+Build the spring scene and set the runtime, text encoder and VAE paths as described in the [original recipe](../../experiments/pi-blender/torii/README.md#extend-the-take-into-spring). From `experiments/pi-blender/motion`, render 33 consecutive guides spanning the peak occlusion, then run each probe in its own output directory. Frame 0 of each probe corresponds to frame 16 of the film. Depth is mapped over the same 3–13 m range at both resolutions.
+
+```bash
+for size in 352 480; do
+    width=608
+    if [ "$size" = 480 ]; then width=832; fi
+    "$GRTX_BLENDER" --disable-autoexec -b "$SPRING_BLEND" --python-exit-code 1 \
+        -P depth.py -- "depth-$size" --range 16 48 --number-from-zero --size "$width" "$size" --depth 3 13
+    VACE_GGUF="$VACE_Q8" python3 generate.py ../torii/spring-look.json "depth-$size" \
+        ../torii/spring-reference.png "q8-$size" --size "$width" "$size"
+done
+VACE_GGUF="$VACE_FP16" python3 generate.py ../torii/spring-look.json depth-480 \
+    ../torii/spring-reference.png fp16-480 --size 832 480
+```
+
+Set `VACE_Q8` and `VACE_FP16` to the local diffusion weights. The generator accepts either format. Keep the UMT5 Q4_K_M encoder, Wan 2.1 VAE, appearance reference, sampler and seed fixed. The two 480p probes use the exact same guide PNGs. The 352p comparison changes both the spatial grid and slightly the aspect ratio. Only the video diffusion weights change between the two 480p runs, using different checkpoint packages. [Q8_0 v3 GGUF](https://huggingface.co/calcuis/wan-1.3b-gguf/tree/0652f175f44055eb60cca26dd7cd89c14abe22ce) · [FP16 safetensors](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/blob/d6258323e18f14c60d37899da97ca555f3118259/split_files/diffusion_models/wan2.1_vace_1.3B_fp16.safetensors)
