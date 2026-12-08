@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+from tempfile import TemporaryDirectory
 from time import perf_counter
+
+from phase_metrics import observe
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs/images"
 MODELS = json.loads((CONFIG / "artifacts.json").read_text())
@@ -49,25 +52,33 @@ def run(args):
     for name in args.case or SUITE["cases"]:
         case = SUITE["cases"][name]
         output = output_dir / (name + ".png")
-        pending = output_dir / (name + ".pending.png")
-        pending.unlink(missing_ok=True)
         cmd = [args.executable, "--diffusion-model", model["diffusion"], "--vae", model["vae"],
                "--llm", model["encoder"], "--steps", "4" if args.model == "flux" else "25",
                "--cfg-scale", "1" if args.model == "flux" else "3",
                "--sampling-method", "euler", "-W", str(SUITE["width"]), "-H", str(SUITE["height"]),
-               "-s", str(SUITE["seed"]), "-p", case["prompt"], "-o", str(pending)]
+               "-s", str(SUITE["seed"]), "-p", case["prompt"]]
         if "reference" in case:
             cmd.extend(["-r", str(CONFIG / case["reference"])])
             if "projector" in model:
                 cmd.extend(["--llm_vision", model["projector"]])
-        start = perf_counter()
-        subprocess.run(cmd, check=True)
-        with pending.open("rb") as f:
-            header = f.read(24)
-        if header[:8] != b"\x89PNG\r\n\x1a\n" or struct.unpack(">II", header[16:24]) != (SUITE["width"], SUITE["height"]):
-            raise ValueError(f"Missing or incorrectly sized PNG for {name}")
-        pending.replace(output)
-        print(json.dumps({"model": args.model, "case": name, "end_to_end_s": perf_counter() - start,
+        with TemporaryDirectory(dir=output_dir) as work:
+            pending = Path(work) / "image.png"
+            with observe(f"image-{args.model}-{name}", "sd-cli") as meter:
+                meter.phase("request")
+                start = perf_counter()
+                with subprocess.Popen([*cmd, "-o", str(pending)]) as child:
+                    meter.bind_pid(child.pid)
+                    code = child.wait()
+                elapsed = perf_counter() - start
+                if code:
+                    raise subprocess.CalledProcessError(code, cmd)
+            with pending.open("rb") as f:
+                header = f.read(24)
+            if (header[:8] != b"\x89PNG\r\n\x1a\n"
+                    or struct.unpack(">II", header[16:24]) != (SUITE["width"], SUITE["height"])):
+                raise ValueError(f"Missing or incorrectly sized PNG for {name}")
+            pending.replace(output)
+        print(json.dumps({"model": args.model, "case": name, "end_to_end_s": elapsed,
                           "output": str(output), "check": case["pass"]}), flush=True)
 
 
