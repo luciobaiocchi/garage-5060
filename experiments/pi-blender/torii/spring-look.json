@@ -1,0 +1,10 @@
+{
+  "prompt": "Daylight photograph of a Japanese shrine in spring. Soft sky, a vermilion torii gate, a flowering cherry on the far right bank, moss and distant green woodland. Clear shallow water reveals small river pebbles beneath soft moving silvery reflections. A little ivory origami boat glides behind the left post, reappears between the gateposts, and approaches the camera with a delicate wake. Quiet natural light, realistic materials, slow continuous shot.",
+  "negative": "cuts, illustration, plastic toy, solid water, duplicate boat, titles",
+  "fps": 16,
+  "seed": 5061,
+  "steps": 16,
+  "cfg": 6,
+  "sampler": "euler",
+  "flow_shift": 8
+}
