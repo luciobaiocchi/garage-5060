@@ -8,7 +8,7 @@ from time import perf_counter
 from urllib.request import Request, urlopen
 
 from phase_metrics import observe
-from speech import load_asr, load_tts
+from speech import ASR_ENGINES, load_asr, load_tts
 
 
 def ask(endpoint, model, transcript):
@@ -65,7 +65,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, default=Path("models/speech"))
-    parser.add_argument("--stt", choices=("whisper", "parakeet"), required=True)
+    parser.add_argument("--stt", choices=ASR_ENGINES, required=True)
     parser.add_argument("--tts", choices=("kokoro", "pocket"), required=True)
     parser.add_argument("--endpoint", default="http://127.0.0.1:18087")
     parser.add_argument("--model", default="qwen4-35b-a3b")

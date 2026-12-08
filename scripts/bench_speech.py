@@ -11,7 +11,7 @@ from time import perf_counter
 import soundfile as sf
 
 from phase_metrics import observe
-from speech import load_asr, load_tts
+from speech import ASR_ENGINES, load_asr, load_tts
 
 
 SENTENCES = (
@@ -62,7 +62,7 @@ def score_synthesis(assets, engine, folder):
 
 
 def run(args):
-    asr = args.engine in ("whisper", "parakeet")
+    asr = args.engine in ASR_ENGINES
     if args.roundtrip:
         if asr or not args.wav_dir or args.clips:
             raise ValueError("--roundtrip requires a TTS engine and --wav-dir from an earlier run")
@@ -111,7 +111,7 @@ def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets", type=Path, required=True)
-    parser.add_argument("--engine", choices=("whisper", "parakeet", "kokoro", "pocket"), required=True)
+    parser.add_argument("--engine", choices=(*ASR_ENGINES, "kokoro", "pocket"), required=True)
     parser.add_argument("--clips", type=Path)
     parser.add_argument("--wav-dir", type=Path)
     parser.add_argument("--roundtrip", action="store_true", help="Score existing WAVs with Parakeet")

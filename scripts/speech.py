@@ -4,6 +4,9 @@ import argparse
 from pathlib import Path
 
 
+ASR_ENGINES = ("whisper", "whisper-int8", "parakeet")
+
+
 def cpu_options():
     import onnxruntime as ort
 
@@ -29,10 +32,11 @@ def read_audio(path):
 
 def load_asr(engine, assets):
 
-    if engine == "whisper":
+    if engine in ("whisper", "whisper-int8"):
         from faster_whisper import WhisperModel
 
-        model = WhisperModel(str(assets / "whisper"), device="cuda", compute_type="float16")
+        compute_type = "int8_float16" if engine == "whisper-int8" else "float16"
+        model = WhisperModel(str(assets / "whisper"), device="cuda", compute_type=compute_type)
 
         def transcribe(path):
             segments, _ = model.transcribe(read_audio(path), language="en", beam_size=1)
@@ -99,7 +103,7 @@ def main():
     parser.add_argument("--assets", type=Path, default=Path("models/speech"))
     tasks = parser.add_subparsers(dest="task", required=True)
     stt = tasks.add_parser("stt")
-    stt.add_argument("--engine", choices=["whisper", "parakeet"], required=True)
+    stt.add_argument("--engine", choices=ASR_ENGINES, required=True)
     stt.add_argument("audio", type=Path)
     tts = tasks.add_parser("tts")
     tts.add_argument("--engine", choices=["kokoro", "pocket"], required=True)
