@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -7,7 +6,7 @@ import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-import phase_metrics as metrics
+import phase_metrics as metrics  # noqa: E402 (checkout scripts)
 
 
 class PhaseAttribution(unittest.TestCase):

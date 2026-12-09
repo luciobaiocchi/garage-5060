@@ -177,7 +177,8 @@ def check():
             collisions.append(f)
     crossings=[f for f in range(1, last_frame + 1) if positions[f-1].y>0>=positions[f].y and abs(positions[f].x)<.865]
     peak=occlusion.index(max(occlusion))
-    initial=positions[16]-positions[0]; final=positions[-1]-positions[-17]
+    initial=positions[16]-positions[0]
+    final=positions[-1]-positions[-17]
     angle=math.degrees(initial.angle(final,0))
     return dict(in_frame=bool(in_frame),behind_left=max(occlusion),peak_frame=peak,
                 reappears=bool(max(occlusion)>=.5 and min(occlusion[peak:])==0),

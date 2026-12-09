@@ -151,7 +151,8 @@ def build(spec_file, archive, work, destination, source_repo=None, jobs=2, runti
     opts = ["-D" + item for item in source["cmake_definitions"]]
     cuda = Path(os.environ["CUDAToolkit_ROOT"]).resolve(strict=True)
     installed = installed_payload(source, src, cuda, runtime_dir) if archive is None else None
-    gcc = shutil.which("gcc-13"); cxx = shutil.which("g++-13")
+    gcc = shutil.which("gcc-13")
+    cxx = shutil.which("g++-13")
     check(gcc and cxx, "GCC and G++ 13 are required")
     nvcc = cuda / "bin/nvcc"
     env = dict(os.environ, CUDA_VISIBLE_DEVICES="", NINFER_VERSION=release["version"])
@@ -181,7 +182,8 @@ def build(spec_file, archive, work, destination, source_repo=None, jobs=2, runti
         if installed is not None:
             profile, libraries = installed
             shutil.copy2(profile, package/PROFILE)
-            if (src/'LICENSE').is_file():shutil.copy2(src/'LICENSE',package/'LICENSE')
+            if (src / "LICENSE").is_file():
+                shutil.copy2(src / "LICENSE", package / "LICENSE")
             for name, path in libraries.items():
                 (package/RUNTIME.parent/name).symlink_to(path)
         else:

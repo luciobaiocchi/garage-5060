@@ -59,7 +59,8 @@ def mixed(target, seed, repeat):
         # Check the first stated value, so a response listing several possible answers cannot pass.
         for name, value in facts.items():
             match=re.search(rf'\b{name}\s*[:=]\s*(\d+(?::\d\d)?)\b',normalized,re.I)
-            if not match or match[1] != str(value): return False
+            if not match or match[1] != str(value):
+                return False
         return True
 
     return render,len(notes),correct
@@ -67,7 +68,8 @@ def mixed(target, seed, repeat):
 
 def python_answer(output, expected):
     match=re.search(r'```(?:python|py)?[ \t]*\n(.*?)\n[ \t]*```',output,re.I|re.S)
-    if not match: return False
+    if not match:
+        return False
     try:
         module=ast.parse(match[1])
     except (SyntaxError,ValueError,RecursionError):
