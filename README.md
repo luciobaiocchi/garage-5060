@@ -28,6 +28,9 @@ grtx run chat
 
 Use **Tab** and **Enter** to choose a model, context length and quantization. The picker shows measured prefill and generation speeds before you load anything. Set up the weights and runtime once for the profile you want to launch. [Model downloads and setup](docs/guides.md#interactive-terminal-chat)
 
+<a id="run-the-initial-qwen4-profile-at-8k"></a>
+For the baseline Docker server, follow the [8K quick start](docs/guides.md#run-the-initial-qwen4-profile-at-8k).
+
 ## Verified single-user profiles at 32K
 
 Each row is the median of two fresh retrieval chats with about 32,768 input tokens and 128 generated tokens. All three profiles recovered the reference both times.
