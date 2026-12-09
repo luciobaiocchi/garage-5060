@@ -1,6 +1,4 @@
 """One full-screen workspace around the existing interactive model tools."""
-import asyncio
-import subprocess
 import sys
 
 from rich.style import Style
@@ -11,67 +9,26 @@ from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
 from textual.widgets import Label, OptionList, Static
 from textual.widgets.option_list import Option
-from textual_tty import Terminal
 
 from .appearance import THEMES, load_theme, save_theme
 from .catalog import TASKS
 from .jobs import SCRIPTS
-from .ui import BACK_TO_MODES
+from .panel import TaskPanel
 
-TABS = {"chat": "Chat", "stt": "STT", "tts": "TTS", "image": "Image", "video": "Video", "audio": "Sound",
-        "settings": "Settings"}
+TABS = {key: task.tab for key, task in TASKS.items()} | {"settings": "Settings"}
 
 
 class ModeList(OptionList):
     """Digits are shortcuts only while choosing a mode, never inside a prompt."""
 
     def on_key(self, event: events.Key) -> None:
-        if event.key in tuple("1234567"):
+        if event.key in {str(i) for i in range(1, len(TABS) + 1)}:
             event.stop()
             self.app.action_mode(tuple(TABS)[int(event.key) - 1])
 
 
 class ThemeList(OptionList):
     BINDINGS = [("escape", "app.leave_settings", "Back")]
-
-
-class TaskPanel(Terminal):
-    def recolor(self, theme):
-        # Update the emulator palette so existing terminal cells repaint in place.
-        colors = {10: theme.foreground, 11: theme.background, 12: theme.primary}
-        self.feed("".join(f"\033]{slot};{color}\007" for slot, color in colors.items())
-                  + f"\033]4;0;{theme.background};1;{theme.primary};7;{theme.foreground};"
-                  + f"8;{theme.variables['muted-ink']}\007")
-
-    async def on_unmount(self, event: events.Unmount):
-        event.prevent_default()
-        child = self.board.process
-        self.board.stop_process()
-        if child is not None:
-            try:
-                await asyncio.to_thread(child.wait, timeout=10)
-            except subprocess.TimeoutExpired:
-                child.kill()
-                await asyncio.to_thread(child.wait)
-
-    def render_line(self, y):
-        # The PTY may briefly be smaller than its widget during a resize.
-        # Style its padding too, including when Textual applies NO_COLOR.
-        return super().render_line(y).apply_style(self.rich_style)
-
-    @on(Terminal.ProcessExited)
-    def finished(self, event: Terminal.ProcessExited):
-        if event.exit_code == BACK_TO_MODES:
-            self.app.call_later(self.app.close_panel, self)
-            return
-        self.add_class("finished")
-        self.app.update_chrome()
-
-    def on_key(self, event: events.Key):
-        if event.key == "enter" and self.has_class("finished"):
-            event.stop()
-            event.prevent_default()
-            self.app.call_later(self.app.restart, self)
 
 
 class Studio(App):
@@ -143,9 +100,9 @@ class Studio(App):
                 nav.append(" " if compact or self.size.width >= 90 else "")
             nav.append(text, style)
         self.query_one("#tabs", Static).update(nav)
-        hint = "Ctrl+G modes   F1–F7 switch   Ctrl+Q quit"
+        hint = f"Ctrl+G modes   F1–F{len(TABS)} switch   Ctrl+Q quit"
         if self.active is None:
-            hint = "↑ ↓ / 1–7 choose   Enter open   Ctrl+Q quit"
+            hint = f"↑ ↓ / 1–{len(TABS)} choose   Enter open   Ctrl+Q quit"
         elif self.active == "settings":
             hint = "↑ ↓ theme   Enter apply   Esc back"
         elif self.panels[self.active].has_class("finished"):

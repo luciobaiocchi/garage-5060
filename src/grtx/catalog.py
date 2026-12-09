@@ -9,6 +9,7 @@ GUIDES = "https://github.com/luciobaiocchi/garage-5060/blob/main/"
 
 @dataclass(frozen=True)
 class Task:
+    tab: str
     title: str
     models: dict[str, str]
     guide: str
@@ -17,24 +18,24 @@ class Task:
 
 
 TASKS = {
-    "chat": Task("Chat", {"qwen4": "Qwen4-35B-A3B", "inkling": "Inkling 2 Mini"},
+    "chat": Task("Chat", "Chat", {"qwen4": "Qwen4-35B-A3B", "inkling": "Inkling 2 Mini"},
                  "docs/guides.md#interactive-terminal-chat", ""),
-    "stt": Task("Transcribe a recording", {
+    "stt": Task("STT", "Transcribe a recording", {
         "parakeet": "Parakeet · CPU · 25.3× real time",
         "whisper": "Whisper Turbo · GPU FP16 · 48.6× real time",
         "whisper-int8": "Whisper Turbo · GPU INT8/FP16",
     }, "docs/speech.md", "speech"),
-    "tts": Task("Read text aloud", {
+    "tts": Task("TTS", "Read text aloud", {
         "kokoro": "Kokoro · Sarah · CPU · 3.57× real time",
         "pocket": "Pocket TTS · Alba · CPU · 2.97× real time",
     }, "docs/speech.md", "speech", ".wav"),
-    "image": Task("Generate an image", {"krea": "Krea 2 Turbo · 1024 × 1024"},
+    "image": Task("Image", "Generate an image", {"krea": "Krea 2 Turbo · 1024 × 1024"},
                   "docs/image-smoke.md", "images", ".png"),
-    "video": Task("Animate a shot", {
+    "video": Task("Video", "Animate a shot", {
         "wan22": "Wan 2.2 · from a still · 10 seconds",
         "vace": "Wan VACE · from depth frames · 2 seconds",
     }, "docs/video.md", "video", ".mp4"),
-    "audio": Task("Generate a sound", {"audioldm": "AudioLDM · CPU · 10 seconds"},
+    "audio": Task("Sound", "Generate a sound", {"audioldm": "AudioLDM · CPU · 10 seconds"},
                   "docs/video.md#under-the-cherry-tree--river-ambience", "audioldm-s-full-v2", ".wav"),
 }
 
