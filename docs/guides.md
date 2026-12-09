@@ -11,7 +11,7 @@ pipx install git+https://github.com/luciobaiocchi/garage-5060.git
 grtx run
 ```
 
-In a terminal, `grtx run` opens the full-screen mode selector. Press a number (1–6), or use the arrows and Enter. A direct command such as `grtx run chat` opens that mode with the same navigation bar. Press **Ctrl+G, then 1–6**, use **F1–F6**, or click a mode in the top bar. The highlighted tab is active and underlined tabs have an open session.
+In a terminal, `grtx run` opens the full-screen mode selector. Press a number (1–6), or use the arrows and Enter. A direct command such as `grtx run chat` opens that mode with the same navigation bar. Press **Ctrl+G, then 1–6**, use **F1–F6**, or click a mode in the top bar. The highlighted tab is active and underlined tabs have an open session. Open **Settings** with **F7**, **Ctrl+G, 7**, or `grtx run settings`. Choose **Light · Paper** or **Dark · Ink** and press Enter. The workspace and open terminal sessions change together. Esc returns to your previous view. GRTX remembers the choice in `$XDG_CONFIG_HOME/grtx/appearance` (by default `~/.config/grtx/appearance`).
 
 Switching modes keeps prompts, transcripts and jobs in place. A running model can still occupy VRAM while you look at another mode. Use `/quit` to release the chat server, or **Ctrl+Q** to close the whole workspace. After a job finishes, its output stays visible and **Enter** runs it again. File prompts support Tab completion. Fully specified media commands also work from scripts and pipes.
 
