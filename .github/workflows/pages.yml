@@ -45,6 +45,13 @@ jobs:
       - run: ruff check .
       - name: Check shell recipes
         run: git ls-files -z '*.sh' | xargs -0 -r -n1 bash -n
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check Pi extension syntax
+        run: git ls-files -z '*.ts' '*.mjs' | xargs -0 -r -n1 node --check
+      - name: Check CUDA patch format
+        run: git ls-files -z 'engine/*.patch' | xargs -0 -r -n1 git apply --numstat
       - run: python -m build
       - name: Exercise the wheel in a clean environment
         run: |
