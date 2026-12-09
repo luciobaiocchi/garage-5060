@@ -81,7 +81,7 @@ def result_row(result):
 CATEGORIES = (
     ("chat", "Chat", "Chat", "Pick a local model for one user. Compare how quickly Qwen and Inkling read a fresh document and generate a reply at each context length."),
     ("images", "Images", "Images", "See what Krea 2 Turbo makes from four fixed prompts on the RTX 5060 Ti. Open each print at its original resolution."),
-    ("video", "Video", "Video", "Local films and their Blender guides, generated on one RTX 5060 Ti."),
+    ("video", "Experimental video", "Video", "Watch the paper boat as it passes behind the gate. Its folds soften when it reappears, and the reflections change between frames."),
     ("transcription", "Speech to text", "STT", "Whisper uses the GPU. Parakeet runs on the CPU. Compare their speed and word errors on the same English recordings."),
     ("speech", "Text to speech", "TTS", "Listen to two readings of the same story. Kokoro and Pocket TTS both synthesize speech on the CPU, leaving the GPU available for chat."),
 )
@@ -116,7 +116,7 @@ def render_pages(source, output, rows):
     )
     sections = {path.stem: Template(path.read_text(encoding="utf-8")).substitute(data)
                 for path in (source / "sections").glob("*.html")}
-    home_description = "Watch local Qwen stage a shot in Blender and Wan bring it to life on one RTX 5060 Ti. Explore measured chat, voice and image recipes."
+    home_description = "Run chat, speech and image models on one RTX 5060 Ti. Explore measured settings, sample outputs and experimental video recipes."
     pages = [("index", "Local inference", "", home_description), *CATEGORIES]
     for slug, name, _, description in pages:
         home = slug == "index"
