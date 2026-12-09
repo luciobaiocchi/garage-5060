@@ -13,3 +13,27 @@
 | Edit the public gallery | [Page templates](../site/) · [Build and preview](guides.md#build-the-benchmark-website) |
 
 The [terminal application](../src/grtx/) owns navigation, the model catalog and job dispatch. Engine-specific workers live in [scripts](../scripts/) and can also run independently. The [configs](../configs/) directory holds the inputs used by the [run and benchmark scripts](../scripts/). GRTX and the static site both read the selected chat profiles through the same [catalog loader](../scripts/chat_catalog.py). The Blender harness has its own dependencies and can be run from its experiment directory.
+
+## Run the checks
+
+From the repository root on Linux with Python 3.11 or newer:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e . build ruff==0.17.6
+ruff check .
+python -m unittest discover -s tests -v
+```
+
+The tests drive the TUI, render the site, replay local chat streams and exercise media jobs with stand-in engines. They run without model downloads. The wheel has a separate smoke test to catch files that work in a checkout but go missing during packaging:
+
+```sh
+work=$(mktemp -d)
+python -m build --outdir "$work/dist"
+python -m venv "$work/installed"
+"$work/installed/bin/pip" install "$work"/dist/*.whl
+"$work/installed/bin/python" -I tests/check_install.py
+```
+
+GitHub Actions runs the suite on Python 3.11, 3.12 and the latest stable Python 3. Pages publishes after the suite, package checks and site build pass. For changes to kernels, model settings or performance claims, use the [workstation benchmark protocol](../BENCHMARKS.md).
