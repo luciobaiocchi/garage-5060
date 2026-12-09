@@ -46,7 +46,7 @@ The left half shows depth rendered from Blender. The right half is a single Wan 
 
 ## Eight seconds through a torii
 
-[![Blender staging on the left and the Wan take on the right](media/torii-preview.webp)](media/torii-comparison.mp4)
+[![Blender staging on the left and the Wan take on the right](../assets/video/torii-preview.webp)](../assets/video/torii-comparison.mp4)
 
 The director brief gave Qwen a sequence of actions without waypoints. The tool supplied the dimensions of the gate and boat and the camera position. Qwen4-35B-A3B IQ4 chose five positions, with one run per condition. The supervisor supplied the Blender scene and the final Wan prompt.
 
@@ -63,7 +63,7 @@ Wan 2.1 VACE 1.3B Q8_0 processed all 129 depth frames in one generation at 640 �
 
 Visual inspection of frames 0, 16, 28, 36, 48, 64, 80, 104 and 128 shows the ivory boat passing behind the left post, reappearing in the opening and growing larger as it approaches. The pillars remain recognizable. Wan adds water reflections and a wake. The paper folds change as the boat returns to view and the water looks unusually smooth. The occlusion and clearance scores above measure the Blender scene alone.
 
-[Watch the generated MP4](media/torii.mp4) · [Watch the side-by-side MP4](media/torii-comparison.mp4) · [Reproduce the scene and generation](../../experiments/pi-blender/torii/README.md)
+[Watch the generated MP4](../assets/video/torii.mp4) · [Watch the side-by-side MP4](../assets/video/torii-comparison.mp4) · [Reproduce the scene and generation](../../experiments/pi-blender/torii/README.md)
 
 ## Spring revision and appearance review
 

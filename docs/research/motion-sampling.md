@@ -1,6 +1,6 @@
 # What happens behind the gatepost?
 
-[Watch the crossing at half speed](media/motion-closeup.mp4) · [Watch both complete 608 × 352 takes](media/motion-sampling.mp4)
+[Watch the crossing at half speed](../assets/video/motion-closeup.mp4) · [Watch both complete 608 × 352 takes](media/motion-sampling.mp4)
 
 The original spring film has a visible seam where a paper boat reappears from behind a wooden post. We used the original Blender camera and scene to answer two questions. When is the boat actually hidden? What happens if Wan generates every frame of that passage?
 
@@ -32,7 +32,7 @@ The 832 × 480 Q8 full take decoded to 161 frames at 16 fps. Sampling the 69 mod
 
 ## Does more weight precision help?
 
-[Watch all three probes on one clock](media/motion-precision.mp4)
+[Watch all three probes on one clock](../assets/video/motion-precision.mp4)
 
 The same 33-frame crossing was generated on one RTX 5060 Ti 16 GB. The timer covers the runtime's sampling phase. Decode and export take additional time. Both 480p probes used the runtime's spatial and temporal VAE tiling fallback.
 
