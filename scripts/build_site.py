@@ -81,7 +81,7 @@ def result_row(result):
 CATEGORIES = (
     ("chat", "Chat", "Chat", "Pick a local model for one user. Compare how quickly Qwen and Inkling read a fresh document and generate a reply at each context length."),
     ("images", "Images", "Images", "See what Krea 2 Turbo makes from four fixed prompts on the RTX 5060 Ti. Open each print at its original resolution."),
-    ("video", "Video", "Video", "Follow a paper boat through a Blender scene or watch a still image of a koi come to life. Both films were generated locally on the same card."),
+    ("video", "Video", "Video", "Local films and their Blender guides, generated on one RTX 5060 Ti."),
     ("transcription", "Speech to text", "STT", "Whisper uses the GPU. Parakeet runs on the CPU. Compare their speed and word errors on the same English recordings."),
     ("speech", "Text to speech", "TTS", "Listen to two readings of the same story. Kokoro and Pocket TTS both synthesize speech on the CPU, leaving the GPU available for chat."),
 )

@@ -1,51 +1,20 @@
 <section id="directing-tools" aria-labelledby="directing-title">
-  <div class="section-head"><h2 id="directing-title">How Qwen directs Blender</h2></div>
+  <div class="section-head"><h2 id="directing-title">How we made the shot</h2></div>
   <div class="directing-notes">
     <article>
-      <h3>One tool call for an eight-second move</h3>
-      <p>We ran Qwen4-35B-A3B IQ4 locally through llama.cpp. Pi exposed our <code>stage_boat</code> tool to the model. Its schema describes the camera, the two gateposts, the river bounds and the boat length. The director’s brief describes the action. Qwen chooses five positions in metres, one every two seconds.</p>
-      <p>The tool writes those positions to a new JSON file. A Blender worker reads the file, interpolates the path, points the bow along the current heading and keys the boat and camera. This keeps mesh operations and frame-by-frame animation out of the model’s response.</p>
-      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii/plan.ts">Tool schema ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii/shot.py">Blender worker ↗</a></div>
-    </article>
-    <article>
-      <h3>What the public skill contributed</h3>
-      <p>We loaded Scenario’s <code>scenario-blender-blockout</code> into Pi as written instructions. It describes how to stage motion with simple objects at real scale, keep the camera on a timeline, and check what disappears behind foreground objects. Our own code built the scene and ran the checks on the workstation.</p>
-      <p>With the same brief and tool, we ran Qwen once with the skill and once without it. Blender cast rays from the camera to eight points on the hull. The skill-assisted route hid more of the boat but also passed closer to the wood.</p>
-      <table class="speech-results" aria-label="Blender checks for three versions of the boat path">
-        <thead><tr><th scope="col">Route</th><th scope="col">Hull points hidden at peak</th><th scope="col">Frames inside clearance margin</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Qwen alone in Pi</th><td>6 of 8</td><td>2</td></tr>
-          <tr><th scope="row">With the skill</th><td>7 of 8</td><td>9</td></tr>
-          <tr><th scope="row">After one edit</th><td>7 of 8</td><td>0</td></tr>
-        </tbody>
-      </table>
-      <p>The supervisor moved the two-second waypoint from (−1.10, 0.80) to (−1.37, 1.40) metres. Both routes crossed the gate at four seconds. Only the corrected route went to Wan. This single paired trial measures staging and clearance.</p>
-      <div class="shot-links"><a href="https://github.com/scenario-labs/skills/blob/65cdc363ac004173c644c0758265946c1fcdef22/skills/dcc/blender/scenario-blender-blockout/SKILL.md">Skill at the tested revision ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/torii/selected.json">Final waypoints ↗</a></div>
-    </article>
-    <article>
-      <h3>From Blender depth to Wan pixels</h3>
-      <p>The supervisor supplied the set, camera and final appearance prompt. Blender rendered the colour view for comparison and a grayscale depth image for each frame. Once Qwen released the GPU, Wan 2.1 VACE 1.3B Q8_0 used the depth sequence and prompt to generate the water, reflections and paper texture. The original film took 7 min 03 s through encoding.</p>
-      <p>In the wider pilot, <code>inspect_shot</code> reads camera settings, <code>set_camera</code> applies a bounded edit and <code>inspect_take</code> reports the encoded dimensions, frame rate and frame count. Qwen’s endpoint accepted text only. We checked the finished imagery by comparing synchronized frames.</p>
-      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/camera-tools.json">Camera tools ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/1f0e0d7ddfdbd647303e1656e0c3e0a10933f69c/experiments/pi-blender/inspect-take.ts">Take inspection ↗</a></div>
-    </article>
-    <article>
-      <h3>Catch a bad look before the long render</h3>
-      <p>On the first spring take the boat followed its path, but the river turned magenta. We added a second Pi skill, <code>local-shot-review</code>, and a tool called <code>review_preview</code>. Give it any local clip and a colour still that represents the intended look. The tool samples five moments and reports large changes in shadow coverage or saturated colours, with timestamps.</p>
-      <p>For the spring revision, Krea supplied a photographic reference and Blender supplied the depth sequence. The renderer checks a 33-frame preview and the finished edit. We also generated all 161 frames natively. That take followed the route but introduced a straight bright band on the water. For the first spring edit we chose the interpolated cut for its clearer reflections. A clean colour check still leaves paper folds, occlusion and believable water motion for visual inspection.</p>
-      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/blob/a36d1a2ff1305bc01d28f9152d72a77b6784f319/experiments/pi-blender/skills/local-shot-review/SKILL.md">Garage review skill ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/a36d1a2ff1305bc01d28f9152d72a77b6784f319/experiments/pi-blender/README.md#review-a-local-preview">Run it on your own clip ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/a36d1a2ff1305bc01d28f9152d72a77b6784f319/experiments/pi-blender/torii/spring-reference.png">Krea reference ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/a36d1a2ff1305bc01d28f9152d72a77b6784f319/docs/research/pi-blender-results.md#spring-revision-and-appearance-review">Matched preview results ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/tree/8569b89/experiments/pi-blender/torii#extend-the-take-into-spring">Replay the spring edit ↗</a></div>
+      <h3>Five waypoints from Qwen</h3>
+      <p>Running locally in Pi, Qwen called <code>stage_boat</code> to plot the route. Blender animated it and checked clearance. We supplied the set, camera and prompt, and moved one waypoint to clear the post. Wan then took over the GPU and rendered from Blender’s depth frames.</p>
+      <div class="shot-links"><a href="https://github.com/luciobaiocchi/garage-5060/tree/main/experiments/pi-blender/torii">Tools and scene recipe ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/research/pi-blender-results.md#eight-seconds-through-a-torii">With and without the staging skill ↗</a></div>
     </article>
     <article id="motion-review">
-      <h3>When the boat disappears</h3>
-      <p>At the two-second mark the gatepost hides 99.1% of the boat in Blender. In the first film, Wan generated only every fifth frame of the crossing. In a second take it generated each frame around the event. Watch the bow reappear in both versions alongside the camera mask.</p>
-      <p>On a separate 33-frame crossing at 832 × 480, Q8 and FP16 both kept the bright stippling on the water. Sampling took 126 and 134 seconds respectively on the same card.</p>
-      <div class="shot-links"><a href="video/motion-closeup.mp4">Watch the crossing at half speed</a><a href="video/motion-precision.mp4">Compare resolution and precision</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/research/local-blender-video/docs/research/motion-sampling.md">Measurements and replay ↗</a></div>
+      <h3>Behind the gatepost</h3>
+      <p>At two seconds the post hides 99.1% of the projected hull in Blender. We tried generating every frame around that crossing. The bow came back with a sharper edge, but glare made the paper harder to see.</p>
+      <div class="shot-links"><a href="video/motion-closeup.mp4">Watch at half speed</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/research/motion-sampling.md">Masks, precision tests and timings ↗</a></div>
     </article>
     <article id="sound-and-focus">
-      <h3>The boat beyond the gate</h3>
-      <p>As the boat comes closer, the crease down its bow should become easier to see. In the first 480p take, the fold is already soft in Wan’s original images at 5, 7.5 and 10 seconds. Those three frames went straight into the edit. The crops show what survived the final encode.</p>
-      <p>We tried 105 generated frames at 832 × 480 with a deep-focus prompt. The crease became sharp, but the far bank fell into shadow. For the featured film we chose the 608 × 352 take in which Wan generated all 161 frames. The paper stays legible as it turns, and the cherry tree is visible. A pale horizontal band remains on the water.</p>
-      <p>AudioLDM generated the river on the workstation’s CPU. The selected take uses a short prompt about a brook trickling over rocks. The water fades in as the boat enters and fades out at the end of the shot.</p>
-      <div class="shot-links"><a href="video/spring-folds.png">Inspect the three paper folds</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/research/local-blender-video/docs/research/motion-sampling.md#keep-the-paper-legible-after-the-crossing">Focus study and settings ↗</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/video.md#under-the-cherry-tree--river-ambience">Sound recipe ↗</a></div>
+      <h3>The final cut</h3>
+      <p>We chose the 608 × 352 take with all 161 frames generated. The paper folds stay visible after the turn. A pale band remains across the water. Krea supplied the spring reference image, and AudioLDM generated the brook on the CPU.</p>
+      <div class="shot-links"><a href="video/spring-folds.png">Inspect the soft folds in the earlier 480p take</a><a href="https://github.com/luciobaiocchi/garage-5060/blob/main/docs/video.md#under-the-cherry-tree--river-ambience">Picture and sound recipe ↗</a></div>
     </article>
   </div>
 </section>
