@@ -152,7 +152,7 @@ def build(output):
                  "motion-closeup.mp4", "motion-precision.mp4",
                  "spring-event-guided-480p.mp4", "spring-event-guided-480p.webp",
                  "spring-river.mp4", "spring-river.webp", "spring-folds.png", "spring-native.mp4",
-                 "spring-focus-study.mp4"):
+                 "spring-focus-study.mp4", "grtx-studio.mp4", "grtx-studio-home.png", "grtx-studio-en.vtt"):
         shutil.copyfile(ROOT / "docs/assets/video" / name, video / name)
     audio = output / "audio"
     audio.mkdir(exist_ok=True)

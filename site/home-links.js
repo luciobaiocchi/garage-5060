@@ -14,3 +14,8 @@ function followStudy() {
 
 followStudy();
 addEventListener("hashchange", followStudy);
+
+const walkthrough = document.getElementById("grtx-walkthrough");
+walkthrough.closest("details").addEventListener("toggle", (event) => {
+  if (!event.currentTarget.open) walkthrough.pause();
+});
