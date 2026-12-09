@@ -24,6 +24,8 @@ only-include = [
   "scripts/chat_picker.py",
   "scripts/image_smoke.py",
   "scripts/phase_metrics.py",
+  "scripts/phase_collector.py",
+  "scripts/phase_report.py",
   "scripts/phase_probe.py",
   "scripts/speech.py",
   "scripts/fetch_speech.py",
