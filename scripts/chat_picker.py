@@ -3,6 +3,7 @@
 import argparse
 import curses
 import os
+import signal
 import shutil
 import sys
 import textwrap
@@ -42,8 +43,23 @@ def picker(screen, profiles):
         def line(y, value, style=0):
             if 0 <= y < height and width > 2:
                 screen.addnstr(y, 1, value, width - 2, style)
-        if height < 16 or width < 46:
-            line(0, "Enlarge terminal to 46 x 16. Q to quit.")
+        usable = height >= 8 and width >= 28
+        if not usable:
+            line(0, "Resize to 28 x 8. Q to quit.")
+        elif height < 16 or width < 46:
+            line(0, f"{step+1}/4   {heading}", curses.A_BOLD)
+            line(1, " / ".join([model, context_size(context), profile["quant"]][:step]))
+            limit = max(1, height - 6)
+            first = max(0, index - limit + 1)
+            for i, label in enumerate(labels[first:first+limit], first):
+                line(2+i-first, ("> " if i == index else "  ") + label,
+                     curses.A_REVERSE if i == index else 0)
+            metrics = profile["metrics"]
+            pp = metrics.get("prefill_tokens_per_second_p50")
+            tg = metrics.get("generation_tokens_per_second_p50")
+            if pp is not None and tg is not None:
+                line(height-3, f"{pp:,.0f} read / {tg:.1f} gen tok/s")
+            line(height-1, "↑↓ choose  Enter open  Esc back")
         else:
             line(0, "GRTX   /   GARAGE 5060   /   CHAT", curses.A_BOLD)
             trail = [model, context_size(context), profile["quant"]][:step]
@@ -82,7 +98,7 @@ def picker(screen, profiles):
             if step == 0:
                 return None
             step -= 1
-        elif height >= 16 and width >= 46:
+        elif usable:
             if key in (10, 13, curses.KEY_ENTER):
                 if step == 3:
                     return profile
@@ -94,6 +110,11 @@ def picker(screen, profiles):
 
 
 def main():
+    # Closing the dashboard's PTY must unwind chat() and release its server.
+    def hang_up(signum, frame):
+        raise SystemExit(128 + signum)
+
+    signal.signal(signal.SIGHUP, hang_up)
     parser = argparse.ArgumentParser(prog="grtx", description=__doc__)
     run = parser.add_subparsers(dest="action", required=True).add_parser("run")
     choose = run.add_subparsers(dest="task", required=True).add_parser("chat", help="open the interactive chat picker")

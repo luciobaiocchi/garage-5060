@@ -4,6 +4,10 @@ import sys
 from pathlib import Path
 
 
+# Internal exit status for a panel returning to the mode selector.
+BACK_TO_MODES = 80
+
+
 def interactive():
     return sys.stdin.isatty() and sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
 

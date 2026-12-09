@@ -43,7 +43,7 @@ def media(task, args):
         else:
             args.model = ui.choose("Choose a model", {**info.models, "back": "Return"})
             if args.model == "back":
-                return
+                return False
     if ui.interactive():
         print(info.models[args.model], file=sys.stderr)
     assets = jobs.assets_for(task, args.assets)
@@ -64,7 +64,7 @@ def media(task, args):
                 options["fetch"] = f"Download this model into {assets}"
             choice = ui.choose("Model weights", {**options, "back": "Return"})
             if choice == "back":
-                return
+                return False
             if choice == "fetch":
                 jobs.fetch_assets(task, args.model, assets)
             else:
@@ -77,7 +77,7 @@ def media(task, args):
         print(f"Krea weights are ready. Choose your sd-cli build.\nBuild guide: {guide(task)}")
         choice = ui.choose("Image renderer", {"path": "Choose sd-cli executable", "back": "Return"})
         if choice == "back":
-            return
+            return False
         args.executable = ui.field("sd-cli executable", path=True)
         runtime = jobs.runtime_for(task, args)
     if task in ("stt", "video") and not args.input:
@@ -95,23 +95,26 @@ def media(task, args):
     jobs.run_media(task, args, assets, runtime)
 
 
-def launch(task, args):
+def launch(task, args, *, in_panel=False):
     if task == "chat":
         cmd = [sys.executable, jobs.SCRIPTS / "chat_picker.py", "run", "chat"]
         client = args.client
         if not client and ui.interactive() and shutil.which(os.path.expanduser(os.environ.get("GRTX_PI", "pi"))):
             client = ui.choose("Chat interface", {"builtin": "Garage chat", "pi": "Pi terminal", "back": "Return"})
             if client == "back":
-                return 0
+                return ui.BACK_TO_MODES if in_panel else 0
         if client:
             cmd.extend(["--client", client])
         if args.assets:
             cmd.extend(["--assets", args.assets])
         if args.executable:
             cmd.extend(["--executable", args.executable])
+        if in_panel:
+            os.execv(sys.executable, cmd)
         return subprocess.run(cmd).returncode
     try:
-        media(task, args)
+        if media(task, args) is False and in_panel:
+            return ui.BACK_TO_MODES
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         reason = f"Inference process exited with status {exc.returncode}." if isinstance(exc, subprocess.CalledProcessError) else str(exc)
         print(f"{reason}\nSetup: {guide(task, args.model)}", file=sys.stderr)
@@ -121,6 +124,13 @@ def launch(task, args):
 
 def main(argv=None):
     cli = parser()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    in_panel = argv[:1] == ["--in-panel"]
+    if in_panel:
+        argv = argv[1:]
+        # Our embedded terminal supports the xterm palette and key sequences.
+        os.environ["TERM"] = "xterm-256color"
+        print("\033]10;#f7f5eb\007\033]11;#202019\007", end="", flush=True)
     args = cli.parse_args(argv)
     if args.action == "list":
         for key, task in TASKS.items():
@@ -129,18 +139,15 @@ def main(argv=None):
                 print(f"        {model:14} {label}")
         return 0
     try:
-        if getattr(args, "task", None):
-            return launch(args.task, args)
-        if not ui.interactive():
+        task = getattr(args, "task", None)
+        if in_panel or not ui.interactive():
+            if task:
+                return launch(task, args, in_panel=in_panel)
             cli.print_help()
             return 2
-        print("GARAGE 5060  /  Local model lab")
-        options = {key: task.title for key, task in TASKS.items()}
-        while True:
-            task = ui.choose("What would you like to do?", {**options, "quit": "Exit"})
-            if task == "quit":
-                return 0
-            launch(task, cli.parse_args(["run", task]))
+        from .dashboard import Studio
+        Studio(task, argv[2:]).run()
+        return 0
     except (KeyboardInterrupt, EOFError):
         print()
         return 130
