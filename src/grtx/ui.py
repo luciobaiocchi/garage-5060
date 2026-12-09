@@ -22,8 +22,8 @@ def library():
     return questionary
 
 
-STYLE = [("qmark", "fg:#d75f43 bold"), ("pointer", "fg:#d75f43 bold"),
-         ("highlighted", "bold underline"), ("answer", "bold")]
+STYLE = [("qmark", "fg:ansired bold"), ("pointer", "fg:ansired bold"),
+         ("highlighted", "bold underline"), ("answer", "fg:ansired bold"), ("instruction", "fg:ansibrightblack")]
 
 
 def choose(title, options):

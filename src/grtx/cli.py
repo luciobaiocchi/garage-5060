@@ -16,6 +16,7 @@ def parser():
     actions.add_parser("list", help="show tasks and models")
     run = actions.add_parser("run", help="choose a task or open one directly")
     tasks = run.add_subparsers(dest="task")
+    tasks.add_parser("settings", help="choose the terminal appearance")
     for key, task in TASKS.items():
         cmd = tasks.add_parser(key, help=task.title, description=task.title)
         cmd.add_argument("--assets", help="folder containing the weights for this task")
@@ -130,7 +131,6 @@ def main(argv=None):
         argv = argv[1:]
         # Our embedded terminal supports the xterm palette and key sequences.
         os.environ["TERM"] = "xterm-256color"
-        print("\033]10;#f7f5eb\007\033]11;#202019\007", end="", flush=True)
     args = cli.parse_args(argv)
     if args.action == "list":
         for key, task in TASKS.items():
@@ -141,6 +141,8 @@ def main(argv=None):
     try:
         task = getattr(args, "task", None)
         if in_panel or not ui.interactive():
+            if task == "settings":
+                cli.exit(2, "Open Settings in an interactive terminal.\n")
             if task:
                 return launch(task, args, in_panel=in_panel)
             cli.print_help()
