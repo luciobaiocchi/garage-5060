@@ -26,7 +26,7 @@ pipx install git+https://github.com/luciobaiocchi/garage-5060.git
 grtx run
 ```
 
-Choose **Transcribe a recording** to turn a file into text, **Read text aloud** to save a WAV, or open chat, image, video or sound generation. Already know the task? `grtx run image` opens Krea directly. Use `grtx list` to see every option. Each engine has a one-time setup. [Weights, runtimes and CLI examples](docs/guides.md#run-a-model-with-grtx)
+Choose a mode in the center, or press **Ctrl+G** followed by **1–6** to switch modes without losing your place. Already know the task? `grtx run image` opens Krea directly. Use `grtx list` to see every option. Each engine has a one-time setup. [Weights, runtimes and CLI examples](docs/guides.md#run-a-model-with-grtx)
 
 <a id="run-the-initial-qwen4-profile-at-8k"></a>
 For the baseline Docker server, follow the [8K quick start](docs/guides.md#run-the-initial-qwen4-profile-at-8k).
