@@ -57,7 +57,9 @@ def runtime_for(task, args):
     if task in ("image", "video"):
         if task == "video":
             executable("ffmpeg")
-        return executable(args.executable or os.environ.get("GRTX_SD_CLI", "sd-cli"))
+        local_build = Path("runs/stable-diffusion.cpp/build/bin/sd-cli")
+        default = str(local_build) if local_build.is_file() else "sd-cli"
+        return executable(args.executable or os.environ.get("GRTX_SD_CLI", default))
     env_key = "GRTX_AUDIO_PYTHON" if task == "audio" else "GRTX_SPEECH_PYTHON"
     # A pipx install and the selected inference environment are independent.
     return executable(args.python or os.environ.get(env_key) or "python3")

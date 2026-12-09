@@ -38,7 +38,9 @@ def media(task, args):
         if len(info.models) == 1:
             args.model = next(iter(info.models))
         else:
-            args.model = ui.choose("Choose a model", info.models)
+            args.model = ui.choose("Choose a model", {**info.models, "back": "Return"})
+            if args.model == "back":
+                return
     if ui.interactive():
         print(info.models[args.model], file=sys.stderr)
     assets = jobs.assets_for(task, args.assets)

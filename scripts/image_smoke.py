@@ -53,10 +53,10 @@ def fetch(args):
 
 def render_command(executable, model, steps, cfg, prompt):
     return [executable, "--diffusion-model", model["diffusion"], "--vae", model["vae"],
-               "--llm", model["encoder"], "--steps", str(steps),
-               "--cfg-scale", str(cfg),
-               "--sampling-method", "euler", "-W", str(SUITE["width"]), "-H", str(SUITE["height"]),
-               "-s", str(SUITE["seed"]), "-p", prompt]
+            "--llm", model["encoder"], "--steps", str(steps),
+            "--cfg-scale", str(cfg),
+            "--sampling-method", "euler", "-W", str(SUITE["width"]), "-H", str(SUITE["height"]),
+            "-s", str(SUITE["seed"]), "-p", prompt]
 
 
 def generate(args):
