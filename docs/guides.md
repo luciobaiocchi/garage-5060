@@ -2,6 +2,35 @@
 
 Run the commands below from the repository root. Files under `configs/recommended/` specify the exact weights, runtime, launch settings and workload used for a published result.
 
+## Run a model with GRTX
+
+Install on Linux with Python 3.11+ and pipx. If you already installed GRTX from this Git repository, run `pipx upgrade grtx`.
+
+```bash
+pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+grtx run
+```
+
+Use the arrow keys and Enter to choose a task. GRTX asks for the input it needs and suggests an unused output name. File prompts support Tab completion. After a run, the main menu opens again. To skip the main menu, use one of the shortcuts below.
+
+| Command | Input → result | Prepare once |
+| --- | --- | --- |
+| `grtx run chat` | Messages → streaming Qwen or Inkling replies | [Chat engines and weights](#interactive-terminal-chat) |
+| `grtx run stt` | English WAV or FLAC → transcript in the terminal | [Parakeet or Whisper](speech.md) |
+| `grtx run tts` | English text → WAV with Kokoro or Pocket | [CPU speech environment](speech.md) |
+| `grtx run image` | Prompt → Krea 2 Turbo PNG | [Build sd-cli](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti) |
+| `grtx run video` | Still + prompt → Wan 2.2 MP4, or 33 ordered depth frames + prompt → VACE MP4 | [Wan 2.2 and FFmpeg](video.md) · [VACE depth workflow](../experiments/pi-blender/) |
+| `grtx run audio` | Sound description → AudioLDM ambience WAV | [AudioLDM environment](video.md#under-the-cherry-tree--river-ambience) |
+
+The interactive picker can download verified speech and Krea weights on request. For Wan, AudioLDM and chat, follow the linked weight setup first. Media weights default to `models/speech`, `models/images`, `models/video` and `models/audioldm-s-full-v2` under the current directory. Set `GRTX_MODELS` to put these directories on another drive, or pass `--assets` for one run. For VACE, place the 1.3B GGUF, UMT5 encoder and Wan 2.1 VAE together in the video weights directory.
+
+GRTX launches each engine in its own process. For speech or ambience, activate the Python environment from its guide, or set `GRTX_SPEECH_PYTHON` or `GRTX_AUDIO_PYTHON` to that environment’s Python executable. For images and video, GRTX checks the documented local build and then `sd-cli` on PATH. Set `GRTX_SD_CLI` to use another build. Example after setup:
+
+```bash
+grtx run tts --model kokoro --text "The garage is open." --output greeting.wav
+grtx run stt --model parakeet --input greeting.wav
+```
+
 ## Interactive terminal chat
 
 Install GRTX from GitHub on Linux with Python 3.11+ and pipx. The package includes the TUI and the verified chat recipes. Prepare the weights and runtime for the profile you want to launch.

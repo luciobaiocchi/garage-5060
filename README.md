@@ -9,7 +9,7 @@
 
 **The goal is simple: push the limits of what you can run locally on an RTX 5060 Ti with 16 GB of VRAM.**
 
-Garage 5060 is an opinionated collection of models for chat, speech, images and video. I pick a few per category and test which engines and settings get the most out of this card. For chat, the GRTX terminal picker lets you choose a model and launch it with a tuned profile. You can see its measured speed before you load the weights.
+Garage 5060 is an opinionated collection of models for chat, speech, images and video. I pick a few per category and test which engines and settings get the most out of this card. Open GRTX and pick what you want to make. The terminal runs the model with its tested settings and shows measured speeds for chat profiles before you load them.
 
 [Watch the film with sound](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree) · [Explore the benchmarks](https://luciobaiocchi.github.io/garage-5060/chat.html#results) · [Find a recipe](docs/README.md)
 
@@ -17,16 +17,16 @@ Garage 5060 is an opinionated collection of models for chat, speech, images and 
 
 In this eight-second study, watch the bow disappear behind the left post at 1.9 seconds. Local Qwen chose five waypoints through a Pi tool. The supervisor supplied the set, camera and appearance prompt, and corrected one waypoint. Blender and Wan followed the revised path. [Inspect the staging tool](experiments/pi-blender/torii/plan.ts) · [Replay the study](experiments/pi-blender/torii/)
 
-## Chat in the terminal with GRTX
+## Run a model with GRTX
 
-On Linux with Python 3.11+ and pipx:
+On Linux with Python 3.11+ and pipx, open the task picker.
 
 ```bash
 pipx install git+https://github.com/luciobaiocchi/garage-5060.git
-grtx run chat
+grtx run
 ```
 
-Use **Tab** and **Enter** to choose a model, context length and quantization. The picker shows measured prefill and generation speeds before you load anything. Set up the weights and runtime once for the profile you want to launch. [Model downloads and setup](docs/guides.md#interactive-terminal-chat)
+Choose **Transcribe a recording** to turn a file into text, **Read text aloud** to save a WAV, or open chat, image, video or sound generation. Already know the task? `grtx run image` opens Krea directly. Use `grtx list` to see every option. Each engine has a one-time setup. [Weights, runtimes and CLI examples](docs/guides.md#run-a-model-with-grtx)
 
 <a id="run-the-initial-qwen4-profile-at-8k"></a>
 For the baseline Docker server, follow the [8K quick start](docs/guides.md#run-the-initial-qwen4-profile-at-8k).
