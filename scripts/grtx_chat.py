@@ -1,4 +1,5 @@
 """Start the selected replay server and stream a local terminal conversation."""
+from http.client import IncompleteRead
 import json
 import os
 import re
@@ -46,6 +47,27 @@ def launch_config(profile, assets_override, executable_override):
     return assets, Path(executable).resolve(), port
 
 
+def read_reply(response):
+    """Display streamed tokens and return a reply only after the server finishes."""
+    answer = []
+    for raw in response:
+        if not raw.startswith(b"data:"):
+            continue
+        data = raw[5:].strip()
+        if data == b"[DONE]":
+            return "".join(answer)
+        event = json.loads(data)
+        if "error" in event:
+            details = event["error"]
+            message = details.get("message") if isinstance(details, dict) else details
+            raise ValueError(message or "Generation failed")
+        for choice in event.get("choices", []):
+            piece = choice.get("delta", {}).get("content") or ""
+            answer.append(piece)
+            print("".join(c for c in piece if c.isprintable() or c in "\n\t"), end="", flush=True)
+    raise ValueError("The reply was interrupted")
+
+
 def conversation(endpoint, model):
     print("Chat is ready. /new clears the conversation. /quit closes the server.")
     history = []
@@ -64,33 +86,19 @@ def conversation(endpoint, model):
                        chat_template_kwargs={"enable_thinking": False}, max_tokens=1024)
         request = Request(endpoint + "/v1/chat/completions", json.dumps(payload).encode(),
                           {"Content-Type": "application/json"})
-        answer = []
-        complete = False
         print("Assistant › ", end="", flush=True)
         try:
             with urlopen(request, timeout=600) as response:
-                for raw in response:
-                    if not raw.startswith(b"data:"):
-                        continue
-                    data = raw[5:].strip()
-                    if data == b"[DONE]":
-                        complete = True
-                        break
-                    event = json.loads(data)
-                    if "error" in event:
-                        raise RuntimeError(event["error"].get("message", "Generation failed"))
-                    for choice in event.get("choices", []):
-                        piece = choice.get("delta", {}).get("content") or ""
-                        answer.append(piece)
-                        print("".join(c for c in piece if c.isprintable() or c in "\n\t"), end="", flush=True)
+                answer = read_reply(response)
         except HTTPError as error:
             print(f"Request failed (HTTP {error.code}). Use /new to start a fresh context.")
             continue
+        except (URLError, ConnectionError, TimeoutError, IncompleteRead, ValueError) as error:
+            print(f"\n{error}. You can resend your message.")
+            continue
         print()
-        if not complete:
-            print("The reply was interrupted. You can resend your message.")
-        elif any(answer):
-            history.extend([turn, {"role": "assistant", "content": "".join(answer)}])
+        if answer:
+            history.extend([turn, {"role": "assistant", "content": answer}])
 
 
 def pi_conversation(binary, endpoint, model, context):
