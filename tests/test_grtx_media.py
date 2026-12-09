@@ -46,7 +46,7 @@ elif Path(sys.argv[0]).name == "ffmpeg" or "tts" in args or "river_ambience.py" 
     def test_krea_uses_real_recipe_and_never_replaces_output(self):
         model = json.loads((ROOT / "configs/images/artifacts.json").read_text())["krea"]
         for item in model.values():
-            (self.folder / item["name"]).touch()
+            (self.folder / item["name"]).write_bytes(b"fixture")
         args = ["image", "--assets", ".", "--executable", str(self.engine),
                 "--prompt=--two blue cups; $HOME", "--output", "result.png"]
         result = self.cli(*args)
@@ -62,7 +62,7 @@ elif Path(sys.argv[0]).name == "ffmpeg" or "tts" in args or "river_ambience.py" 
 
     def test_video_recipes_accept_a_custom_prompt(self):
         for name in set(jobs.VACE + jobs.WAN22):
-            (self.folder / name).touch()
+            (self.folder / name).write_bytes(b"fixture")
         for i in range(33):
             (self.folder / f"frame_{i:04d}.png").write_bytes(b"input")
         for model, first in [("wan22", "frame_0000.png"), ("vace", ".")]:
@@ -85,8 +85,8 @@ elif Path(sys.argv[0]).name == "ffmpeg" or "tts" in args or "river_ambience.py" 
         for group, names in files.items():
             (self.folder / group).mkdir()
             for name in names:
-                (self.folder / group / name).touch()
-        (self.folder / "model_index.json").touch()
+                (self.folder / group / name).write_bytes(b"fixture")
+        (self.folder / "model_index.json").write_bytes(b"fixture")
         audio = self.folder / "voice.wav"
         audio.touch()
         for task, model, options in [
@@ -99,3 +99,13 @@ elif Path(sys.argv[0]).name == "ffmpeg" or "tts" in args or "river_ambience.py" 
                 self.assertEqual(result.returncode, 0, result.stderr)
                 call = json.loads(self.calls.read_text().splitlines()[-1])
                 self.assertIn("river_ambience.py" if task == "audio" else "speech.py", call[0])
+
+    def test_empty_weights_are_reported_before_starting_the_engine(self):
+        manifest = self.folder / "model_index.json"
+        manifest.touch()
+        result = self.cli("audio", "--assets", ".", "--python", str(self.engine),
+                          "--prompt", "Rain", "--output", "rain.wav")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("model_index.json", result.stderr)
+        self.assertFalse(self.calls.exists())
+        self.assertFalse((self.folder / "rain.wav").exists())

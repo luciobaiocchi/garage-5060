@@ -20,9 +20,14 @@ def assets_for(task, override):
     return Path(override or base / TASKS[task].directory).expanduser().resolve()
 
 
+def speech_group(model):
+    # Both Whisper compute types load the same files.
+    return "whisper" if model == "whisper-int8" else model
+
+
 def check_assets(task, model, assets):
     if task in ("tts", "stt"):
-        group = "whisper" if model == "whisper-int8" else model
+        group = speech_group(model)
         catalog = json.loads((ROOT / "configs/speech/artifacts.json").read_text())
         required = [Path(group) / name for name in catalog[group]]
     elif task == "image":
@@ -32,16 +37,20 @@ def check_assets(task, model, assets):
         required = VACE if model == "vace" else WAN22
     else:
         required = ["model_index.json"]
-    missing = [str(name) for name in required if not (assets / name).is_file()]
+    missing = []
+    for name in required:
+        path = assets / name
+        if not path.is_file() or path.stat().st_size == 0:
+            missing.append(str(name))
     if missing:
-        raise ValueError(f"Missing in {assets}: {', '.join(missing)}. Use --assets to choose a folder.")
+        raise ValueError(f"Missing or empty in {assets}: {', '.join(missing)}. Use --assets to choose a folder.")
 
 
 def fetch_assets(task, model, assets):
     if task == "image":
         cmd = [SCRIPTS / "image_smoke.py", "--assets", assets, "fetch", model]
     else:
-        group = "whisper" if model == "whisper-int8" else model
+        group = speech_group(model)
         cmd = [SCRIPTS / "fetch_speech.py", "--assets", assets, group]
     subprocess.run([sys.executable, *cmd], check=True)
 
