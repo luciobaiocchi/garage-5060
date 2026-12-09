@@ -54,8 +54,11 @@ def media(task, args):
         except ValueError as exc:
             if not ui.interactive():
                 raise
-            print(exc)
-            print(f"Setup: {guide(task, args.model)}")
+            print(f"Set up {info.models[args.model].split(' · ')[0]} weights")
+            print(f"Model folder: {assets}")
+            if assets.is_dir():
+                print(exc)
+            print(f"Setup guide: {guide(task, args.model)}")
             options = {"folder": "Choose an existing folder"}
             if task in ("tts", "stt", "image"):
                 options["fetch"] = f"Download this model into {assets}"
@@ -66,7 +69,17 @@ def media(task, args):
                 jobs.fetch_assets(task, args.model, assets)
             else:
                 assets = Path(ui.field("Weights folder", path=True, directories=True)).expanduser().resolve()
-    runtime = jobs.runtime_for(task, args)
+    try:
+        runtime = jobs.runtime_for(task, args)
+    except ValueError:
+        if task != "image" or not ui.interactive():
+            raise
+        print(f"Krea weights are ready. Choose your sd-cli build.\nBuild guide: {guide(task)}")
+        choice = ui.choose("Image renderer", {"path": "Choose sd-cli executable", "back": "Return"})
+        if choice == "back":
+            return
+        args.executable = ui.field("sd-cli executable", path=True)
+        runtime = jobs.runtime_for(task, args)
     if task in ("stt", "video") and not args.input:
         directory = args.model == "vace"
         label = "Recording" if task == "stt" else "First frame"
