@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-grtx = runpy.run_path(str(SCRIPTS / "grtx"))
+grtx = runpy.run_path(str(SCRIPTS / "chat_picker.py"))
 
 
 class Screen:
