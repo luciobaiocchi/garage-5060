@@ -19,6 +19,17 @@ Prepare the [NInfer weights and build](../engine/ninfer/qwen4-32k.md), the [llam
 
 The launcher verifies the selected weights and starts the server on the loopback address in its recipe. Type a message and press Enter to stream the response in the terminal. Use `/new` to clear the conversation and `/quit` or Ctrl-C to release the server and its GPU memory.
 
+## Run the initial Qwen4 profile at 8K
+
+For a first run on Linux, install Python 3.11+, curl, Docker with NVIDIA GPU support and a compatible driver. Reserve at least 21 GiB on an NVMe drive for the two model files, plus space for the runtime image. From the repository root, run
+
+```bash
+python3 scripts/ninfer_profile.py fetch --models ./models
+python3 scripts/ninfer_profile.py serve --models ./models --profile baseline
+```
+
+The server listens on `127.0.0.1:18084` and accepts one request at a time. This Docker profile uses an 8,192-token context. To reproduce the Qwen numbers in the published 32K measurements, follow the [32K source-build guide](../engine/ninfer/qwen4-32k.md).
+
 ## Run Qwen4 at 32K
 
 The [Qwen4 build and replay guide](../engine/ninfer/qwen4-32k.md) covers weight conversion, the pinned NInfer source build, the shared CUDA backend and the retrieval check. Follow its runtime environment setup before launching the server. With the prepared files under `./models` and the measured runtime available, the general replay commands are
@@ -50,7 +61,7 @@ LD_LIBRARY_PATH="$PWD/models/llama-runtime:${LD_LIBRARY_PATH:-}" python3 scripts
 
 ## Compare the 8K Docker profiles
 
-Both Docker profiles keep experts on the GPU and use an NVMe-backed n-gram table. Start the baseline server with the [8K quick start](../README.md#run-the-initial-qwen4-profile-at-8k). In a second terminal, run
+Both Docker profiles keep experts on the GPU and use an NVMe-backed n-gram table. Start the baseline server with the [8K quick start](#run-the-initial-qwen4-profile-at-8k). In a second terminal, run
 
 ```bash
 mkdir -p runs
@@ -80,6 +91,6 @@ python3 scripts/build_site.py dist
 python3 -m http.server --bind 127.0.0.1 --directory dist
 ```
 
-Open [the local preview](http://127.0.0.1:8000/). The homepage lists each selected configuration and links to a copy of its public JSON recipe. Use an empty output directory when building a release artifact.
+Open [the local preview](http://127.0.0.1:8000/). The chat page lists each selected configuration and links to a copy of its public JSON recipe. Use an empty output directory when building a release artifact.
 
 The [Garage 5060 Pages workflow](../.github/workflows/pages.yml) builds the site on pull requests and deploys it on pushes to `main` or manual runs from `main`. To enable publishing, choose **GitHub Actions** under **Settings → Pages → Source**.

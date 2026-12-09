@@ -14,7 +14,7 @@ grtx = "grtx:main"
 
 [project.urls]
 Repository = "https://github.com/luciobaiocchi/garage-5060"
-Benchmarks = "https://luciobaiocchi.github.io/garage-5060/#results"
+Benchmarks = "https://luciobaiocchi.github.io/garage-5060/chat.html#results"
 
 [tool.hatch.build]
 only-include = [

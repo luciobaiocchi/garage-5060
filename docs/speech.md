@@ -17,7 +17,7 @@ Single-user replay on 8 December 2026. Each transcription run processed 361.955 
 
 ## Listen to the same story
 
-Both CPU voices read the same [94-word English story](assets/speech/listening.txt). Listen for the pause before the question about the race and the timing of Nora’s final line. [Listen on the site](https://luciobaiocchi.github.io/garage-5060/#voice)
+Both CPU voices read the same [94-word English story](assets/speech/listening.txt). Listen for the pause before the question about the race and the timing of Nora’s final line. [Listen on the site](https://luciobaiocchi.github.io/garage-5060/speech.html#voice)
 
 | Voice | Finished recording | Time to synthesize | Listen |
 | --- | ---: | ---: | --- |

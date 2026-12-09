@@ -79,7 +79,7 @@ ffmpeg -i runs/video/koi.mp4 -i runs/video/koi-water.wav \
 
 ## Under the cherry tree · river ambience
 
-The featured picture is the ten-second, reference-conditioned Wan 2.1 VACE 1.3B Q8_0 take at 608 × 352. Wan generated every one of its 161 frames. To recreate the silent picture, use the spring recipe’s `native` mode and supply the resulting film as `selected-film.mp4` below. [Native render recipe](https://github.com/luciobaiocchi/garage-5060/blob/8569b89/experiments/pi-blender/torii/README.md#extend-the-take-into-spring) · [Watch the 105-frame focus experiment](https://luciobaiocchi.github.io/garage-5060/video/spring-focus-study.mp4)
+The featured picture is the ten-second, reference-conditioned Wan 2.1 VACE 1.3B Q8_0 take at 608 × 352. Wan generated every one of its 161 frames. To recreate the silent picture, use the spring recipe’s `native` mode and supply the resulting film as `selected-film.mp4` below. [Native render recipe](../experiments/pi-blender/torii/README.md#extend-the-take-into-spring) · [Watch the 105-frame focus experiment](https://luciobaiocchi.github.io/garage-5060/video/spring-focus-study.mp4)
 
 AudioLDM-S-Full-v2 generated the sound of a shallow stream on the workstation’s Ryzen 5 3600. The prompt describes a babbling brook with water trickling over rocks. This is a continuous field-recording-style ambience generated from text, independent of the boat’s waypoints. The video model renders the picture on the RTX 5060 Ti.
 
