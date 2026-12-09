@@ -7,9 +7,9 @@
 
 # Garage 5060
 
-**One RTX 5060 Ti, 16 GB of VRAM, and a ten-second film.** Qwen planned a paper boat’s route, Blender turned it into depth frames, and Wan rendered the shot. AudioLDM made the sound of the stream on the CPU.
+**The goal is simple: push the limits of what you can run locally on an RTX 5060 Ti with 16 GB of VRAM.**
 
-Garage 5060 is a collection of local inference recipes measured on a Ryzen 5 3600 with 16 GB of system RAM and one GPU. You can replay a film, inspect its failures, or run the same chat benchmarks with the published weights and engine settings.
+Garage 5060 is an opinionated collection of models for chat, speech, images and video. I pick a few per category and test which engines and settings get the most out of this card. For chat, the GRTX terminal picker lets you choose a model and launch it with a tuned profile. You can see its measured speed before you load the weights.
 
 [Watch the film with sound](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree) · [Explore the benchmarks](https://luciobaiocchi.github.io/garage-5060/chat.html#results) · [Find a recipe](docs/README.md)
 
@@ -30,6 +30,18 @@ Use **Tab** and **Enter** to choose a model, context length and quantization. Th
 
 <a id="run-the-initial-qwen4-profile-at-8k"></a>
 For the baseline Docker server, follow the [8K quick start](docs/guides.md#run-the-initial-qwen4-profile-at-8k).
+
+## How the models feel so far
+
+My ratings from using these models on this workstation. The benchmark numbers follow below.
+
+| What I tested | My rating | My take |
+| --- | ---: | --- |
+| Audio quality | 7/10 | The CPU voices are clear. I’d like the pauses and emphasis to sound more natural over a whole paragraph. |
+| Speech to text | 9/10 | Parakeet made fewer mistakes on the English recordings I tested, and it leaves the GPU free for chat. |
+| LLM speed and quality | 8/10 | IQ1 makes long documents feel surprisingly responsive. I like having a four-bit option for coding, even with the drop in speed. |
+| Image generation | 9.5/10 | Krea’s bicycle print is my standout. The carved lines came through beautifully, though lettering still needs a second look. |
+| Video generation | 6/10 | The boat follows its route, but the paper folds soften in some takes and the reflections still give the water away. |
 
 ## Verified single-user profiles at 32K
 
