@@ -81,7 +81,9 @@ class Studio(App):
     def compose(self) -> ComposeResult:
         with Horizontal(id="masthead"):
             yield Static("GARAGE 5060", id="brand")
-            yield Static(id="tabs", markup=False)
+            tabs = Static(id="tabs", markup=False)
+            tabs.auto_links = False  # Keep the active and open tab colours on clickable labels.
+            yield tabs
         with Container(id="workspace"):
             with Vertical(id="chooser"):
                 yield Label("Choose a mode", id="title")
