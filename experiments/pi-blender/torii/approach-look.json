@@ -1,0 +1,10 @@
+{
+  "prompt": "Locked-off daylight documentary shot, deep focus, fast shutter. A small sharply creased ivory origami paper boat glides behind the left post of a vermilion torii, then between the posts and towards the camera. Its pointed bow and triangular folds stay crisp as it grows larger. Soft diffuse side light, distinct shaded folds. A flowering cherry tree on the far right bank, moss and distant green woodland. Clear shallow river, soft reflections over small pebbles, delicate ripples. Natural colors, continuous shot.",
+  "negative": "cuts, illustration, plastic toy, solid water, duplicate boat, titles, motion blur, focus pull, glowing paper, overexposed hull, double edges",
+  "fps": 16,
+  "seed": 5061,
+  "steps": 16,
+  "cfg": 6,
+  "sampler": "euler",
+  "flow_shift": 8
+}
