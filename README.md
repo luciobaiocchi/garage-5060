@@ -58,6 +58,8 @@ The Qwen rows change both precision and runtime. At 128K, the upstream NInfer pr
 
 ## Experimental video
 
+Video generation is on hold. I’d skip it on this card for now. The clips and recipes below document the experiments.
+
 [![Blender staging on the left and the generated torii shot on the right. Open the interactive comparison.](docs/assets/video/torii-preview.webp)](https://luciobaiocchi.github.io/garage-5060/video.html#torii)
 
 In this eight-second study, watch the bow disappear behind the left post at 1.9 seconds. Local Qwen chose five waypoints through a Pi tool. The supervisor supplied the set, camera and appearance prompt, and corrected one waypoint. Blender and Wan followed the revised path. [Inspect the staging tool](experiments/pi-blender/torii/plan.ts) · [Replay the study](experiments/pi-blender/torii/)

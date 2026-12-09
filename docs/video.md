@@ -1,5 +1,7 @@
 # Experimental video on the RTX 5060 Ti
 
+Video generation is on hold. I’d skip it on this card for now. The clips and recipes below document the experiments.
+
 ## What other users recommend
 
 The closest published test for our first model comes from Hakattekara. On an RTX 5060 Ti 16 GB, **Wan 2.2 TI2V-5B** took a median **547.8 s** to generate 121 frames at 704 × 1280 and 24 fps over 17 clips, using 20 steps in ComfyUI. The author excludes input preparation and final editing. [Owner’s measurements and settings](https://hakattekara.com/articles/rtx5060ti-16gb-what-you-can-do/)
