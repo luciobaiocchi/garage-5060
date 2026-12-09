@@ -9,6 +9,9 @@ import subprocess
 import tempfile
 
 
+from artifact_integrity import verify as verify_artifact
+
+
 def select(doc, quant, objective):
     groups = doc["quantizations"]
     if quant not in groups:
@@ -40,11 +43,7 @@ def required_artifacts(cfg, catalog):
 
 def verify(assets, files):
     for name, metadata in files.items():
-        path = assets / name
-        with path.open("rb") as stream:
-            digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != metadata["sha256"]:
-            raise ValueError(f"SHA-256 mismatch for {path}")
+        verify_artifact(assets / name, metadata["sha256"], metadata.get("bytes"))
 
 
 def is_upstream_cuda_build(source):
