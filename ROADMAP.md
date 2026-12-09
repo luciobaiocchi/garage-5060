@@ -2,7 +2,7 @@
 
 Garage 5060 targets one user running local AI on one RTX 5060 Ti with 16 GB of VRAM. Each recommended workflow should include a pinned configuration, an example input, a way to check the output, and a repeatable command.
 
-Start with the Qwen coding baseline. The next independent runs cover streaming speech recognition and image generation with Krea 2 Turbo. Measure host RAM and swap as well as VRAM before trying a larger challenger. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
+The next engineering priority is handing one GPU between models. The coding baseline and media evaluations follow this milestone. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
 
 The long-term audio and image goal is a replayable local assistant that listens, answers and speaks on one 16 GB card, alongside an image recipe with inspectable outputs, fixed prompts and a bounded host-memory footprint. The first milestone covers complete recordings and still images.
 
@@ -10,7 +10,15 @@ The long-term audio and image goal is a replayable local assistant that listens,
 
 Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a reference in two fresh 32K chats with 128 generated tokens. Offline English transcription and synthesis have also been replayed with Qwen resident at 8K across all four speech-model pairs. [Voice recipes and results](docs/speech.md) [Profiles and measurements](README.md#verified-single-user-profiles-at-32k)
 
-## First release — local coding and debugging
+## Next milestone — hand one GPU between models
+
+Start with the existing Qwen → Blender → Wan shot. Qwen saves the waypoint plan. Blender produces the depth frames. GRTX releases its outgoing GPU worker and waits for sufficient free VRAM before starting the next one. Keep the CPU rendering path available and allow CPU speech workers to continue. Only GRTX-owned workers are eligible for automatic shutdown.
+
+- **Show the transition.** In the terminal, identify the active worker, the next stage and what it is waiting for. If another application holds the required memory, offer retry or cancellation and leave that application running.
+- **Resume from disk.** Persist the validated plan and frame sequence. If Wan fails to load or the user cancels, release its resources and retry from the last complete stage.
+- **Prove it on the card.** Replay three consecutive shots on one 5060 Ti without manual unloading. Record per-stage release and load times, free VRAM before launch, peak VRAM and host RAM, and end-to-end time against the manual sequence. Verify the output frame count and that no owned GPU worker remains after exit. Exercise cancellation during the handoff and a retry with another application occupying VRAM.
+
+## Following milestone — local coding and debugging
 
 1. **Establish the baseline.** Run Qwen through Aider on roughly ten English-language issues, including multi-file fixes. Pin each repository revision and acceptance test. Set the same time and retry budgets for each configuration. Reserve some issues before tuning.
 2. **Ship the first opt-in tool pack.** The debugging pack reads the selected checkout, reproduces a failure, edits a disposable worktree, and runs the project's tests. Start with one reproducible issue. The first release passes when a second 5060 Ti owner can replay it with one command and produce a patch that passes the original acceptance tests without manual edits.
