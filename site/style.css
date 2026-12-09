@@ -202,5 +202,4 @@ nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; }
 .film-studies details { border-top: 1px solid var(--line); }
 .film-studies summary { padding: .8rem 0; cursor: pointer; }
 
-.terminal-tour summary { padding-block: .65rem; }
 .terminal-tour video { display: block; width: 100%; height: auto; }
