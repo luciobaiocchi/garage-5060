@@ -21,7 +21,7 @@ Switching modes keeps prompts, transcripts and jobs in place. A running model ca
 | `grtx run stt` | English WAV or FLAC → transcript in the terminal | [Parakeet or Whisper](speech.md) |
 | `grtx run tts` | English text → WAV with Kokoro or Pocket | [CPU speech environment](speech.md) |
 | `grtx run image` | Prompt → Krea 2 Turbo PNG | [Build sd-cli](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti) |
-| `grtx run video` | Still + prompt → Wan 2.2 MP4, or 33 ordered depth frames + prompt → VACE MP4 | [Wan 2.2 and FFmpeg](video.md) · [VACE depth workflow](../experiments/pi-blender/) |
+| `grtx run video` (experimental) | Still + prompt → Wan 2.2 MP4, or 33 ordered depth frames + prompt → VACE MP4 | [Wan 2.2 and FFmpeg](video.md) · [VACE depth workflow](../experiments/pi-blender/) |
 | `grtx run audio` | Sound description → AudioLDM ambience WAV | [AudioLDM environment](video.md#under-the-cherry-tree--river-ambience) |
 
 When weights are missing, choose the download review in the interactive picker. GRTX shows the destination, remaining download size, free disk space and reusable files. Confirm to fetch the selected model with curl and verify its SHA-256 digests. Interrupted transfers resume. Krea and VACE can reuse their shared VAE across the standard image and video folders. Engines and Python inference environments are installed separately using the linked guides. Media weights default to `models/speech`, `models/images`, `models/video` and `models/audioldm-s-full-v2` under the current directory. Set `GRTX_MODELS` to put these directories on another drive, or pass `--assets` for one run. For VACE, place the 1.3B GGUF, UMT5 encoder and Wan 2.1 VAE together in the video weights directory.

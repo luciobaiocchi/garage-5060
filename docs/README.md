@@ -9,7 +9,7 @@
 | Transcribe, speak or chain both with chat | [Speech models, samples and latency](speech.md) |
 | Generate the same image twice | [Krea weights, seeds, prompts and scoring criteria](image-smoke.md) |
 | Direct a shot in Blender | [Pi tools and skills](../experiments/pi-blender/) · [Stage and render the boat](../experiments/pi-blender/torii/) · [Motion experiments](research/motion-sampling.md) |
-| Animate a still or add sound to a film | [Wan and AudioLDM recipes](video.md) |
+| Try experimental video or add sound to a film | [Wan and AudioLDM recipes](video.md) |
 | Edit the public gallery | [Page templates](../site/) · [Build and preview](guides.md#build-the-benchmark-website) |
 
 The [terminal application](../src/grtx/) owns navigation, the model catalog and job dispatch. Engine-specific workers live in [scripts](../scripts/) and can also run independently. The [configs](../configs/) directory holds the inputs used by the [run and benchmark scripts](../scripts/). GRTX and the static site both read the selected chat profiles through the same [catalog loader](../scripts/chat_catalog.py). The Blender harness has its own dependencies and can be run from its experiment directory.

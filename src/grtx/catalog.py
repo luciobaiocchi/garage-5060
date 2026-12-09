@@ -31,7 +31,7 @@ TASKS = {
     }, "docs/speech.md", "speech", ".wav"),
     "image": Task("Image", "Generate an image", {"krea": "Krea 2 Turbo · 1024 × 1024"},
                   "docs/image-smoke.md", "images", ".png"),
-    "video": Task("Video", "Animate a shot", {
+    "video": Task("Video", "Animate a shot (experimental)", {
         "wan22": "Wan 2.2 · from a still · 10 seconds",
         "vace": "Wan VACE · from depth frames · 2 seconds",
     }, "docs/video.md", "video", ".mp4"),

@@ -1,4 +1,4 @@
-# Local video on the RTX 5060 Ti
+# Experimental video on the RTX 5060 Ti
 
 ## What other users recommend
 

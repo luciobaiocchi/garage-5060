@@ -9,13 +9,9 @@
 
 **The goal is simple: push the limits of what you can run locally on an RTX 5060 Ti with 16 GB of VRAM.**
 
-Garage 5060 is an opinionated collection of models for chat, speech, images and video. I pick a few per category and test which engines and settings get the most out of this card. Open GRTX and pick what you want to make. The terminal runs the model with its tested settings and shows measured speeds for chat profiles before you load them.
+Garage 5060 is an opinionated collection of models for chat, speech and images. I pick a few per category and test which engines and settings get the most out of this card. Open GRTX and pick what you want to make. The terminal runs the model with its tested settings and shows measured speeds for chat profiles before you load them.
 
-[Watch the film with sound](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree) · [Explore the benchmarks](https://luciobaiocchi.github.io/garage-5060/chat.html#results) · [Find a recipe](docs/README.md)
-
-[![Blender staging on the left and the generated torii shot on the right. Open the interactive comparison.](docs/assets/video/torii-preview.webp)](https://luciobaiocchi.github.io/garage-5060/video.html#torii)
-
-In this eight-second study, watch the bow disappear behind the left post at 1.9 seconds. Local Qwen chose five waypoints through a Pi tool. The supervisor supplied the set, camera and appearance prompt, and corrected one waypoint. Blender and Wan followed the revised path. [Inspect the staging tool](experiments/pi-blender/torii/plan.ts) · [Replay the study](experiments/pi-blender/torii/)
+[Explore the benchmarks](https://luciobaiocchi.github.io/garage-5060/chat.html#results) · [Browse the image gallery](https://luciobaiocchi.github.io/garage-5060/images.html) · [Find a recipe](docs/README.md)
 
 ## Run a model with GRTX
 
@@ -41,7 +37,7 @@ My ratings from using these models on this workstation. The benchmark numbers fo
 | Speech to text | 9/10 | Parakeet made fewer mistakes on the English recordings I tested, and it leaves the GPU free for chat. |
 | LLM speed and quality | 8/10 | IQ1 makes long documents feel surprisingly responsive. I like having a four-bit option for coding, even with the drop in speed. |
 | Image generation | 9.5/10 | Krea’s bicycle print is my standout. The carved lines came through beautifully, though lettering still needs a second look. |
-| Video generation | 6/10 | The boat follows its route, but the paper folds soften in some takes and the reflections still give the water away. |
+| Video generation (experimental) | 6/10 | The boat follows its route, but the paper folds soften in some takes and the reflections still give the water away. |
 
 ## Verified single-user profiles at 32K
 
@@ -59,6 +55,13 @@ The Qwen rows change both precision and runtime. At 128K, the upstream NInfer pr
 
 - **Images.** Krea 2 Turbo rendered the Garage woodblock in 21.5 seconds. Four fixed prompts test lettering, counting, spatial relationships and printmaking. [Gallery](https://luciobaiocchi.github.io/garage-5060/images.html) · [Prompts and settings](docs/image-smoke.md)
 - **Speech.** Compare Whisper and Parakeet on the same English recordings, or listen to Kokoro and Pocket TTS read the same story. Both voices run on the CPU while Qwen occupies the GPU. [Listen](https://luciobaiocchi.github.io/garage-5060/speech.html#voice) · [Replay the voice pipeline](docs/speech.md)
-- **Video.** Compare the Blender guide with Wan’s output, inspect a crossing at half speed, or see what changed between Q8 and FP16. [Film experiments](https://luciobaiocchi.github.io/garage-5060/video.html#studies-title) · [Video and sound recipes](docs/video.md)
+
+## Experimental video
+
+[![Blender staging on the left and the generated torii shot on the right. Open the interactive comparison.](docs/assets/video/torii-preview.webp)](https://luciobaiocchi.github.io/garage-5060/video.html#torii)
+
+In this eight-second study, watch the bow disappear behind the left post at 1.9 seconds. Local Qwen chose five waypoints through a Pi tool. The supervisor supplied the set, camera and appearance prompt, and corrected one waypoint. Blender and Wan followed the revised path. [Inspect the staging tool](experiments/pi-blender/torii/plan.ts) · [Replay the study](experiments/pi-blender/torii/)
+
+[Watch the film with sound](https://luciobaiocchi.github.io/garage-5060/video.html#cherry-tree) · [Compare the takes](https://luciobaiocchi.github.io/garage-5060/video.html#studies-title) · [Replay the recipes](docs/video.md)
 
 [Lab guide](docs/README.md) · [Roadmap](ROADMAP.md) · [Model shortlist](docs/model-shortlist.md)

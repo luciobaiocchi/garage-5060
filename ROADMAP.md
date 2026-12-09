@@ -32,7 +32,10 @@ Start with the existing Qwen → Blender → Wan shot. Qwen saves the waypoint p
 | Image generation | Krea 2 Turbo Q4_K_M | Check object count, attribute binding, exact lettering and printmaking at one seed. Record wall time, peak VRAM and host memory. |
 | Vision and document reading | PaddleOCR-VL-1.8 for tables and Qwen3-VL-4B-Instruct for screenshots | Check the recovered table cells against a scanned page and verify a screenshot-assisted bug fix with a test. |
 | Speech synthesis and voice | Kokoro-82M and Pocket TTS verified for WAV output | Connect microphone, assistant and synthesis. Check intelligibility and time from end of speech to first audible reply. |
-| Video generation | Wan2.2-TI2V-5B first, LTX-2.3 distilled for synchronized sound | Measure subject motion and continuity in the woodblock koi clip, then test synchronized audio and video. [Community reports and replay](docs/video.md) |
+
+## Experimental video
+
+Evaluate Wan and MiniMax H3 as experiments. LTX-2.3 distilled remains a candidate for synchronized sound. The torii shot is also a fixture for testing GPU handoff. Before recommending a video profile, replay the crossing with the same prompt and inspect the reappearance at half speed. The boat should keep its folds and direction, the camera should hold its framing, and the water and its soundtrack should remain continuous. Report render time and peak RAM and VRAM alongside the clip. [Film studies and replay recipes](docs/video.md)
 
 ## Additional opt-in tool packs
 
