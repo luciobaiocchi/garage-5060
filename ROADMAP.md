@@ -2,7 +2,7 @@
 
 Garage 5060 targets one user running local AI on one RTX 5060 Ti with 16 GB of VRAM. Each recommended workflow should include a pinned configuration, an example input, a way to check the output, and a repeatable command.
 
-The next engineering priority is handing one GPU between models. The coding baseline and media evaluations follow this milestone. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
+The next GRTX milestone covers two everyday tasks on a machine with 16 GB of VRAM and 16 GB of system RAM: rerunning one stage and seeing what a run will cost before starting it. Video generation is in the backlog. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
 
 The long-term audio and image goal is a replayable local assistant that listens, answers and speaks on one 16 GB card, alongside an image recipe with inspectable outputs, fixed prompts and a bounded host-memory footprint. The first milestone covers complete recordings and still images.
 
@@ -10,13 +10,16 @@ The long-term audio and image goal is a replayable local assistant that listens,
 
 Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a reference in two fresh 32K chats with 128 generated tokens. Offline English transcription and synthesis have also been replayed with Qwen resident at 8K across all four speech-model pairs. [Voice recipes and results](docs/speech.md) [Profiles and measurements](README.md#verified-single-user-profiles-at-32k)
 
-## Next milestone — hand one GPU between models
+## Next milestone — rerun one stage and preview run costs
 
-Start with the existing Qwen → Blender → Wan shot. Qwen saves the waypoint plan. Blender produces the depth frames. GRTX releases its outgoing GPU worker and waits for sufficient free VRAM before starting the next one. Keep the CPU rendering path available and allow CPU speech workers to continue. Only GRTX-owned workers are eligible for automatic shutdown.
+- **Rerun one stage.** Start with a voice session: transcribe a recording, generate a reply and read it aloud. Let the user switch voices and replay the same reply. Verify that only the TTS worker runs again and that the saved transcript and reply keep their original hashes.
+- **Show time and memory before Run.** For the selected model, quantization and input size, show observed wall time, peak VRAM and host RAM, and disk space still needed. Label cold starts and repeat runs separately. Show “unmeasured” when the recipe has no matching run. Check the preview against a fresh run on the 16+16 GB workstation.
 
-- **Show the transition.** In the terminal, identify the active worker, the next stage and what it is waiting for. If another application holds the required memory, offer retry or cancellation and leave that application running.
-- **Resume from disk.** Persist the validated plan and frame sequence. If Wan fails to load or the user cancels, release its resources and retry from the last complete stage.
-- **Prove it on the card.** Replay three consecutive shots on one 5060 Ti without manual unloading. Record per-stage release and load times, free VRAM before launch, peak VRAM and host RAM, and end-to-end time against the manual sequence. Verify the output frame count and that no owned GPU worker remains after exit. Exercise cancellation during the handoff and a retry with another application occupying VRAM.
+### GPU handoff
+
+Use the voice session to exercise the transition between GPU workers. GRTX should show which stage owns the card, release its own outgoing worker and resume from the last completed stage after a cancellation. CPU speech workers can continue. If another application holds the required VRAM, offer retry or cancellation.
+
+Repeat three sessions without manual unloading. Record release and load times, free VRAM before launch and total time against the manual sequence. Verify that no owned GPU worker remains after exit.
 
 ## Following milestone — local coding and debugging
 
@@ -33,9 +36,11 @@ Start with the existing Qwen → Blender → Wan shot. Qwen saves the waypoint p
 | Vision and document reading | PaddleOCR-VL-1.8 for tables and Qwen3-VL-4B-Instruct for screenshots | Check the recovered table cells against a scanned page and verify a screenshot-assisted bug fix with a test. |
 | Speech synthesis and voice | Kokoro-82M and Pocket TTS verified for WAV output | Connect microphone, assistant and synthesis. Check intelligibility and time from end of speech to first audible reply. |
 
-## Experimental video
+## Backlog
 
-Evaluate Wan and MiniMax H3 as experiments. LTX-2.3 distilled remains a candidate for synchronized sound. The torii shot is also a fixture for testing GPU handoff. Before recommending a video profile, replay the crossing with the same prompt and inspect the reappearance at half speed. The boat should keep its folds and direction, the camera should hold its framing, and the water and its soundtrack should remain continuous. Report render time and peak RAM and VRAM alongside the clip. [Film studies and replay recipes](docs/video.md)
+### Experimental video
+
+Video generation is on hold. I’d skip it on this card for now. In the torii shot, the boat loses its folds as it comes back into view, and the water and sound still feel artificial. The [film studies and recipes](docs/video.md) document what we tried with the Blender guides. Revisit Wan, MiniMax H3 or LTX when a repeatable comparison shows better motion, consistent framing and convincing sound.
 
 ## Additional opt-in tool packs
 
