@@ -21,13 +21,13 @@ def choose_assets(task, model, override):
                 print(exc)
             print(f"Setup guide: {guide(task, model)}")
             options = {"folder": "Choose an existing folder"}
-            if task in ("tts", "stt", "image"):
-                options["fetch"] = f"Download this model into {assets}"
+            options["fetch"] = "Review download size and local files"
             choice = ui.choose("Model weights", {**options, "back": "Return"})
             if choice == "back":
                 return None
             if choice == "fetch":
-                jobs.fetch_assets(task, model, assets)
+                if not jobs.fetch_assets(task, model, assets):
+                    return None
             else:
                 assets = Path(ui.field("Weights folder", path=True, directories=True)).expanduser().resolve()
 

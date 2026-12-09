@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "grtx"
-version = "0.4.1"
+version = "0.5.0"
 description = "Run local chat, speech, image, video and sound models with Garage 5060."
 requires-python = ">=3.11"
 dependencies = ["questionary>=2.1,<3", "textual>=8.2,<9", "textual-tty>=0.5,<0.6"]
@@ -24,6 +24,9 @@ only-include = [
   "scripts/chat_picker.py",
   "scripts/image_smoke.py",
   "scripts/artifact_integrity.py",
+  "scripts/assist_weights.py",
+  "configs/audio/artifacts.json",
+  "configs/video/artifacts.json",
   "scripts/phase_metrics.py",
   "scripts/phase_collector.py",
   "scripts/phase_report.py",

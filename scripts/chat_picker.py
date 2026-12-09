@@ -5,6 +5,7 @@ import curses
 import os
 import signal
 import shutil
+import subprocess
 import sys
 import textwrap
 
@@ -145,9 +146,12 @@ def main():
         if profile is None:
             return 0
         try:
-            chat(profile, *launch_config(profile, args.assets, args.executable), pi=pi)
+            config = launch_config(profile, args.assets, args.executable, interactive=True)
+            if config is None:
+                continue
+            chat(profile, *config, pi=pi)
             return 0
-        except (OSError, RuntimeError, ValueError) as error:
+        except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
             print(f"\n{error}\nSetup: https://github.com/luciobaiocchi/garage-5060/blob/main/{profile['guide']}")
             if input("Enter to choose another profile, or Q to quit: ").strip().lower() == "q":
                 return 1

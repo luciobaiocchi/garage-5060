@@ -14,26 +14,37 @@ import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from assist_weights import assist, file_size
 from chat_catalog import ROOT
 from replay_recommendation import required_artifacts, select
 
 
-def launch_config(profile, assets_override, executable_override):
+def launch_config(profile, assets_override, executable_override, *, interactive=False):
     recipe = ROOT / profile["path"]
     doc = json.loads(recipe.read_text())
     cfg = select(doc, profile["quant"], profile["objective"])["configuration"]
     engine = cfg["engine"]
-    directory = assets_override or os.environ.get(f"GRTX_{engine.upper()}_ASSETS") or (ROOT / "models" if (ROOT / "models").is_dir() else Path.cwd() / "models")
+    directory = assets_override or os.environ.get(f"GRTX_{engine.upper()}_ASSETS") or os.environ.get("GRTX_MODELS") or (ROOT / "models" if (ROOT / "models").is_dir() else Path.cwd() / "models")
     assets = Path(directory).expanduser().resolve()
-    files = [n for n in required_artifacts(cfg, doc["artifacts"]) if not n.endswith(".tar.gz")]
-    # The IQ4 setup guide keeps both GGUF shards together under models/iq4/UD-IQ4_XS.
-    for folder in (assets, assets / "iq4" / profile["quant"]):
-        if all((folder / name).is_file() for name in files):
-            assets = folder
-            break
-    else:
-        missing = [n for n in files if not (assets / n).is_file()]
-        raise ValueError(f"Missing weights in {assets}: " + ", ".join(missing) + ". Set --assets to their folder.")
+    files = {name: item for name, item in required_artifacts(cfg, doc["artifacts"]).items()
+             if not name.endswith(".tar.gz")}
+    nested = assets / "iq4" / profile["quant"]
+    if any((nested / name).is_file() for name in files) and not any((assets / name).is_file() for name in files):
+        assets = nested
+    while not all(file_size(assets / name) == item["bytes"] for name, item in files.items()):
+        if not interactive:
+            raise ValueError(f"Missing or incomplete weights in {assets}. Set --assets to their folder.")
+        print(f"Model folder: {assets}")
+        choice = input("[D] Review download, [F] choose folder, [Enter] back: ").strip().lower()
+        if choice == "f":
+            folder = input("Weights folder: ").strip()
+            if folder:
+                assets = Path(folder).expanduser().resolve()
+        elif choice == "d":
+            if not assist(files, assets, (nested,)):
+                return None
+        else:
+            return None
     name = "ninfer-serve" if engine == "ninfer" else "llama-server"
     default = ROOT / ("qwen4-sm120a" if engine == "ninfer" else "models/llama-runtime") / name
     if not default.is_file():

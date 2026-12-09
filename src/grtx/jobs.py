@@ -1,5 +1,4 @@
 """Validate local assets and run the existing inference recipes as subprocesses."""
-import json
 import os
 from pathlib import Path
 import shutil
@@ -8,11 +7,9 @@ import sys
 from tempfile import TemporaryDirectory
 
 from .catalog import ROOT, TASKS
+from .weights import VACE, WAN22 as WAN22, media_files
 
 SCRIPTS = ROOT / "scripts"
-ENCODER = "umt5-xxl-encoder-Q4_K_M.gguf"
-WAN22 = ("Wan2.2-TI2V-5B-Q5_K_M.gguf", ENCODER, "wan2.2_vae.safetensors")
-VACE = ("wan2.1-v3-vace-1.3b-q8_0.gguf", ENCODER, "wan_2.1_vae.safetensors")
 
 
 def assets_for(task, override):
@@ -20,23 +17,8 @@ def assets_for(task, override):
     return Path(override or base / TASKS[task].directory).expanduser().resolve()
 
 
-def speech_group(model):
-    # Both Whisper compute types load the same files.
-    return "whisper" if model == "whisper-int8" else model
-
-
 def check_assets(task, model, assets):
-    if task in ("tts", "stt"):
-        group = speech_group(model)
-        catalog = json.loads((ROOT / "configs/speech/artifacts.json").read_text())
-        required = [Path(group) / name for name in catalog[group]]
-    elif task == "image":
-        catalog = json.loads((ROOT / "configs/images/artifacts.json").read_text())
-        required = [item["name"] for item in catalog[model].values()]
-    elif task == "video":
-        required = VACE if model == "vace" else WAN22
-    else:
-        required = ["model_index.json"]
+    required = media_files(task, model)
     missing = []
     for name in required:
         path = assets / name
@@ -47,12 +29,12 @@ def check_assets(task, model, assets):
 
 
 def fetch_assets(task, model, assets):
-    if task == "image":
-        cmd = [SCRIPTS / "image_smoke.py", "--assets", assets, "fetch", model]
-    else:
-        group = speech_group(model)
-        cmd = [SCRIPTS / "fetch_speech.py", "--assets", assets, group]
-    subprocess.run([sys.executable, *cmd], check=True)
+    command = [sys.executable, SCRIPTS / "assist_weights.py", task, model, assets]
+    result = subprocess.run(command)
+    if result.returncode == 2:
+        return False
+    result.check_returncode()
+    return True
 
 
 def executable(value):
