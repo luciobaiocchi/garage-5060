@@ -20,6 +20,6 @@ trap 'rm -rf -- "$work"' EXIT
 "$runtime" -M vid_gen --diffusion-model "$model" --t5xxl "$encoder" --vae "$vae" \
     --control-video "$depth" --video-frames 33 --fps 16 -W 512 -H 288 \
     --steps 12 --cfg-scale 6 --sampling-method euler --flow-shift 8 -s 5060 \
-    -p 'Underwater documentary shot of one white and vermilion koi swimming over a muted gravel bed, with three stones in the foreground. Calm daylight, subtle caustic light, gentle lateral camera movement.' \
-    -n 'cuts, titles, duplicate fish, midair, deformed fins' -o "$work/take.avi"
+    -p "${GRTX_VIDEO_PROMPT-Underwater documentary shot of one white and vermilion koi swimming over a muted gravel bed, with three stones in the foreground. Calm daylight, subtle caustic light, gentle lateral camera movement.}" \
+    -n "${GRTX_VIDEO_NEGATIVE-cuts, titles, duplicate fish, midair, deformed fins}" -o "$work/take.avi"
 ffmpeg -nostdin -loglevel error -i "$work/take.avi" -an -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$output"
