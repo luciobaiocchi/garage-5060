@@ -40,7 +40,8 @@ class TaskPanel(Terminal):
         # Update the emulator palette so existing terminal cells repaint in place.
         colors = {10: theme.foreground, 11: theme.background, 12: theme.primary}
         self.feed("".join(f"\033]{slot};{color}\007" for slot, color in colors.items())
-                  + f"\033]4;1;{theme.primary};8;{theme.variables['muted-ink']}\007")
+                  + f"\033]4;0;{theme.background};1;{theme.primary};7;{theme.foreground};"
+                  + f"8;{theme.variables['muted-ink']}\007")
 
     async def on_unmount(self, event: events.Unmount):
         event.prevent_default()

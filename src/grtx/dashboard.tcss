@@ -11,7 +11,7 @@ OptionList {
     width: 100%; height: auto; max-height: 100%; padding: 0; border: none;
     background: $background; color: $foreground;
 }
-OptionList:focus { border: none; }
+OptionList:focus { border: none; background-tint: transparent; }
 OptionList > .option-list--option { padding: 0 1; }
 OptionList > .option-list--option-hover { color: $primary; background: $background; }
 OptionList:focus > .option-list--option-highlighted {

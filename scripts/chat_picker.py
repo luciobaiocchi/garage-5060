@@ -21,6 +21,13 @@ def picker(screen, profiles):
         curses.curs_set(0)
     except curses.error:
         pass
+    highlight = curses.A_REVERSE
+    try:
+        curses.use_default_colors()
+        curses.init_pair(1, curses.COLOR_BLACK, curses.COLOR_RED)
+        highlight = curses.color_pair(1) | curses.A_BOLD
+    except curses.error:
+        pass
     screen.keypad(True)
     selected = [0, 0, 0]
     step = 0
@@ -53,7 +60,7 @@ def picker(screen, profiles):
             first = max(0, index - limit + 1)
             for i, label in enumerate(labels[first:first+limit], first):
                 line(2+i-first, ("> " if i == index else "  ") + label,
-                     curses.A_REVERSE if i == index else 0)
+                     highlight if i == index else 0)
             metrics = profile["metrics"]
             pp = metrics.get("prefill_tokens_per_second_p50")
             tg = metrics.get("generation_tokens_per_second_p50")
@@ -70,7 +77,7 @@ def picker(screen, profiles):
             first = max(0, index - limit + 1)
             for i, label in enumerate(labels[first:first+limit], first):
                 line(4+i-first, ("  > " if i == index else "    ") + label,
-                     curses.A_REVERSE if i == index else 0)
+                     highlight if i == index else 0)
             y = 5 + limit
             line(y, "RTX 5060 Ti 16 GB  /  measured medians", curses.A_BOLD)
             visible = candidates if step == 0 else choices if step == 1 else [profile]
