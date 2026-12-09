@@ -21,10 +21,11 @@ class InstalledPackage(unittest.TestCase):
                     self.assertIn(model, listing)
             self.assertTrue((ROOT / Studio.CSS_PATH).is_file())
             for resource in ("configs/images/artifacts.json", "configs/speech/artifacts.json",
+                             "configs/audio/artifacts.json", "configs/video/artifacts.json",
                              "experiments/pi-blender/render-vace.sh", "scripts/wan_video.sh"):
                 self.assertTrue((ROOT / resource).is_file(), resource)
             # Exercise each worker's imports without downloading weights or starting a server.
-            for script in ("phase_metrics.py", "image_smoke.py", "fetch_speech.py", "chat_picker.py", "speech.py"):
+            for script in ("assist_weights.py", "phase_metrics.py", "image_smoke.py", "fetch_speech.py", "chat_picker.py", "speech.py"):
                 subprocess.run([sys.executable, ROOT / "scripts" / script, "--help"],
                                cwd=cwd, check=True, stdout=subprocess.DEVNULL)
             recipes = sorted((ROOT / "configs/recommended").glob("*.json"))

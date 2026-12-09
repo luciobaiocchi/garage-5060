@@ -86,7 +86,10 @@ elif Path(sys.argv[0]).name == "ffmpeg" or "tts" in args or "river_ambience.py" 
             (self.folder / group).mkdir()
             for name in names:
                 (self.folder / group / name).write_bytes(b"fixture")
-        (self.folder / "model_index.json").write_bytes(b"fixture")
+        for name in json.loads((ROOT / "configs/audio/artifacts.json").read_text()):
+            artifact = self.folder / name
+            artifact.parent.mkdir(parents=True, exist_ok=True)
+            artifact.write_bytes(b"fixture")
         audio = self.folder / "voice.wav"
         audio.touch()
         for task, model, options in [
