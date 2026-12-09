@@ -1,21 +1,16 @@
 """Fetch the weights for one Garage 5060 speech profile."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import subprocess
 from tempfile import NamedTemporaryFile
 
+from artifact_integrity import verify
+
 
 CATALOG = Path(__file__).resolve().parents[1] / "configs/speech/artifacts.json"
 SOURCES = json.loads(CATALOG.read_text())
-
-
-def verify(path, expected):
-    with path.open("rb") as f:
-        if hashlib.file_digest(f, "sha256").hexdigest() != expected:
-            raise ValueError(f"SHA-256 mismatch for {path}")
 
 
 def fetch(engine, assets):

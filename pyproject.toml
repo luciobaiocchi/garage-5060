@@ -23,6 +23,7 @@ only-include = [
   "scripts/grtx",
   "scripts/chat_picker.py",
   "scripts/image_smoke.py",
+  "scripts/artifact_integrity.py",
   "scripts/phase_metrics.py",
   "scripts/phase_collector.py",
   "scripts/phase_report.py",

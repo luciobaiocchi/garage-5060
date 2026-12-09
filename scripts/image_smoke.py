@@ -1,13 +1,14 @@
 """Prepare the weights or run the fixed Garage 5060 image checks with sd-cli."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
 from time import perf_counter
+
+from artifact_integrity import verify
 
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs/images"
@@ -22,14 +23,6 @@ PROFILES = {
 }
 
 
-def verify(path, item):
-    if path.stat().st_size != item["bytes"]:
-        raise ValueError(f"Unexpected size for {path}")
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != item["sha256"]:
-            raise ValueError(f"SHA-256 mismatch for {path}")
-
-
 def fetch(args):
     import fcntl
 
@@ -38,13 +31,13 @@ def fetch(args):
         path = args.assets / item["name"]
         with path.with_suffix(path.suffix + ".lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            if path.exists():
-                verify(path, item)
+            if path.is_file() and path.stat().st_size:
+                verify(path, item["sha256"], item["bytes"])
                 continue
             partial = path.with_suffix(path.suffix + ".part")
             subprocess.run(["curl", "-fL", "--retry", "4", "-C", "-", "-o", str(partial), item["url"]], check=True)
             try:
-                verify(partial, item)
+                verify(partial, item["sha256"], item["bytes"])
             except ValueError:
                 partial.unlink(missing_ok=True)
                 raise
