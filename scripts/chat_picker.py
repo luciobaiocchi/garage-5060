@@ -3,6 +3,7 @@
 import argparse
 import curses
 import os
+import shutil
 import sys
 import textwrap
 
@@ -98,7 +99,14 @@ def main():
     choose = run.add_subparsers(dest="task", required=True).add_parser("chat", help="open the interactive chat picker")
     choose.add_argument("--assets", help="folder containing the selected model files")
     choose.add_argument("--executable", help="path to the selected inference server")
+    choose.add_argument("--client", choices=("builtin", "pi"), default="builtin")
     args = parser.parse_args()
+    pi = None
+    if args.client == "pi":
+        pi = shutil.which(os.path.expanduser(os.environ.get("GRTX_PI", "pi")))
+        if not pi:
+            parser.exit(2, "Install Pi: npm install -g @earendil-works/pi-coding-agent@1.8.0 "
+                        "(Node 22.19+), or set GRTX_PI to its executable.\n")
     if not sys.stdin.isatty() or not sys.stdout.isatty() or os.environ.get("TERM") in (None, "dumb"):
         parser.exit(2, "grtx run chat needs an interactive terminal.\n")
     profiles = list(catalog())
@@ -109,7 +117,7 @@ def main():
         if profile is None:
             return 0
         try:
-            chat(profile, *launch_config(profile, args.assets, args.executable))
+            chat(profile, *launch_config(profile, args.assets, args.executable), pi=pi)
             return 0
         except (OSError, RuntimeError, ValueError) as error:
             print(f"\n{error}\nSetup: https://github.com/luciobaiocchi/garage-5060/blob/main/{profile['guide']}")

@@ -93,7 +93,21 @@ def conversation(endpoint, model):
             history.extend([turn, {"role": "assistant", "content": "".join(answer)}])
 
 
-def chat(profile, assets, binary, port):
+def pi_conversation(binary, endpoint, model, context):
+    with tempfile.TemporaryDirectory(prefix="garage-pi-") as directory:
+        provider = {"baseUrl": endpoint + "/v1", "api": "openai-completions",
+                    "apiKey": "local", "models": [{"id": model, "input": ["text"],
+                                                   "contextWindow": context, "maxTokens": 1024}]}
+        (Path(directory) / "models.json").write_text(json.dumps({"providers": {"garage": provider}}))
+        result = subprocess.run([binary, "--agent-dir", directory, "--model", "garage/" + model,
+                                 "--thinking", "off", "--offline", "--no-session", "--no-extensions",
+                                 "--no-mcp", "--no-skills", "--no-builtin-tools", "--no-context-files",
+                                 "--system-prompt", "You are a helpful local chat assistant."])
+        if result.returncode:
+            raise RuntimeError(f"Pi exited with status {result.returncode}.")
+
+
+def chat(profile, assets, binary, port, *, pi=None):
     endpoint = f"http://127.0.0.1:{port}"
     with socket.socket() as check:
         if check.connect_ex(("127.0.0.1", port)) == 0:
@@ -128,7 +142,10 @@ def chat(profile, assets, binary, port):
                     break
                 time.sleep(.5)
             if proc.poll() is None and models:
-                conversation(endpoint, models[0]["id"])
+                if pi:
+                    pi_conversation(pi, endpoint, models[0]["id"], profile["input"])
+                else:
+                    conversation(endpoint, models[0]["id"])
                 return
             log.seek(max(0, log.seek(0, 2) - 2000))
             raise RuntimeError("Server startup failed or timed out.\n" + log.read().decode(errors="replace"))

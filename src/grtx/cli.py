@@ -1,5 +1,7 @@
 """Run a local Garage 5060 model."""
 import argparse
+import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +24,7 @@ def parser():
         else:
             cmd.add_argument("--python", help="Python from the prepared inference environment")
         if key == "chat":
+            cmd.add_argument("--client", choices=("builtin", "pi"), help="terminal chat interface")
             continue
         cmd.add_argument("--model", choices=task.models)
         if key in ("stt", "video"):
@@ -82,6 +85,13 @@ def media(task, args):
 def launch(task, args):
     if task == "chat":
         cmd = [sys.executable, jobs.SCRIPTS / "chat_picker.py", "run", "chat"]
+        client = args.client
+        if not client and ui.interactive() and shutil.which(os.path.expanduser(os.environ.get("GRTX_PI", "pi"))):
+            client = ui.choose("Chat interface", {"builtin": "Garage chat", "pi": "Pi terminal", "back": "Return"})
+            if client == "back":
+                return 0
+        if client:
+            cmd.extend(["--client", client])
         if args.assets:
             cmd.extend(["--assets", args.assets])
         if args.executable:

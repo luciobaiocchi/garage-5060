@@ -48,6 +48,10 @@ Prepare the [NInfer weights and build](../engine/ninfer/qwen4-32k.md), the [llam
 
 The launcher verifies the selected weights and starts the server on the loopback address in its recipe. Type a message and press Enter to stream the response in the terminal. Use `/new` to clear the conversation and `/quit` or Ctrl-C to release the server and its GPU memory.
 
+### Use Pi for local chat
+
+Install the Pi version used by the Blender pilot with Node 22.19+ and `npm install -g @earendil-works/pi-coding-agent@1.8.0`. Run `grtx run chat --client pi`, or choose **Pi terminal** when the picker finds Pi. For a private installation, set `GRTX_PI` to the executable. GRTX starts the selected chat server, discovers its model ID, opens Pi on the loopback endpoint and releases the server on exit. This chat mode uses a temporary Pi configuration and session with tools disabled. The [Blender pilot](../experiments/pi-blender/) enables its own scoped tools. [Pi local providers](https://docs.pi.dev/latest/models)
+
 ## Run the initial Qwen4 profile at 8K
 
 For a first run on Linux, install Python 3.11+, curl, Docker with NVIDIA GPU support and a compatible driver. Reserve at least 21 GiB on an NVMe drive for the two model files, plus space for the runtime image. From the repository root, run
