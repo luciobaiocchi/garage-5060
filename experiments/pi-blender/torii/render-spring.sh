@@ -23,8 +23,11 @@ if not (audit["in_frame"] and audit["reappears"] and audit["crossing_frames"]
     sys.exit("Review the Blender path before running Wan.")
 PY
 
-prompt='Daylight photograph of a Japanese shrine in spring. Soft sky, a vermilion torii gate, a flowering cherry on the far right bank, moss and distant green woodland. Clear shallow water reveals small river pebbles beneath soft moving silvery reflections. A little ivory origami boat glides behind the left post, reappears between the gateposts, and approaches the camera with a delicate wake. Quiet natural light, realistic materials, slow continuous shot.'
-negative='cuts, illustration, plastic toy, solid water, duplicate boat, titles'
+look_text() {
+    python3 -c 'import json, sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1" < "$src/spring-look.json"
+}
+prompt=$(look_text prompt)
+negative=$(look_text negative)
 generate() {
     local frames=$1 depth=$2 prefix=$3
     "${SD_CLI:?}" -M vid_gen --diffusion-model "${VACE_GGUF:?}" --t5xxl "${UMT5_GGUF:?}" --vae "${WAN21_VAE:?}" \

@@ -32,6 +32,8 @@ spring=$(mktemp -d)
 
 The script first audits the path and clearance. It pairs the [Krea appearance reference](spring-reference.png) with 33 evenly spaced depth frames and checks the short preview using the [Garage review tool](../README.md#review-a-local-preview). The published edit restores the ten-second staging timeline and interpolates four frames between each pair of generated frames with FFmpeg motion compensation. A second check covers the finished edit. For a full 161-frame native Wan pass, supply `native` as the second argument to both shell scripts. The native take showed a straight bright band on the water near the far bank. In the selected edit the reflections read more clearly. Interpolation can soften the boat’s silhouette at the post. Set `GRTX_LOOK_REFERENCE` to try a different look. A fresh directory preserves the previous take.
 
+For comparisons between video models, replay the same shot with its original positive and negative prompts. The spring crossing uses [spring-look.json](spring-look.json). Record any differences in guide frames, depth controls and sampler settings alongside the clips.
+
 Krea 2 Turbo generated the reference locally at 960 × 576 with the eight-step Euler recipe, CFG 1, Q4_K_M weights and seed 5062. Its image was scaled and centre-cropped to 608 × 352. The included reference is the exact input to Wan.
 
 The script saves the Blender scene, initial still, geometry and appearance audits, depth sequence and silent film. To encode a synchronized 720p split-screen, render the colour guide from the saved scene and run the FFmpeg export. The tested host had Fontconfig and Liberation fonts installed.
