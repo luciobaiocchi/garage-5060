@@ -1,0 +1,22 @@
+{
+  "Wan2.2-TI2V-5B-Q5_K_M.gguf": {
+    "url": "https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/57437632ddd08bdcbd1508c866aa22e126ed51d2/Wan2.2-TI2V-5B-Q5_K_M.gguf",
+    "bytes": 3810603360,
+    "sha256": "4424633a876511b9be58a41119f7c9d762ea92b3cb74649cdb43cac850e42dba"
+  },
+  "umt5-xxl-encoder-Q4_K_M.gguf": {
+    "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7/umt5-xxl-encoder-Q4_K_M.gguf",
+    "bytes": 3655145312,
+    "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40"
+  },
+  "wan2.2_vae.safetensors": {
+    "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors",
+    "bytes": 1409400960,
+    "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156"
+  },
+  "wan2.1-v3-vace-1.3b-q8_0.gguf": {
+    "url": "https://huggingface.co/calcuis/wan-1.3b-gguf/resolve/0652f175f44055eb60cca26dd7cd89c14abe22ce/wan2.1-v3-vace-1.3b-q8_0.gguf",
+    "bytes": 2370469664,
+    "sha256": "ac0dcf0f1dd271352be972ce4b425e994a061cc0c650410dcd8d9fdf7f4940dc"
+  }
+}
