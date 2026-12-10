@@ -2,7 +2,7 @@
 
 Garage 5060 targets one user running local AI on one RTX 5060 Ti with 16 GB of VRAM. Each recommended workflow should include a pinned configuration, an example input, a way to check the output, and a repeatable command.
 
-The next GRTX milestone covers two everyday tasks on a machine with 16 GB of VRAM and 16 GB of system RAM: rerunning one stage and seeing what a run will cost before starting it. Video generation is in the backlog. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
+The next GRX milestone covers two everyday tasks on a machine with 16 GB of VRAM and 16 GB of system RAM: rerunning one stage and seeing what a run will cost before starting it. Video generation is in the backlog. The [December 2026 market review and model shortlist](docs/model-shortlist.md) gives the evidence, alternatives, licenses and acceptance measures for each workflow.
 
 The long-term audio and image goal is a replayable local assistant that listens, answers and speaks on one 16 GB card, alongside an image recipe with inspectable outputs, fixed prompts and a bounded host-memory footprint. The first milestone covers complete recordings and still images.
 
@@ -17,7 +17,7 @@ Qwen4-35B-A3B on NInfer and Inkling 2 Mini on llama.cpp each recovered a referen
 
 ### GPU handoff
 
-Use the voice session to exercise the transition between GPU workers. GRTX should show which stage owns the card, release its own outgoing worker and resume from the last completed stage after a cancellation. CPU speech workers can continue. If another application holds the required VRAM, offer retry or cancellation.
+Use the voice session to exercise the transition between GPU workers. GRX should show which stage owns the card, release its own outgoing worker and resume from the last completed stage after a cancellation. CPU speech workers can continue. If another application holds the required VRAM, offer retry or cancellation.
 
 Repeat three sessions without manual unloading. Record release and load times, free VRAM before launch and total time against the manual sequence. Verify that no owned GPU worker remains after exit.
 

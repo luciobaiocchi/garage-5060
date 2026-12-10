@@ -2,8 +2,8 @@
 
 | What do you want to reproduce? | Start here |
 | --- | --- |
-| Run any supported model | [GRTX task picker and CLI](guides.md#run-a-model-with-grtx) |
-| Launch a chat profile | [GRTX, model files and runtime setup](guides.md#interactive-terminal-chat) |
+| Run any supported model | [GRX task picker and CLI](guides.md#run-a-model-with-grx) |
+| Launch a chat profile | [GRX, model files and runtime setup](guides.md#interactive-terminal-chat) |
 | Measure a fresh long prompt | [Benchmark protocol](../BENCHMARKS.md) · [Selected JSON recipes](../configs/recommended/) · [IQ4 and host offload](qwen4-iq4.md) |
 | Modify NInfer kernels | [Build the CUDA patches and compare with upstream](../engine/ninfer/README.md) |
 | Transcribe, speak or chain both with chat | [Speech models, samples and latency](speech.md) |
@@ -12,7 +12,7 @@
 | Try experimental video or add sound to a film | [Wan and AudioLDM recipes](video.md) |
 | Edit the public gallery | [Page templates](../site/) · [Build and preview](guides.md#build-the-benchmark-website) |
 
-The [terminal application](../src/grtx/) owns navigation, the model catalog and job dispatch. Engine-specific workers live in [scripts](../scripts/) and can also run independently. The [configs](../configs/) directory holds the inputs used by the [run and benchmark scripts](../scripts/). GRTX and the static site both read the selected chat profiles through the same [catalog loader](../scripts/chat_catalog.py). The Blender harness has its own dependencies and can be run from its experiment directory.
+The [terminal application](../src/grx/) owns navigation, the model catalog and job dispatch. Engine-specific workers live in [scripts](../scripts/) and can also run independently. The [configs](../configs/) directory holds the inputs used by the [run and benchmark scripts](../scripts/). GRX and the static site both read the selected chat profiles through the same [catalog loader](../scripts/chat_catalog.py). The Blender harness has its own dependencies and can be run from its experiment directory.
 
 ## Run the checks
 

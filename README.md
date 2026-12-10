@@ -9,20 +9,20 @@
 
 **The goal is simple: push the limits of what you can run locally on an RTX 5060 Ti with 16 GB of VRAM.**
 
-Garage 5060 is an opinionated collection of models for chat, speech and images. I pick a few per category and test which engines and settings get the most out of this card. Open GRTX and pick what you want to make. The terminal runs the model with its tested settings and shows measured speeds for chat profiles before you load them.
+Garage 5060 is an opinionated collection of models for chat, speech and images. I pick a few per category and test which engines and settings get the most out of this card. Open GRX and pick what you want to make. The terminal runs the model with its tested settings and shows measured speeds for chat profiles before you load them.
 
 [Explore the benchmarks](https://luciobaiocchi.github.io/garage-5060/chat.html#results) · [Browse the image gallery](https://luciobaiocchi.github.io/garage-5060/images.html) · [Find a recipe](docs/README.md)
 
-## Run a model with GRTX
+## Run a model with GRX
 
 On Linux with Python 3.11+ and pipx, open the task picker.
 
 ```bash
 pipx install git+https://github.com/luciobaiocchi/garage-5060.git
-grtx run
+grx run
 ```
 
-Choose a mode in the center, or press **Ctrl+G** followed by **1–6** to switch modes without losing your place. Already know the task? `grtx run image` opens Krea directly. Use `grtx list` to see every option. Each engine has a one-time setup. [Weights, runtimes and CLI examples](docs/guides.md#run-a-model-with-grtx)
+Choose a mode in the center, or press **Ctrl+G** followed by **1–6** to switch modes without losing your place. Already know the task? `grx run image` opens Krea directly. Use `grx list` to see every option. Each engine has a one-time setup. [Weights, runtimes and CLI examples](docs/guides.md#run-a-model-with-grx)
 
 <a id="run-the-initial-qwen4-profile-at-8k"></a>
 For the baseline Docker server, follow the [8K quick start](docs/guides.md#run-the-initial-qwen4-profile-at-8k).

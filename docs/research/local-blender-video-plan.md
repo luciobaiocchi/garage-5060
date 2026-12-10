@@ -1,6 +1,6 @@
 # A Blender toolset a local model can use
 
-Implementation proposal for the RTX 5060 Ti. The tool names below are draft interfaces. The existing GRTX command is `grtx run chat`. [Research and model shortlist](local-blender-video.md) · [Pi and direct GRTX pilot](pi-blender-pilot.md)
+Implementation proposal for the RTX 5060 Ti. The tool names below are draft interfaces. The existing GRX command is `grx run chat`. [Research and model shortlist](local-blender-video.md) · [Pi and direct GRX pilot](pi-blender-pilot.md)
 
 ## Who does what
 
@@ -9,7 +9,7 @@ During development the supervisor designs the tool contracts, compares test outc
 ## Workstation layout
 
 1. Install a pinned official Linux Blender LTS build alongside FFmpeg. Use Blender 4.5 LTS for the first compatibility trial. Load a versioned template with an animated koi, a water plane, gravel and a camera. Run Blender headlessly for jobs and open the same project in the GUI to inspect the result. Prove a one-frame render under the workstation account before installing any add-on. [Blender CLI](https://docs.blender.org/manual/it/4.5/advanced/command_line/arguments.html)
-2. Keep GRTX lightweight. A local Python worker owns shot JSON, the scene template and its edits. Launch Blender with a known script through its bundled Python. Exchange small JSON files and output paths with GRTX. Record source asset IDs and revisions. Use a project directory on NVMe for active frames and scratch. Keep archived weights or accepted takes on SATA and measure cold load separately when they live there.
+2. Keep GRX lightweight. A local Python worker owns shot JSON, the scene template and its edits. Launch Blender with a known script through its bundled Python. Exchange small JSON files and output paths with GRX. Record source asset IDs and revisions. Use a project directory on NVMe for active frames and scratch. Keep archived weights or accepted takes on SATA and measure cold load separately when they live there.
 3. Reuse the current Qwen profiles and stable-diffusion.cpp executable. Schedule one GPU owner per heavy phase. Let Qwen prepare a complete shot edit, release it, run Blender, then release Blender before loading video weights. CPU audio can run alongside GPU work once its effect on memory and render latency is measured. With 16 GB of host RAM, moving weights to CPU needs monitoring for swap and stalls. [Garage GPU measurements](../video.md) · [Qwen IQ4 setup](../qwen4-iq4.md)
 4. Begin video control with the pinned CLI's VACE V2V example. Pre-stage the model, matching encoder and VAE, record file hashes, then try a directory of numbered control frames. If fidelity is poor, reproduce the community FP16 ComfyUI graph as a diagnostic with the same depth and seed. ComfyUI would live in its own environment, speaking only to loopback with a fixed graph and local model files. A separate GPU driver or toolkit update is not a prerequisite established by this research. [Pinned CLI](https://github.com/leejet/stable-diffusion.cpp/blob/682da3a5331d58b9b2a42e5374cfef77227441b7/docs/models/wan.md) · [ComfyUI reference](https://github.com/arasarkan/blender-wan-6gb)
 

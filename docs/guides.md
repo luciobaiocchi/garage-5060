@@ -2,57 +2,58 @@
 
 Run the commands below from the repository root. Files under `configs/recommended/` specify the exact weights, runtime, launch settings and workload used for a published result.
 
-## Run a model with GRTX
+<a id="run-a-model-with-grtx"></a>
+## Run a model with GRX
 
-Install on Linux with Python 3.11+ and pipx. If you already installed GRTX from this Git repository, run `pipx upgrade grtx`.
+Install on Linux with Python 3.11+ and pipx. Update an existing GRX installation with `pipx upgrade grx`. If you used the earlier `grtx` command, install GRX once with the commands below. GRX reads your saved theme and existing `GRTX_*` paths. New `GRX_*` settings take precedence.
 
 ```bash
 pipx install git+https://github.com/luciobaiocchi/garage-5060.git
-grtx run
+grx run
 ```
 
-In a terminal, `grtx run` opens the full-screen mode selector. Press a number (1–6), or use the arrows and Enter. A direct command such as `grtx run chat` opens that mode with the same navigation bar. Press **Ctrl+G, then 1–6**, use **F1–F6**, or click a mode in the top bar. The highlighted tab is active and underlined tabs have an open session. Open **Settings** with **F7**, **Ctrl+G, 7**, or `grtx run settings`. Choose **Light · Paper** or **Dark · Ink** and press Enter. The workspace and open terminal sessions change together. Esc returns to your previous view. GRTX remembers the choice in `$XDG_CONFIG_HOME/grtx/appearance` (by default `~/.config/grtx/appearance`).
+In a terminal, `grx run` opens the full-screen mode selector. Press a number (1–6), or use the arrows and Enter. A direct command such as `grx run chat` opens that mode with the same navigation bar. Press **Ctrl+G, then 1–6**, use **F1–F6**, or click a mode in the top bar. The highlighted tab is active and underlined tabs have an open session. Open **Settings** with **F7**, **Ctrl+G, 7**, or `grx run settings`. Choose **Light · Paper** or **Dark · Ink** and press Enter. The workspace and open terminal sessions change together. Esc returns to your previous view. GRX remembers the choice in `$XDG_CONFIG_HOME/grx/appearance` (by default `~/.config/grx/appearance`).
 
 Switching modes keeps prompts, transcripts and jobs in place. A running model can still occupy VRAM while you look at another mode. Use `/quit` to release the chat server, or **Ctrl+Q** to close the whole workspace. After a job finishes, its output stays visible and **Enter** runs it again. File prompts support Tab completion. Fully specified media commands also work from scripts and pipes.
 
 | Command | Input → result | Prepare once |
 | --- | --- | --- |
-| `grtx run chat` | Messages → streaming Qwen or Inkling replies | [Chat engines and weights](#interactive-terminal-chat) |
-| `grtx run stt` | English WAV or FLAC → transcript in the terminal | [Parakeet or Whisper](speech.md) |
-| `grtx run tts` | English text → WAV with Kokoro or Pocket | [CPU speech environment](speech.md) |
-| `grtx run image` | Prompt → Krea 2 Turbo PNG | [Build sd-cli](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti) |
-| `grtx run video` (experimental) | Still + prompt → Wan 2.2 MP4, or 33 ordered depth frames + prompt → VACE MP4 | [Wan 2.2 and FFmpeg](video.md) · [VACE depth workflow](../experiments/pi-blender/) |
-| `grtx run audio` | Sound description → AudioLDM ambience WAV | [AudioLDM environment](video.md#under-the-cherry-tree--river-ambience) |
+| `grx run chat` | Messages → streaming Qwen or Inkling replies | [Chat engines and weights](#interactive-terminal-chat) |
+| `grx run stt` | English WAV or FLAC → transcript in the terminal | [Parakeet or Whisper](speech.md) |
+| `grx run tts` | English text → WAV with Kokoro or Pocket | [CPU speech environment](speech.md) |
+| `grx run image` | Prompt → Krea 2 Turbo PNG | [Build sd-cli](image-smoke.md#replay-a-prompt-on-the-rtx-5060-ti) |
+| `grx run video` (experimental) | Still + prompt → Wan 2.2 MP4, or 33 ordered depth frames + prompt → VACE MP4 | [Wan 2.2 and FFmpeg](video.md) · [VACE depth workflow](../experiments/pi-blender/) |
+| `grx run audio` | Sound description → AudioLDM ambience WAV | [AudioLDM environment](video.md#under-the-cherry-tree--river-ambience) |
 
-When weights are missing, choose the download review in the interactive picker. GRTX shows the destination, remaining download size, free disk space and reusable files. Confirm to fetch the selected model with curl and verify its SHA-256 digests. Interrupted transfers resume. Krea and VACE can reuse their shared VAE across the standard image and video folders. Engines and Python inference environments are installed separately using the linked guides. Media weights default to `models/speech`, `models/images`, `models/video` and `models/audioldm-s-full-v2` under the current directory. Set `GRTX_MODELS` to put these directories on another drive, or pass `--assets` for one run. For VACE, place the 1.3B GGUF, UMT5 encoder and Wan 2.1 VAE together in the video weights directory.
+When weights are missing, choose the download review in the interactive picker. GRX shows the destination, remaining download size, free disk space and reusable files. Confirm to fetch the selected model with curl and verify its SHA-256 digests. Interrupted transfers resume. Krea and VACE can reuse their shared VAE across the standard image and video folders. Engines and Python inference environments are installed separately using the linked guides. Media weights default to `models/speech`, `models/images`, `models/video` and `models/audioldm-s-full-v2` under the current directory. Set `GRX_MODELS` to put these directories on another drive, or pass `--assets` for one run. For VACE, place the 1.3B GGUF, UMT5 encoder and Wan 2.1 VAE together in the video weights directory.
 
-GRTX launches each engine in its own process. For speech or ambience, activate the Python environment from its guide, or set `GRTX_SPEECH_PYTHON` or `GRTX_AUDIO_PYTHON` to that environment’s Python executable. For images and video, GRTX checks the documented local build and then `sd-cli` on PATH. Set `GRTX_SD_CLI` to use another build. Example after setup:
+GRX launches each engine in its own process. For speech or ambience, activate the Python environment from its guide, or set `GRX_SPEECH_PYTHON` or `GRX_AUDIO_PYTHON` to that environment’s Python executable. For images and video, GRX checks the documented local build and then `sd-cli` on PATH. Set `GRX_SD_CLI` to use another build. Example after setup:
 
 ```bash
-grtx run tts --model kokoro --text "The garage is open." --output greeting.wav
-grtx run stt --model parakeet --input greeting.wav
+grx run tts --model kokoro --text "The garage is open." --output greeting.wav
+grx run stt --model parakeet --input greeting.wav
 ```
 
 ## Interactive terminal chat
 
-Install GRTX from GitHub on Linux with Python 3.11+ and pipx. The package includes the TUI and the verified chat recipes. Prepare the weights and runtime for the profile you want to launch.
+Install GRX from GitHub on Linux with Python 3.11+ and pipx. The package includes the TUI and the verified chat recipes. Prepare the weights and runtime for the profile you want to launch.
 
 ```bash
 pipx install git+https://github.com/luciobaiocchi/garage-5060.git
-grtx run chat
+grx run chat
 ```
 
-From a source checkout, `./scripts/grtx run chat` runs the same picker directly. Set any previously configured `GRF_*` shell variables under their new `GRTX_*` names.
+From a source checkout, `./scripts/grx run chat` runs the same picker directly. Set any previously configured `GRF_*` shell variables under their new `GRX_*` names.
 
 Tab or the up/down arrows move the highlight. Shift-Tab goes to the previous option. Enter selects and Esc goes back. Choose a model, input target and quantization, then confirm **Start chat**. The preview shows medians from the published single-user benchmarks. Prompt content, hardware and output length can change the rates in your own conversation.
 
-Prepare the [NInfer weights and build](../engine/ninfer/qwen4-32k.md), the [llama.cpp IQ4 Qwen profile](qwen4-iq4.md), or [Inkling](#run-inkling-at-32k) for the model you want to use. The defaults look for weights in `models/`, including the documented Qwen `models/iq4/UD-IQ4_XS/` layout, and the executable in `qwen4-sm120a/`, `models/llama-runtime/`, or on PATH. An alternate installation can pass `--assets DIR --executable PATH` after `grtx run chat`. For persistent per-engine paths set `GRTX_NINFER_ASSETS`, `GRTX_NINFER_BIN`, `GRTX_LLAMA_ASSETS` or `GRTX_LLAMA_BIN` in your shell. Both loaders inherit the runtime library environment from their setup guides.
+Prepare the [NInfer weights and build](../engine/ninfer/qwen4-32k.md), the [llama.cpp IQ4 Qwen profile](qwen4-iq4.md), or [Inkling](#run-inkling-at-32k) for the model you want to use. The defaults look for weights in `models/`, including the documented Qwen `models/iq4/UD-IQ4_XS/` layout, and the executable in `qwen4-sm120a/`, `models/llama-runtime/`, or on PATH. An alternate installation can pass `--assets DIR --executable PATH` after `grx run chat`. For persistent per-engine paths set `GRX_NINFER_ASSETS`, `GRX_NINFER_BIN`, `GRX_LLAMA_ASSETS` or `GRX_LLAMA_BIN` in your shell. Both loaders inherit the runtime library environment from their setup guides.
 
 The launcher verifies the selected weights and starts the server on the loopback address in its recipe. Type a message and press Enter to stream the response in the terminal. Use `/new` to clear the conversation and `/quit` or Ctrl-C to release the server and its GPU memory.
 
 ### Use Pi for local chat
 
-Install the Pi version used by the Blender pilot with Node 22.19+ and `npm install -g @earendil-works/pi-coding-agent@1.8.0`. Run `grtx run chat --client pi`, or choose **Pi terminal** when the picker finds Pi. For a private installation, set `GRTX_PI` to the executable. GRTX starts the selected chat server, discovers its model ID, opens Pi on the loopback endpoint and releases the server on exit. This chat mode uses a temporary Pi configuration and session with tools disabled. The [Blender pilot](../experiments/pi-blender/) enables its own scoped tools. [Pi local providers](https://docs.pi.dev/latest/models)
+Install the Pi version used by the Blender pilot with Node 22.19+ and `npm install -g @earendil-works/pi-coding-agent@1.8.0`. Run `grx run chat --client pi`, or choose **Pi terminal** when the picker finds Pi. For a private installation, set `GRX_PI` to the executable. GRX starts the selected chat server, discovers its model ID, opens Pi on the loopback endpoint and releases the server on exit. This chat mode uses a temporary Pi configuration and session with tools disabled. The [Blender pilot](../experiments/pi-blender/) enables its own scoped tools. [Pi local providers](https://docs.pi.dev/latest/models)
 
 ## Run the initial Qwen4 profile at 8K
 
