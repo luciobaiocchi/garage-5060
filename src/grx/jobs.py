@@ -6,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from . import setting
 from .catalog import ROOT, TASKS
 from .weights import VACE, WAN22 as WAN22, media_files
 
@@ -13,7 +14,7 @@ SCRIPTS = ROOT / "scripts"
 
 
 def assets_for(task, override):
-    base = Path(os.environ.get("GRTX_MODELS", "models")).expanduser()
+    base = Path(setting("MODELS", "models")).expanduser()
     return Path(override or base / TASKS[task].directory).expanduser().resolve()
 
 
@@ -50,10 +51,10 @@ def runtime_for(task, args):
             executable("ffmpeg")
         local_build = Path("runs/stable-diffusion.cpp/build/bin/sd-cli")
         default = str(local_build) if local_build.is_file() else "sd-cli"
-        return executable(args.executable or os.environ.get("GRTX_SD_CLI", default))
-    env_key = "GRTX_AUDIO_PYTHON" if task == "audio" else "GRTX_SPEECH_PYTHON"
+        return executable(args.executable or setting("SD_CLI", default))
+    env_key = "AUDIO_PYTHON" if task == "audio" else "SPEECH_PYTHON"
     # A pipx install and the selected inference environment are independent.
-    return executable(args.python or os.environ.get(env_key) or "python3")
+    return executable(args.python or setting(env_key) or "python3")
 
 
 def run_worker(task, args, assets, runtime, output=None):

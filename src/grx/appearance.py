@@ -15,12 +15,15 @@ THEMES = {theme.name: theme for theme in (LIGHT, DARK)}
 
 def preference_file():
     root = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
-    return Path(root) / "grtx" / "appearance"
+    return Path(root) / "grx" / "appearance"
 
 
 def load_theme():
+    path = preference_file()
+    if not path.exists():
+        path = path.parents[1] / "grtx" / "appearance"
     try:
-        return THEMES.get(preference_file().read_text().strip(), LIGHT)
+        return THEMES.get(path.read_text().strip(), LIGHT)
     except (OSError, UnicodeError):
         return LIGHT
 

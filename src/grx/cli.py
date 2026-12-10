@@ -5,13 +5,13 @@ import shutil
 import subprocess
 import sys
 
-from . import jobs, ui
+from . import jobs, setting, ui
 from .catalog import TASKS, guide
 from .media import media
 
 
 def parser():
-    cli = argparse.ArgumentParser(prog="grtx", description=__doc__)
+    cli = argparse.ArgumentParser(prog="grx", description=__doc__)
     actions = cli.add_subparsers(dest="action")
     actions.add_parser("list", help="show tasks and models")
     run = actions.add_parser("run", help="choose a task or open one directly")
@@ -40,7 +40,7 @@ def launch(task, args, *, in_panel=False):
     if task == "chat":
         cmd = [sys.executable, jobs.SCRIPTS / "chat_picker.py", "run", "chat"]
         client = args.client
-        if not client and ui.interactive() and shutil.which(os.path.expanduser(os.environ.get("GRTX_PI", "pi"))):
+        if not client and ui.interactive() and shutil.which(os.path.expanduser(setting("PI", "pi"))):
             client = ui.choose("Chat interface", {"builtin": "Garage chat", "pi": "Pi terminal", "back": "Return"})
             if client == "back":
                 return ui.BACK_TO_MODES if in_panel else 0

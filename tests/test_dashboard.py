@@ -6,12 +6,24 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from grtx.dashboard import Studio, TABS
+from grx.dashboard import Studio, TABS
 
 
 class Dashboard(unittest.IsolatedAsyncioTestCase):
+    def test_existing_theme_is_read_until_a_grx_theme_is_saved(self):
+        from grx.appearance import DARK, LIGHT, load_theme, save_theme
+
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"XDG_CONFIG_HOME": folder}):
+            legacy = Path(folder) / "grtx/appearance"
+            legacy.parent.mkdir()
+            legacy.write_text(DARK.name)
+            self.assertEqual(load_theme(), DARK)
+            save_theme(LIGHT)
+            self.assertEqual(load_theme(), LIGHT)
+            self.assertEqual(legacy.read_text(), DARK.name)
+
     async def test_switch_from_an_active_prompt_and_restore_it(self):
-        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"GRTX_MODELS": folder}):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {"GRX_MODELS": folder}):
             app = Studio("image")
             async with app.run_test(size=(46, 16)) as pilot:
                 self.assertEqual(app.active, "image")
@@ -59,4 +71,4 @@ class Dashboard(unittest.IsolatedAsyncioTestCase):
                 await pilot.press("up", "enter", "escape")
                 self.assertIsNone(reopened.active)
                 self.assertEqual(reopened.theme, "garage-light")
-                self.assertEqual((Path(folder) / "grtx/appearance").read_text().strip(), "garage-light")
+                self.assertEqual((Path(folder) / "grx/appearance").read_text().strip(), "garage-light")

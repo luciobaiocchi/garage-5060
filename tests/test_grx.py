@@ -9,7 +9,7 @@ import subprocess
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-grtx = runpy.run_path(str(SCRIPTS / "chat_picker.py"))
+grx = runpy.run_path(str(SCRIPTS / "chat_picker.py"))
 
 
 class Screen:
@@ -40,7 +40,7 @@ class ProfilePicker(unittest.TestCase):
     def choose(self, keys):
         screen = Screen(keys)
         with patch.object(curses, "curs_set"):
-            result = grtx["picker"](screen, list(grtx["catalog"]()))
+            result = grx["picker"](screen, list(grx["catalog"]()))
         return result, screen.frames
 
     def test_change_context_and_quant(self):
@@ -59,7 +59,7 @@ class ProfilePicker(unittest.TestCase):
 
 class PiClient(unittest.TestCase):
     def test_selected_model_and_temporary_endpoint(self):
-        from grtx_chat import pi_conversation
+        from grx_chat import pi_conversation
 
         def run(cmd):
             folder = Path(cmd[cmd.index("--agent-dir") + 1])
@@ -70,7 +70,7 @@ class PiClient(unittest.TestCase):
             self.assertIn("--no-builtin-tools", cmd)
             return subprocess.CompletedProcess(cmd, 0)
 
-        with patch("grtx_chat.subprocess.run", side_effect=run) as launch:
+        with patch("grx_chat.subprocess.run", side_effect=run) as launch:
             pi_conversation("pi", "http://127.0.0.1:1234", "served-model", 131072)
         cmd = launch.call_args.args[0]
         self.assertFalse(Path(cmd[cmd.index("--agent-dir") + 1]).exists())

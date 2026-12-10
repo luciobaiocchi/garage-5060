@@ -11,7 +11,8 @@ from artifact_integrity import verify
 
 # Direct recipe calls and the installed CLI share the same catalog.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from grtx.weights import media_files  # noqa: E402
+from grx import setting  # noqa: E402
+from grx.weights import media_files  # noqa: E402
 
 
 def partial_file(target):
@@ -114,7 +115,7 @@ if __name__ == "__main__":
     parser.add_argument("model")
     parser.add_argument("assets", type=Path)
     args = parser.parse_args()
-    base = Path(os.environ.get("GRTX_MODELS", "models")).expanduser().resolve()
+    base = Path(setting("MODELS", "models")).expanduser().resolve()
     shared = [base / "images", base / "video", args.assets.parent / "images", args.assets.parent / "video"]
     try:
         sys.exit(0 if assist(media_files(args.task, args.model), args.assets.resolve(), shared) else 2)

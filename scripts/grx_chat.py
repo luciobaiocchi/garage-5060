@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen
 
 from assist_weights import assist, file_size
 from chat_catalog import ROOT
+from grx import setting
 from replay_recommendation import required_artifacts, select
 
 
@@ -24,7 +25,9 @@ def launch_config(profile, assets_override, executable_override, *, interactive=
     doc = json.loads(recipe.read_text())
     cfg = select(doc, profile["quant"], profile["objective"])["configuration"]
     engine = cfg["engine"]
-    directory = assets_override or os.environ.get(f"GRTX_{engine.upper()}_ASSETS") or os.environ.get("GRTX_MODELS") or (ROOT / "models" if (ROOT / "models").is_dir() else Path.cwd() / "models")
+    directory = assets_override or setting(f"{engine.upper()}_ASSETS") or setting("MODELS")
+    if not directory:
+        directory = ROOT / "models" if (ROOT / "models").is_dir() else Path.cwd() / "models"
     assets = Path(directory).expanduser().resolve()
     files = {name: item for name, item in required_artifacts(cfg, doc["artifacts"]).items()
              if not name.endswith(".tar.gz")}
@@ -49,7 +52,7 @@ def launch_config(profile, assets_override, executable_override, *, interactive=
     default = ROOT / ("qwen4-sm120a" if engine == "ninfer" else "models/llama-runtime") / name
     if not default.is_file():
         default = Path.cwd() / default.relative_to(ROOT)
-    binary = executable_override or os.environ.get(f"GRTX_{engine.upper()}_BIN") or (str(default) if default.is_file() else name)
+    binary = executable_override or setting(f"{engine.upper()}_BIN") or (str(default) if default.is_file() else name)
     executable = shutil.which(os.path.expanduser(binary))
     if not executable:
         raise ValueError(f"Cannot find {binary}. Set --executable to the prepared {name}.")

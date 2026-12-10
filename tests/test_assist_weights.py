@@ -55,7 +55,7 @@ class AssistedWeights(unittest.TestCase):
         self.assertFalse((self.assets / "model.part").exists())
 
     def test_all_media_profiles_have_complete_pins(self):
-        from grtx.catalog import TASKS
+        from grx.catalog import TASKS
         for task, spec in TASKS.items():
             if task == "chat":
                 continue

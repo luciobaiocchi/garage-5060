@@ -9,7 +9,7 @@ from unittest.mock import patch
 from urllib.error import URLError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import grtx_chat
+import grx_chat
 
 
 def reply(text, *, complete=True):
@@ -32,8 +32,8 @@ class LocalChat(unittest.TestCase):
                 responses = [reply("one"), interrupted, reply("two"), reply("fresh")]
                 prompts = ["first", "failed", "retry", "/new", "start over", "/quit"]
                 with patch("builtins.input", side_effect=prompts), redirect_stdout(io.StringIO()), \
-                     patch.object(grtx_chat, "urlopen", side_effect=responses) as server:
-                    grtx_chat.conversation("http://localhost", "local-model")
+                     patch.object(grx_chat, "urlopen", side_effect=responses) as server:
+                    grx_chat.conversation("http://localhost", "local-model")
                 messages = [json.loads(call.args[0].data)["messages"] for call in server.call_args_list]
                 self.assertEqual([[turn["content"] for turn in history] for history in messages],
                                  [["first"], ["first", "one", "failed"], ["first", "one", "retry"], ["start over"]])

@@ -163,7 +163,7 @@ class Studio(App):
             return
         if mode not in self.panels:
             options = self.options if mode == self.initial else []
-            command = [sys.executable, str(SCRIPTS / "grtx"), "--in-panel", "run", mode, *options]
+            command = [sys.executable, str(SCRIPTS / "grx"), "--in-panel", "run", mode, *options]
             panel = TaskPanel(command=command, name=mode)
             panel.recolor(self.current_theme)
             self.panels[mode] = panel

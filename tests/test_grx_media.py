@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from grtx import jobs  # noqa: E402 (checkout scripts)
+from grx import jobs  # noqa: E402 (checkout scripts)
 
 
 class MediaCommands(unittest.TestCase):
@@ -40,8 +40,14 @@ elif Path(sys.argv[0]).name == "ffmpeg" or "tts" in args or "river_ambience.py" 
         self.addCleanup(env.stop)
 
     def cli(self, *args):
-        return subprocess.run([sys.executable, ROOT / "scripts/grtx", "run", *args],
+        return subprocess.run([sys.executable, ROOT / "scripts/grx", "run", *args],
                               cwd=self.folder, capture_output=True, text=True)
+
+    def test_grx_model_path_takes_precedence_over_the_old_setting(self):
+        with patch.dict(os.environ, {"GRTX_MODELS": str(self.folder)}, clear=True):
+            self.assertEqual(jobs.assets_for("image", None), self.folder / "images")
+            os.environ["GRX_MODELS"] = str(self.folder / "new")
+            self.assertEqual(jobs.assets_for("image", None), self.folder / "new/images")
 
     def test_krea_uses_real_recipe_and_never_replaces_output(self):
         model = json.loads((ROOT / "configs/images/artifacts.json").read_text())["krea"]

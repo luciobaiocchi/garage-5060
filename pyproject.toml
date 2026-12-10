@@ -3,15 +3,28 @@ requires = ["hatchling>=1.26,<2"]
 build-backend = "hatchling.build"
 
 [project]
-name = "grtx"
+name = "grx"
 version = "0.5.0"
-description = "Run local chat, speech, image, video and sound models with Garage 5060."
+description = "Garage 5060 terminal for local chat, speech and image generation on the RTX 5060 Ti."
+readme = { content-type = "text/markdown", text = """
+# GRX · Garage 5060
+
+Run `grx run` to choose a model in the terminal, `grx run chat` to open chat,
+or `grx list` to see the available models. Chat profiles show measured speeds
+on an RTX 5060 Ti with 16 GB of VRAM. Video generation is experimental.
+
+GRX includes the terminal interface and model recipes. Set up each inference
+engine separately and review model downloads in the terminal.
+
+[Model setup](https://github.com/luciobaiocchi/garage-5060/blob/main/docs/guides.md)
+· [Benchmarks and samples](https://luciobaiocchi.github.io/garage-5060/)
+""" }
 requires-python = ">=3.11"
 dependencies = ["questionary>=2.1,<3", "textual>=8.2,<9", "textual-tty>=0.5,<0.6"]
 classifiers = ["Environment :: Console :: Curses", "Operating System :: POSIX :: Linux"]
 
 [project.scripts]
-grtx = "grtx.cli:main"
+grx = "grx.cli:main"
 
 [project.urls]
 Repository = "https://github.com/luciobaiocchi/garage-5060"
@@ -19,8 +32,8 @@ Benchmarks = "https://luciobaiocchi.github.io/garage-5060/chat.html#results"
 
 [tool.hatch.build]
 only-include = [
-  "src/grtx",
-  "scripts/grtx",
+  "src/grx",
+  "scripts/grx",
   "scripts/chat_picker.py",
   "scripts/image_smoke.py",
   "scripts/artifact_integrity.py",
@@ -38,7 +51,7 @@ only-include = [
   "experiments/pi-blender/render-vace.sh",
   "configs/images",
   "configs/speech/artifacts.json",
-  "scripts/grtx_chat.py",
+  "scripts/grx_chat.py",
   "scripts/chat_catalog.py",
   "scripts/replay_recommendation.py",
   "scripts/ninfer_shared_runtime.py",
@@ -46,10 +59,10 @@ only-include = [
 ]
 
 [tool.hatch.build.targets.wheel.sources]
-"src/grtx" = "grtx"
-"scripts" = "grtx/scripts"
-"configs" = "grtx/configs"
-"experiments" = "grtx/experiments"
+"src/grx" = "grx"
+"scripts" = "grx/scripts"
+"configs" = "grx/configs"
+"experiments" = "grx/experiments"
 
 [tool.ruff]
 target-version = "py311"

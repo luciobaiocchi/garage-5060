@@ -7,14 +7,14 @@ import sysconfig
 import tempfile
 import unittest
 
-from grtx.catalog import ROOT, TASKS
-from grtx.dashboard import Studio
+from grx.catalog import ROOT, TASKS
+from grx.dashboard import Studio
 
 
 class InstalledPackage(unittest.TestCase):
     def test_cli_and_bundled_resources(self):
         with tempfile.TemporaryDirectory() as cwd:
-            launcher = Path(sysconfig.get_path("scripts")) / "grtx"
+            launcher = Path(sysconfig.get_path("scripts")) / "grx"
             listing = subprocess.check_output([launcher, "list"], cwd=cwd, text=True)
             for task in TASKS.values():
                 for model in task.models:

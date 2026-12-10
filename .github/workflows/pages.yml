@@ -55,9 +55,9 @@ jobs:
       - run: python -m build
       - name: Exercise the wheel in a clean environment
         run: |
-          python -m venv "$RUNNER_TEMP/grtx-installed"
-          "$RUNNER_TEMP/grtx-installed/bin/pip" install dist/*.whl
-          "$RUNNER_TEMP/grtx-installed/bin/python" -I tests/check_install.py
+          python -m venv "$RUNNER_TEMP/grx-installed"
+          "$RUNNER_TEMP/grx-installed/bin/pip" install dist/*.whl
+          "$RUNNER_TEMP/grx-installed/bin/python" -I tests/check_install.py
 
   build:
     runs-on: ubuntu-latest

@@ -14,11 +14,11 @@ def interactive():
 
 def library():
     if not interactive():
-        raise ValueError("Open an interactive terminal or supply the missing options. See grtx run --help.")
+        raise ValueError("Open an interactive terminal or supply the missing options. See grx run --help.")
     try:
         import questionary
     except ImportError as exc:
-        raise ValueError("Install GRTX with its terminal dependency: python -m pip install .") from exc
+        raise ValueError("Install GRX with its terminal dependency: python -m pip install .") from exc
     return questionary
 
 

@@ -10,7 +10,8 @@ import sys
 import textwrap
 
 from chat_catalog import catalog
-from grtx_chat import chat, launch_config
+from grx_chat import chat, launch_config
+from grx import setting
 
 
 def context_size(tokens):
@@ -69,7 +70,7 @@ def picker(screen, profiles):
                 line(height-3, f"{pp:,.0f} read / {tg:.1f} gen tok/s")
             line(height-1, "↑↓ choose  Enter open  Esc back")
         else:
-            line(0, "GRTX   /   GARAGE 5060   /   CHAT", curses.A_BOLD)
+            line(0, "GRX   /   GARAGE 5060   /   CHAT", curses.A_BOLD)
             trail = [model, context_size(context), profile["quant"]][:step]
             line(1, "  /  ".join(trail))
             line(3, f"{step+1}/4   {heading}", curses.A_BOLD)
@@ -123,7 +124,7 @@ def main():
         raise SystemExit(128 + signum)
 
     signal.signal(signal.SIGHUP, hang_up)
-    parser = argparse.ArgumentParser(prog="grtx", description=__doc__)
+    parser = argparse.ArgumentParser(prog="grx", description=__doc__)
     run = parser.add_subparsers(dest="action", required=True).add_parser("run")
     choose = run.add_subparsers(dest="task", required=True).add_parser("chat", help="open the interactive chat picker")
     choose.add_argument("--assets", help="folder containing the selected model files")
@@ -132,12 +133,12 @@ def main():
     args = parser.parse_args()
     pi = None
     if args.client == "pi":
-        pi = shutil.which(os.path.expanduser(os.environ.get("GRTX_PI", "pi")))
+        pi = shutil.which(os.path.expanduser(setting("PI", "pi")))
         if not pi:
             parser.exit(2, "Install Pi: npm install -g @earendil-works/pi-coding-agent@1.8.0 "
-                        "(Node 22.19+), or set GRTX_PI to its executable.\n")
+                        "(Node 22.19+), or set GRX_PI to its executable.\n")
     if not sys.stdin.isatty() or not sys.stdout.isatty() or os.environ.get("TERM") in (None, "dumb"):
-        parser.exit(2, "grtx run chat needs an interactive terminal.\n")
+        parser.exit(2, "grx run chat needs an interactive terminal.\n")
     profiles = list(catalog())
     if not profiles:
         parser.exit(1, "No verified chat profiles found.\n")
