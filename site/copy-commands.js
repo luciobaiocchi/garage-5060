@@ -1,6 +1,6 @@
 (() => {
   const button = document.getElementById("copy-commands");
-  const commands = document.getElementById("grtx-commands");
+  const commands = document.getElementById("grx-commands");
   const status = document.getElementById("copy-status");
 
   button.hidden = false;

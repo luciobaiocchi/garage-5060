@@ -68,8 +68,8 @@ h1 em { font: italic 1.06em/.96 var(--display); letter-spacing: -.075em; color: 
 main > section:not(.intro) { border-top: 1px solid var(--ink); padding-block: clamp(1.6rem, 3.5vw, 3rem); }
 h2 { font-size: clamp(1.9rem, 3.5vw, 3rem); font-weight: 720; line-height: 1.06; letter-spacing: -.065em; }
 .section-head { margin-bottom: 1.25rem; }
-.grtx-install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem 2rem; }
-.grtx-install > p { max-width: 46ch; color: var(--muted); }
+.grx-install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem 2rem; }
+.grx-install > p { max-width: 46ch; color: var(--muted); }
 .command-box { min-width: 0; border: 1px solid var(--line); background: #eeece2; }
 .command-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .3rem .6rem .3rem 1rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 .command-bar button { min-height: 36px; padding: .25rem .7rem; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
@@ -131,7 +131,7 @@ footer { border-top: 1px solid var(--ink); padding-block: 1rem; }
 }
 
 @media (max-width: 640px) {
-  .grtx-install { grid-template-columns: 1fr; }
+  .grx-install { grid-template-columns: 1fr; }
   .short-film { grid-template-columns: 1fr; gap: .6rem; }
   .page { width: calc(100% - 2rem); }
   .masthead { padding-block: .65rem; }
