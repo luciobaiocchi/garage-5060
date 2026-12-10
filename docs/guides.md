@@ -5,12 +5,16 @@ Run the commands below from the repository root. Files under `configs/recommende
 <a id="run-a-model-with-grtx"></a>
 ## Run a model with GRX
 
-Install on Linux with Python 3.11+ and pipx. Update an existing GRX installation with `pipx upgrade grx`. If you used the earlier `grtx` command, install GRX once with the commands below. GRX reads your saved theme and existing `GRTX_*` paths. New `GRX_*` settings take precedence.
+On Linux with Python 3.11+, create a virtual environment and install [GRX from PyPI](https://pypi.org/project/grx/). If you already have an active environment, skip the first two lines.
 
 ```bash
-pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+python3 -m venv .venv
+source .venv/bin/activate
+pip install grx
 grx run
 ```
+
+With uv, run `uvx grx run` in an isolated environment. For a persistent install with pipx, use `pipx install grx`. If you used the earlier `grtx` command, GRX reads your saved theme and existing `GRTX_*` paths. New `GRX_*` settings take precedence.
 
 In a terminal, `grx run` opens the full-screen mode selector. Press a number (1–6), or use the arrows and Enter. A direct command such as `grx run chat` opens that mode with the same navigation bar. Press **Ctrl+G, then 1–6**, use **F1–F6**, or click a mode in the top bar. The highlighted tab is active and underlined tabs have an open session. Open **Settings** with **F7**, **Ctrl+G, 7**, or `grx run settings`. Choose **Light · Paper** or **Dark · Ink** and press Enter. The workspace and open terminal sessions change together. Esc returns to your previous view. GRX remembers the choice in `$XDG_CONFIG_HOME/grx/appearance` (by default `~/.config/grx/appearance`).
 
@@ -36,10 +40,9 @@ grx run stt --model parakeet --input greeting.wav
 
 ## Interactive terminal chat
 
-Install GRX from GitHub on Linux with Python 3.11+ and pipx. The package includes the TUI and the verified chat recipes. Prepare the weights and runtime for the profile you want to launch.
+[Install GRX](#run-a-model-with-grx) and prepare the weights and runtime for the chat profile you want to launch.
 
 ```bash
-pipx install git+https://github.com/luciobaiocchi/garage-5060.git
 grx run chat
 ```
 

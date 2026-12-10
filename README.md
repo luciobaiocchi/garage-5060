@@ -15,10 +15,10 @@ Garage 5060 is an opinionated collection of models for chat, speech and images. 
 
 ## Run a model with GRX
 
-On Linux with Python 3.11+ and pipx, open the task picker.
+Install [GRX from PyPI](https://pypi.org/project/grx/) in a Python 3.11+ virtual environment on Linux, then open the task picker.
 
 ```bash
-pipx install git+https://github.com/luciobaiocchi/garage-5060.git
+pip install grx
 grx run
 ```
 
